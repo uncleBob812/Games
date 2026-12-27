@@ -26,6 +26,13 @@ header .sp{flex:1}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,0,20,.55);z-index:10;padding:14px}
 .card{min-height:0;border:3px solid #f5c542;background:rgba(10,5,48,.92);padding:20px;text-align:center;width:min(640px,100%);max-height:100%;overflow:auto;box-shadow:6px 6px 0 #000;transform-origin:center;animation:crtcard .55s cubic-bezier(.2,.9,.3,1) both}
+.offercard{padding:18px 26px}.offercard h2{margin:4px 0 2px}
+.offercard p{margin:8px 0;font-size:15.5px;line-height:1.45}
+.offercard button{margin:7px auto;padding:11px 18px}
+@media (max-height:520px){.offercard{padding:10px 20px}
+.offercard h2{font-size:22px;margin:2px 0}
+.offercard p{font-size:13.5px;margin:5px 0;line-height:1.35}
+.offercard button{padding:8px 14px;margin:5px auto;font-size:14px}}
 /* Old-TV switch-on: the card collapses to a bright centre strip,
    then opens up to full height. */
 @keyframes crtcard{0%{transform:scaleY(.015) scaleX(.7);filter:brightness(2.8)}42%{transform:scaleY(.07) scaleX(1.01);filter:brightness(2)}72%{transform:scaleY(1.035);filter:brightness(1.3)}100%{transform:scaleY(1);filter:none}}
@@ -72,15 +79,38 @@ pre{font-size:11px;line-height:1.1;color:#8be9ff}
 @media (prefers-reduced-motion:reduce){.wbtn{transition:none}}
 /* Portrait: the phone's bottom bar covers the stage's right edge. */
 @media (orientation:portrait){#weapons{right:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,86px)))}}
-/* On-foot ship controls: movement is a drag gesture anywhere on
-   the field, exactly like steering the bike (swipe up = jump,
-   swipe down = drop / fast-fall). Only fire + interact sit at
-   the side as big glass circles, safe-area aware. */
+/* On-foot exploration controls, Contra style: a round joystick
+   at the left runs Alice and aims her gun (forward / diagonal /
+   straight up / diagonal down / down), fire + jump sit at the
+   right — hold jump and the suit's jetpack lifts her. A drag
+   anywhere else on the field works as a floating joystick, so
+   the old gestures still steer her. Doors open on approach;
+   logs are read with the stick pushed up (or E). */
 #shipcontrols{position:absolute;inset:0;z-index:6;display:none;pointer-events:none}
 .ship-right{position:absolute;display:flex;gap:12px;align-items:flex-end;
  bottom:max(20px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .ship-right{right:max(18px,env(safe-area-inset-right))}
 @media (orientation:portrait){.ship-right{right:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,86px)))}}
+.ship-joy{position:absolute;pointer-events:auto;touch-action:none;
+ -webkit-user-select:none;user-select:none;width:128px;height:128px;border-radius:50%;
+ left:max(18px,env(safe-area-inset-left));
+ bottom:max(32px,calc(env(safe-area-inset-bottom,0px) + 18px),calc(var(--bottom-padding,0px) + 18px));
+ background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.05) 0 34%,rgba(255,255,255,.13) 35% 62%,rgba(255,255,255,.07) 63% 100%);
+ border:1.5px solid rgba(255,255,255,.45);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -10px 18px rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.32);
+ backdrop-filter:blur(8px) saturate(170%);-webkit-backdrop-filter:blur(8px) saturate(170%)}
+.ship-joy .joy-tick{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;
+ color:rgba(223,233,255,.75);font-size:11px;line-height:1;text-shadow:0 1px 2px #000}
+.ship-joy .joy-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;
+ border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),rgba(255,255,255,.28) 48%,rgba(139,233,255,.22) 80%);
+ border:1.5px solid rgba(255,255,255,.75);
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.85),0 4px 12px rgba(0,0,0,.35)}
+.ship-joy .joy-lab{position:absolute;left:0;right:0;bottom:-17px;text-align:center;
+ font-size:7.5px;letter-spacing:.14em;color:rgba(223,233,255,.85);
+ text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}
+.ship-joy.on{border-color:rgba(139,233,255,.9);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 0 16px rgba(139,233,255,.55),0 6px 18px rgba(0,0,0,.32)}
 .shipbtn{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;
  width:64px;height:64px;min-height:0;margin:0;padding:0;border-radius:50%;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
@@ -91,7 +121,11 @@ pre{font-size:11px;line-height:1.1;color:#8be9ff}
  backdrop-filter:blur(10px) saturate(180%);-webkit-backdrop-filter:blur(10px) saturate(180%)}
 .shipbtn small{font-size:7px;letter-spacing:.08em;line-height:1.2}
 .shipbtn.fire{width:76px;height:76px;color:#ffd23f;font-size:26px}
-.shipbtn.small{width:54px;height:54px;color:#39ff88;font-size:18px}
+.shipbtn.jump{width:68px;height:68px;color:#8be9ff;font-size:20px;position:relative}
+.shipbtn .fuel{position:absolute;left:14%;right:14%;bottom:9px;height:4px;border-radius:99px;
+ background:rgba(5,3,20,.65);overflow:hidden;pointer-events:none}
+.shipbtn .fuel i{display:block;height:100%;width:100%;border-radius:99px;
+ background:linear-gradient(90deg,#35b6ff,#39ff88)}
 .shipbtn.on{transform:scale(.92);border-color:currentColor;
  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 0 14px currentColor,0 6px 18px rgba(0,0,0,.30)}
 /* Status pill under the HUD: suit warning / wall hint / loadout. */
@@ -133,7 +167,7 @@ pre{font-size:11px;line-height:1.1;color:#8be9ff}
 .goldbtn:active,.goldbtn:hover{background:rgba(245,197,66,.22)}
 .menuwrap .levelslink{position:absolute;right:9cqw;bottom:4cqh;width:30cqw;min-width:190px;text-align:center;
  background:none;border:none;color:#dfe9ff;font-size:2.4cqh;letter-spacing:.22em;cursor:pointer;min-height:0;margin:0;padding:6px}
-.menuwrap .hint{position:absolute;left:4cqw;bottom:3.5cqh;font-size:2.2cqh;color:rgba(223,233,255,.85);text-shadow:0 1px 4px #000;max-width:44cqw}
+.menuwrap .hint{position:absolute;left:4cqw;bottom:3.5cqh;font-size:2cqh;line-height:1.45;color:rgba(223,233,255,.92);text-shadow:0 1px 4px #000,0 0 12px rgba(5,3,20,.9);max-width:41cqw}
 /* Garage, after Vladimir's Figma screen: Lisa stands at the left,
    the bike and its four stat bars on top, coins under Lisa, and one
    row of four upgrade capsules (HEALTH / ATTACK / SPEED / FIRERATE)
@@ -1841,7 +1875,8 @@ const ETYPES={donut:{hp:2,r:0.0315,sp:0.062,shoot:2.8,score:50},
 function snapLevelStats(){lvlStats={score:score||0,kills:kills||0,coins:coins,time:0,packs:0,crates:0,damage:0,shots:0,hits:0}}
 function reset(startLevel,grant){
  level=startLevel||1;wave=0;totalWaves=0;pendingLevel=false;warp=null;taunt=null;interT=0;interNext=null;runTime=0;
- ship=null;dock=null;shipVisited=false;shipArtifacts=0;
+ ship=null;dock=null;shipVisited=false;baseVisited=false;
+ shipArtifacts=0;baseArtifacts=0;
  runShots=0;runHits=0;runPacks=0;runCrates=0;runDamage=0;runCoins0=coins;runRecorded=false;
  carrierSpawned=false;
  insulDropAt=-99;gluSeen={};
@@ -2346,10 +2381,20 @@ function menu(){state='menu';loc=null;warp=null;taunt=null;ship=null;dock=null;i
  </div>
  <button class="recordslink" onclick="recordsScreen()">РЕКОРДЫ · ТОП-10</button>
  <button class="levelslink" onclick="levelsScreen()">УРОВНИ · 9</button>
- <div class="hint">Веди палец по полю — байк летит за ним, кнопки оружия справа (Q — переключить ствол). Глюкоза: попадания и убийства снижают сахар (−1 и −2), пропущенные враги и удары повышают (+8), инсулин −55. На 3-й волне каждого уровня — носитель оружия с иконкой над головой: сбей его и забери именной ствол. Астероиды толкай выстрелами во врагов. Между волнами — долгий гиперпрыжок по направлению полёта: страж ворот выходит на связь прямо в туннеле, и бой начинается уже без диалогов. После 5-й волны радар ловит сигнал потерянного корабля: откликнись и пристыкуйся или лети дальше. Внутри Алиса идёт пешком в скафандре, управление жестами, как байком: веди палец — бежит, свайп вверх — прыжок, вниз — спрыгнуть; справа только огонь и действие, ящики можно толкать и запрыгивать на них. Внутри астероида — медленный каменный лабиринт с шевронами прохода. Перед уровнем — брифинг пса-оператора Мико, перед боссом — плакат «РАЗЫСКИВАЕТСЯ» с наградой. Ящик снабжения каждые 3 волны и после босса; монеты — в гараж на капсулы HEALTH / ATTACK / SPEED / FIRERATE. Радиостанции справа вверху, в игре — кнопка 📻 или клавиша R. Музыка стартует после первого касания экрана. ● ${coins} монет · капсулы ${upTotal()}/${upMax()}${levelsDone?' · пройдено уровней '+levelsDone+'/9':''}${best?' · лучший счёт '+best:''}. ${saveOK?'Прогресс, позывной и рекорды сохраняются на этом устройстве.':'⚠ Сохранение недоступно в этой среде.'}</div>
+ <div class="hint">Веди палец по полю — байк летит за ним, оружие справа (Q — ствол).
+ Глюкоза: убийства снижают сахар, пропущенные враги повышают, инсулин −55.
+ Между волнами воронка гиперпространства открывается медленно, а страж
+ говорит в туннеле — бой начинается без диалогов.
+ После 5-й волны — потерянный корабль мятежников, после 8-й — станция
+ на планетоиде: в каждой галактике свои, с журналами и артефактом.
+ Пешком как в Contra: слева круглый джойстик — бег и прицел в 8 сторон,
+ справа огонь и прыжок, держи прыжок — полёт на скафандре.
+ Ящик каждые 3 волны, монеты — в гараж, радио — 📻 / R.
+ ● ${coins} монет · капсулы ${upTotal()}/${upMax()}${levelsDone?' · уровней пройдено '+levelsDone+'/9':''}${best?' · лучший счёт '+best:''}.
+ ${saveOK?'Прогресс сохраняется на этом устройстве.':'⚠ Сохранение недоступно в этой среде.'}</div>
  </div>`}
 function levelsScreen(){ov.className='';ov.innerHTML=`<div class="card"><h2>САХАРНАЯ ВСЕЛЕННАЯ — 9 УРОВНЕЙ</h2>
-<p>Кампания идёт по порядку; можно и прыгнуть сразу на уровень — снаряжение подберётся под него. По ходу полёта радар ловит сигнал потерянного корабля — можно откликнуться и исследовать его пешком или пролететь мимо.${levelsDone?'<br>Пройдено уровней: '+levelsDone+'/9 · лучший счёт: '+best:''}</p>
+<p>Кампания идёт по порядку; можно и прыгнуть сразу на уровень — снаряжение подберётся под него. По ходу полёта радар ловит сигналы потерянных кораблей мятежников и исследовательских станций на планетоидах — в каждой галактике свои. Можно откликнуться и исследовать пешком или пролететь мимо.${levelsDone?'<br>Пройдено уровней: '+levelsDone+'/9 · лучший счёт: '+best:''}</p>
 <div class="lvlgrid">`+LEVELS.map((L,i)=>`<button onclick="startAt(${i+1})"><b>${i+1} · ${L.name}</b><br><small>${L.waves} волн · ${L.bossName.replace('⚠ ','').replace(' ⚠','')}</small></button>`).join('')+`</div>
 <button onclick="menu()">← НАЗАД</button></div>`}
 function upPips(u){
@@ -2449,18 +2494,28 @@ function flyOut(mid,opts){
  state='warp';ov.style.display='none';clearInput();taunt=null;
  eb=[];bullets=[];rockets=[];droneBeams=[];crossFx=[];shocks=[];
  if(P)P.laserActive=false;
- /* The jump is deliberately long now: a run-up along the
-    flight direction, then a real hyperspace leg that carries
-    the boss's whole transmission, then the burst out. The
-    dialogue starts only inside the tunnel and is guaranteed
-    to finish there — battle begins with a clean screen. */
+ /* The jump breathes now, in three beats the eye can follow:
+    the wave ends and Lisa drifts in the quiet for ~2s (see
+    waveCleared), then the funnel opens ahead of her over a
+    full two seconds while she lines up on it, and only then
+    does she dive in — about a second of acceleration through
+    the ring plane — before the hyperspace leg carries the
+    boss's whole transmission. The dialogue starts only inside
+    the tunnel and is guaranteed to finish there — battle
+    begins with a clean screen. A tap hurries the current
+    beat, never the whole jump at once. */
  warp={phase:'out',t:0,cardBound:!!opts.cardBound,
-  dur:opts.long?1.45:1.15,long:!!opts.long,
+  dur:opts.long?3.25:3.05,openDur:2.0,long:!!opts.long,dived:false,
   fromX:P?P.x:0.14,fromY:P?P.y:0.5,mid:mid,caption:'',sub:'',done:null,
   tauntSpec:opts.taunt||null,
   heroScale:1,heroAlpha:1,heroStretch:1};
- beep(180,760,0.7,0.04,'sine'); /* portal opening hum */
- beep(90,320,0.9,0.03,'triangle')}
+ beep(120,520,1.9,0.035,'sine'); /* the funnel slowly opening */
+ beep(70,240,2.0,0.028,'triangle')}
+function skipWarp(){
+ if(state!=='warp'||!warp)return;
+ if(warp.phase==='out'&&warp.t<warp.openDur){warp.t=warp.openDur;return}
+ if(warp.phase==='hyper')taunt=null;
+ warp.t=warp.dur}
 function flyIn(caption,sub,done,inDur,opts){
  opts=opts||{};
  state='warp';ov.style.display='none';clearInput();taunt=null;
@@ -2539,14 +2594,19 @@ function waveCleared(){
  coins+=reward;saveProgress();
  popup(P.x,P.y-0.1,'+● '+reward,'#ffd23f');
  beep(523,784,0.18,0.04,'triangle');
- if(boss&&level>=9){interT=1.5;
+ if(boss&&level>=9){interT=2.0;
   interNext=()=>flyOut(()=>({card:victory}),
    {taunt:emperorTaunt(EMPEROR_LINES[8]),long:true,cardBound:true});return}
  const crateDue=boss||wave%3===0;
- interT=boss?1.35:0.75;
- /* once per level the radar catches a lost ship's signal */
+ /* the quiet after the wave: two full seconds of drift —
+    collect what is left, breathe — before the crate drops,
+    the radar speaks or the funnel starts opening */
+ interT=boss?2.3:2.0;
+ /* once per level each, the radar catches a lost ship (wave
+    5) and a research station on a planetoid (wave 8) */
  interNext=crateDue?chooseCrate:
-  (wave===5&&!shipVisited)?shipSignalEvent:advanceWave}
+  (wave===5&&!shipVisited)?()=>exploreSignalEvent('ship'):
+  (wave===8&&!baseVisited)?()=>exploreSignalEvent('base'):advanceWave}
 function chooseCrate(){
  pendingLevel=currentBoss;
  crateReward=Math.round((40+wave*5+level*10)*(P.coinMul||1));coins+=crateReward;
@@ -2652,6 +2712,7 @@ function levelComplete(){state='story';ov.className='';best=Math.max(best,score)
  <button onclick="nextLevel()">НАЧАТЬ СЛЕДУЮЩИЙ УРОВЕНЬ — ${nx.name.toUpperCase()} ▶</button><button onclick="menu()">МЕНЮ</button></div>`;
  musicJingle('win')}
 function nextLevel(){audio();ensureControls();level++;wave=0;carrierSpawned=false;
+ shipVisited=false;baseVisited=false; /* new galaxy: new ship, new station */
  if(P.suit)restoreBike();
  P.hp=Math.min(P.maxhp,P.hp+Math.round(P.maxhp*0.3));P.shield=P.shieldMax;P.shieldT=0;
  glucose=Math.min(glucose,150);eb=[];bullets=[];packs=[];
@@ -2732,7 +2793,7 @@ function showBriefing(){state='story';locBanner=false;ov.className='';ov.style.d
  ${cw?'<li>Волна 3: носитель с оружием <b>'+WEAPON_INFO[cw].name+'</b> (иконка над головой) — охота за ним по твоему выбору.</li>':''}
  <li>Глюкозу держать ниже 300: убийства −2, инсулин −55.</li></ul>
  <h3>INSTRUCTIONS</h3>
- <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами — долгий гиперпрыжок: передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны — заброшенный корабль: стыковка и пешее исследование. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
+ <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком управление как в Contra: слева круглый джойстик бежит и целится (вверх — по турели под потолком), справа огонь и прыжок, держи прыжок — полёт на скафандре. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
  <h3>АРСЕНАЛ ЛИСЫ</h3>
  <p class="loadout">${loadout}</p>
  <p class="diary">${STORY[level-1].intro}</p>
@@ -2792,7 +2853,7 @@ function recordsScreen(){state='records';ov.className='';ov.style.display='flex'
  <table class="rectable"><tr><th>#</th><th>ПОЗЫВНОЙ</th><th>СЧЁТ</th><th>УРОВЕНЬ</th><th>РАНГ</th><th>ДАТА</th></tr>${rows}</table>
  <button onclick="menu()">← НАЗАД</button></div>`}
 function renderPause(){ov.innerHTML=`<div class="card"><h2>ПАУЗА</h2>
- <p>${callsign.icon} ${esc(callsign.alias)} · ${ship?('заброшенный корабль '+shipName()+'<br>'+shipObjective()):('уровень '+level+', волна '+wave)} · счёт ${score}<br>
+ <p>${callsign.icon} ${esc(callsign.alias)} · ${ship?((ship.kind==='base'?'исследовательская станция ':'заброшенный корабль ')+exploreName()+'<br>'+shipObjective()):('уровень '+level+', волна '+wave)} · счёт ${score}<br>
  Оружие: <b style="color:${WEAPON_INFO[P.suit?'blaster':P.weapon].col}">${WEAPON_INFO[P.suit?'blaster':P.weapon].name}</b> · Q — переключить ствол</p>
  <button onclick="pauseToggle()">▶ ПРОДОЛЖИТЬ</button>
  <button onclick="cycleStation();renderPause()">📻 РАДИО: ${station().n} · ${station().freq} — СЛЕДУЮЩАЯ</button>
@@ -2833,20 +2894,20 @@ function stagePos(e){const r=stage.getBoundingClientRect();
    where Lisa actually is, so the new mode starts from her position
    with full up/down/left/right authority and no leftover offset. */
 function resetSteering(){if(drag&&P)pointer={x:P.x,y:P.y}}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;audio();
+stage.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button')||e.target.closest('#shipjoy'))return;audio();
  if(state==='dock'&&dock){dock.t=dock.dur;return}
  if(state==='shiplog')return;
  if(state==='ship'){
-  /* drag anywhere on the field, exactly like steering the
-     bike: horizontal drag runs, swipe up jumps, swipe down
-     drops / fast-falls. Fire + interact stay at the side. */
-  if(shipGesture&&!e.isPrimary)return;
+  /* a drag anywhere else on the field is a floating joystick:
+     the old gestures still run and aim her, the fixed round
+     joystick at the left does the same under the thumb */
+  if(shipStick&&!e.isPrimary)return;
   const pos=stagePos(e);
-  shipGesture={id:e.pointerId,ax:pos.x,ay:pos.y,x:pos.x,y:pos.y,
-   up:false,down:false};
+  shipStick={id:e.pointerId,mode:'float',ax:pos.x,ay:pos.y,dx:0,dy:0};
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
   return}
- if(state==='warp'&&warp){if(warp.phase==='hyper')taunt=null;warp.t=warp.dur;return}
+ if(state==='warp'&&warp){skipWarp();return}
  const pos=stagePos(e);
  if(e.pointerType==='mouse'){pointer=pos;return}
  if(drag&&!e.isPrimary)return;
@@ -2855,17 +2916,17 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;au
  if(P)pointer={x:P.x,y:P.y};
  try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{const pos=stagePos(e);
- if(state==='ship'&&shipGesture&&e.pointerId===shipGesture.id){
-  const g=shipGesture;g.x=pos.x;g.y=pos.y;
-  const aspect=W/Math.max(1,H);
-  const dxH=(g.x-g.ax)*aspect,dyH=g.y-g.ay;
-  if(dyH<-0.085&&!g.up){g.up=true;shipJumpQueued=true;g.ay=g.y+0.035}
-  else if(dyH>-0.03)g.up=false;
-  if(dyH>0.085&&!g.down){g.down=true;shipDropQueued=true;g.ay=g.y-0.035}
-  else if(dyH<0.03)g.down=false;
+ if(state==='ship'&&shipStick&&shipStick.mode==='float'&&
+  e.pointerId===shipStick.id){
+  setStickVector(pos);
   /* trailing anchor: reversing direction never hits a dead zone */
-  if(dxH>0.24)g.ax=g.x-0.24/aspect;
-  else if(dxH<-0.24)g.ax=g.x+0.24/aspect;
+  const aspect=W/Math.max(1,H),R=0.115;
+  const vx=(pos.x-shipStick.ax)*aspect,vy=pos.y-shipStick.ay;
+  if(vx>R)shipStick.ax=pos.x-R/aspect;
+  else if(vx<-R)shipStick.ax=pos.x+R/aspect;
+  if(vy>R)shipStick.ay=pos.y-R;
+  else if(vy<-R)shipStick.ay=pos.y+R;
+  setStickVector(pos);
   return}
  if(drag&&e.pointerId===drag.id&&P){
   if(!pointer)pointer={x:P.x,y:P.y};
@@ -2874,16 +2935,20 @@ stage.addEventListener('pointermove',e=>{const pos=stagePos(e);
   drag.x=pos.x;drag.y=pos.y}
  else if(e.pointerType==='mouse')pointer=pos;});
 const dragEnd=e=>{if(drag&&e.pointerId===drag.id){drag=null;pointer=null}
- if(shipGesture&&e.pointerId===shipGesture.id)shipGesture=null};
+ if(shipStick&&shipStick.mode==='float'&&e.pointerId===shipStick.id)
+  shipStick=null};
 stage.addEventListener('pointerup',dragEnd);
 stage.addEventListener('pointercancel',dragEnd);
 stage.addEventListener('lostpointercapture',dragEnd);
 /* Never let input state wedge: losing focus mid-touch/keypress
    clears the drag, keys and fire so the next touch steers again. */
 function clearInput(){drag=null;pointer=null;keys={};fireHeld=false;mouseHeld=false;fireTapUntil=0;firePointers.clear();
- shipTouch.fire=shipTouch.interact=false;shipGesture=null;
+ shipTouch.fire=shipTouch.jump=false;shipStick=null;
  shipJumpQueued=false;shipInteractQueued=false;shipDropQueued=false;
- document.querySelectorAll('.wbtn.on,.shipbtn.on').forEach(b=>b.classList.remove('on'))}
+ const knob=document.getElementById('shipknob');
+ if(knob)knob.style.transform='';
+ document.querySelectorAll('.wbtn.on,.shipbtn.on,.ship-joy.on')
+  .forEach(b=>b.classList.remove('on'))}
 addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2973,10 +3038,9 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;
  if(state==='shiplog'&&(k==='enter'||k==='e'||k===' ')){continueShipLog();e.preventDefault();return}
  if(state==='ship'){
   if(k==='e'&&!e.repeat)shipInteractQueued=true;
-  if((k==='w'||k==='arrowup')&&!e.repeat)shipJumpQueued=true;
-  if((k==='s'||k==='arrowdown')&&!e.repeat)shipDropQueued=true;
+  if((k==='x'||k==='k')&&!e.repeat)shipJumpQueued=true;
   if(k.startsWith('arrow')||k===' ')e.preventDefault()}
- if(state==='warp'&&warp&&(k===' '||k==='enter')){if(warp.phase==='hyper')taunt=null;warp.t=warp.dur;e.preventDefault();return}
+ if(state==='warp'&&warp&&(k===' '||k==='enter')){skipWarp();e.preventDefault();return}
  keys[k]=true;
  if(k.startsWith('arrow')||k===' ')e.preventDefault();
  const wi=['1','2','3','4','5'].indexOf(k);
@@ -3283,7 +3347,9 @@ function update(dt){
  updateTaunt(dt);
  const spd=[0.02,0.055,0.12];
  const warpP=state==='warp'&&warp?Math.min(1,warp.t/warp.dur):0;
- const warpF=state==='warp'&&warp?(warp.phase==='out'?1+warpP*warpP*6:
+ const diveP=state==='warp'&&warp&&warp.phase==='out'?
+  Math.max(0,Math.min(1,(warp.t-warp.openDur)/(warp.dur-warp.openDur))):0;
+ const warpF=state==='warp'&&warp?(warp.phase==='out'?0.55+diveP*diveP*6.5:
   warp.phase==='hyper'?9:1+(1-warpP)*(1-warpP)*5):1;
  for(const s of stars){s.x-=spd[s.l]*dt*(state==='play'?1:state==='warp'?warpF:0.4);if(s.x<0){s.x=1;s.y=Math.random()}}
  for(const c of clouds){c.x-=c.v*dt*warpF;if(c.x<-0.15)c.x=1.15}
@@ -3319,23 +3385,42 @@ function update(dt){
   if(p.kind==='text')p.y+=p.vy*dt}
  parts=parts.filter(p=>p.l>0);
  if(state==='warp'&&warp&&P){warp.t+=dt;const p=Math.min(1,warp.t/warp.dur);
-  for(let i=0;i<3;i++)parts.push({kind:'exhaust',x:P.x-0.035,y:P.y+0.02+(Math.random()-0.5)*0.02,
-   vx:-(0.35+Math.random()*0.3),vy:(Math.random()-0.5)*0.05,l:0.4,max:0.4,s:1.8+Math.random()*1.8});
+  const diving=warp.phase!=='out'||warp.t>=warp.openDur;
+  for(let i=0;i<(diving?3:1);i++)parts.push({kind:'exhaust',x:P.x-0.035,y:P.y+0.02+(Math.random()-0.5)*0.02,
+   vx:-((diving?0.35:0.14)+Math.random()*0.3),vy:(Math.random()-0.5)*0.05,l:0.4,max:0.4,s:1.8+Math.random()*1.8});
   if(warp.phase==='out'){
-   /* The gate opens AHEAD of Lisa, in her flight direction:
-      she throttles up nose-first, stretches with the
-      acceleration and punches through the gate plane —
-      no sideways fall into a funnel. */
-   const mp=Math.max(0,Math.min(1,(p-0.10)/0.90));
-   const e=Math.pow(mp,1.7);
-   P.x=warp.fromX+(0.78-warp.fromX)*e;
-   P.y=warp.fromY+(0.5-warp.fromY)*(mp*mp*(3-2*mp));
-   P.lean*=0.88;P.press*=0.88;
-   warp.heroScale=1;
-   warp.heroStretch=1+0.62*e*e;
-   warp.heroAlpha=mp>0.94?Math.max(0.25,(1-mp)/0.06):1;
-   for(const pk of packs)pk.x-=dt*(0.3+2.4*p);
-   for(const r of rocks)r.x-=dt*(0.3+2.4*p);
+   /* Beat one (2s): the funnel opens AHEAD of Lisa, in her
+      flight direction, while she eases onto its axis and
+      holds station, watching it grow. Beat two (~1s): she
+      throttles up nose-first, stretches with the acceleration
+      and punches through the gate plane into the funnel —
+      no sideways fall, no instant pop. */
+   const stageX=0.30;
+   if(warp.t<warp.openDur){
+    const q=Math.min(1,warp.t/warp.openDur);
+    const e=1-Math.pow(1-q,2.2); /* settle, don't rush */
+    P.x=warp.fromX+(stageX-warp.fromX)*e;
+    P.y=warp.fromY+(0.5-warp.fromY)*(q*q*(3-2*q))
+     +Math.sin(warp.t*2.4)*0.004*(1-q);
+    P.lean=Math.sin(warp.t*1.8)*0.05*(1-q);P.press*=0.92;
+    warp.heroScale=1;warp.heroAlpha=1;
+    warp.heroStretch=1+0.05*q*q;
+    for(const pk of packs)pk.x-=dt*0.10;
+    for(const r of rocks)r.x-=dt*0.10}
+   else{
+    if(!warp.dived){warp.dived=true;
+     noise(0.5,0.06);beep(320,1500,0.85,0.045,'sawtooth')}
+    const mp=Math.max(0,Math.min(1,
+     (warp.t-warp.openDur)/(warp.dur-warp.openDur)));
+    const e=Math.pow(mp,1.65);
+    P.x=stageX+(0.78-stageX)*e;
+    P.y=0.5;
+    P.lean*=0.85;P.press*=0.85;
+    warp.heroScale=1;
+    warp.heroStretch=1.05+0.57*e*e;
+    warp.heroAlpha=mp>0.94?Math.max(0.25,(1-mp)/0.06):1;
+    for(const pk of packs)pk.x-=dt*(0.3+2.6*mp);
+    for(const r of rocks)r.x-=dt*(0.3+2.6*mp)}
    if(p>=1){warp.phase='hyper';warp.t=0;
     /* hyperspace lasts long enough for the whole boss
        transmission plus a breath at both ends */
@@ -3966,13 +4051,20 @@ function hud(){if(!P)return;
  gluEl.textContent=Math.round(glucose)+(glucose>215?' ⚠':'');
  gluFill.style.width=Math.min(100,glucose/3.2)+'%';
  gluBar.className='bar glu'+(glucose>215?' warn low':'');
- waveEl.textContent=(state==='ship'||state==='shiplog')?('🚀 '+shipName().toUpperCase()):state==='dock'?(dock&&dock.phase==='signal'?'📡 СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ':'СТЫКОВКА'):'LV '+level+'/9 · WAVE '+wave+'/'+LEVELS[level-1].waves+(currentBoss?' BOSS':'')+(loc?' · '+loc.short:'');
+ waveEl.textContent=(state==='ship'||state==='shiplog')?
+  ((ship&&ship.kind==='base'?'🪐 ':'🚀 ')+exploreName().toUpperCase()):
+  state==='dock'?(dock&&dock.phase==='signal'?
+   (dock.kind==='base'?'📡 СИГНАЛ СТАНЦИИ':'📡 СИГНАЛ КОРАБЛЯ'):
+   (dock&&dock.kind==='base'?'ПОСАДКА':'СТЫКОВКА')):
+  'LV '+level+'/9 · WAVE '+wave+'/'+LEVELS[level-1].waves+(currentBoss?' BOSS':'')+(loc?' · '+loc.short:'');
  scoreEl.textContent='SCORE '+score+' · ● '+coins;
  let st='',warn=false;
  if(state==='ship'||state==='shiplog'){st=shipObjective()}
  else if(state==='dock'){st=dock&&dock.phase==='signal'?
-  '📡 РАДАР: СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ · '+shipName().toUpperCase():
-  'СТЫКОВКА К ШЛЮЗУ · '+shipName().toUpperCase()}
+  '📡 РАДАР: '+(dock.kind==='base'?'ИССЛЕДОВАТЕЛЬСКАЯ СТАНЦИЯ':'ПОТЕРЯННЫЙ КОРАБЛЬ')+
+   ' · '+exploreName().toUpperCase():
+  (dock&&dock.kind==='base'?'ПОСАДКА У КУПОЛА · ':'СТЫКОВКА К ШЛЮЗУ · ')+
+   exploreName().toUpperCase()}
  else if(P.suit){st='БЕЗ БАЙКА! ПРИЧИНА: '+(lastCause||'байк взорвался')+' → ЛЕТИ К ПАКУ С БАЙКОМ';warn=true}
  else if(glucose>250){st='⚠ ИНСУЛИН ЗАКАНЧИВАЕТСЯ: ГЛЮКОЗА '+Math.round(glucose)+'/300 — БАЙК ПЕРЕГРЕВАЕТСЯ';warn=true}
  else if(P.hp/P.maxhp<=0.25){st='⚠ БАЙК КРИТИЧЕСКИ ПОВРЕЖДЁН: HP '+Math.ceil(P.hp)+' — ИЩИ КРЕСТ';warn=true}
@@ -4005,182 +4097,641 @@ function hud(){if(!P)return;
  statusEl.style.display=st&&(state==='play'||state==='dock')?'':'none';
  syncWeapons()}
 
-/* ===== Lost ship: Metroid-style on-foot exploration =====
-   An in-flight event, like the asteroid and the planet: once
-   per level (after wave 5) the radar catches the signal of a
-   lost ship drifting across Alice's course. She can answer it,
-   dock at the airlock and explore on foot — run, jump, push
-   crates, blaster, doors, ship logs, packs and an artifact —
-   or fly on and leave the signal behind. Never a menu item.
-   The bike waits outside; everything she finds (HP, insulin,
-   weapon energy, coins, the artifact) comes back with her.
+/* ===== Exploration: lost ships + planetoid research stations =====
+   Two in-flight events per level, like the asteroid and the
+   planet: after wave 5 the radar catches a lost ship, after
+   wave 8 a research station on a planetoid. Alice can answer
+   and explore on foot — run, jump, jetpack, push crates,
+   Contra-style 8-way blaster, doors, logs, packs and an
+   artifact — or fly on and leave the signal behind. Never a
+   menu item. The bike waits outside; everything she finds
+   comes back with her.
+
+   No two hulls are alike. The ships are the wrecked fleet of
+   the rebel network «Горький путь» — insulin smugglers,
+   refugee arks and couriers raided by the Emperor's wardens
+   (donut patrols board them, the Emperor punishes the crews
+   for carrying bitterness). The stations are the Imperial
+   Institute of Sweetening's planetoid labs, where scientists
+   studied the Great Sweetening — and where the rebels hid
+   what they learned. Every log is a piece of the one story:
+   why the Empire hunts Alice's cartridge, what the Heart is,
+   and where the road home runs. Layout, palette, decor,
+   gravity, enemies and logs differ in every galaxy.
+
    On foot she is a girl in a spacesuit (Lisa is her name —
-   Alice — not a fox), steered by drag gestures exactly like
-   the bike: drag to run, swipe up to jump, swipe down to
-   drop through a platform / fast-fall. Only fire and interact
-   buttons sit at the side. */
-let ship=null,dock=null,shipVisited=false,shipArtifacts=0,pauseReturn='play';
-const shipTouch={fire:false,interact:false};
+   Alice — not a fox), smaller now, Contra/Metroid scale.
+   Left thumb: a round joystick that runs her and aims the
+   gun — forward, diagonal, straight up at a ceiling turret,
+   diagonal down, down. Right thumb: fire and jump; hold
+   jump and the suit jetpack lifts her. A drag anywhere else
+   is a floating joystick, so the old gestures still work.
+   Doors open on approach; logs are read with the stick
+   pushed up near a terminal (or E). */
+let ship=null,dock=null,shipVisited=false,baseVisited=false;
+let shipArtifacts=0,baseArtifacts=0,pauseReturn='play';
+const shipTouch={fire:false,jump:false};
 let shipJumpQueued=false,shipInteractQueued=false,shipDropQueued=false;
-let shipGesture=null; /* {id,ax,ay,x,y,up,down} in stage fractions */
-/* One scale for the whole ship, in screen-height units:
-   Alice is 0.19 tall, her held jump rises 0.24, so every
-   main-route step is <=0.17 and every crate (0.13) can be
-   jumped on, then used as a step to pipes and platforms. */
-const SHIP_GRAV=2.9,SHIP_JUMP=1.18;
-function shipGestureInput(){
- if(!shipGesture)return{move:0,aimY:0,jumpHeld:false,downHeld:false};
- const aspect=W/Math.max(1,H);
- const dx=(shipGesture.x-shipGesture.ax)*aspect;
- const dy=shipGesture.y-shipGesture.ay;
- const dead=0.025;
- const move=Math.abs(dx)<=dead?0:
-  Math.max(-1,Math.min(1,(dx-Math.sign(dx)*dead)/0.15));
- return{move:move,aimY:dy<-0.055?-1:dy>0.055?1:0,
-  jumpHeld:dy<-0.018,downHeld:dy>0.018}}
-const SHIP_NAMES=['«Сладкий сон»','«Карамель-9»','«Пончик»','«Круассан»',
- '«Шоколадный странник»','«Мармелад»','«Крендель»','«Штормовой сахар»','«Последний инсулин»'];
-const SHIP_ARTIFACTS=['ядро-кристалл','инсулиновый реактор','карта ворот',
- 'сахарный компас','чёрный ящик стража','зеркало туманности','ключ кролика',
- 'штормовой конденсатор','сердцевина дома'];
-function shipName(){return SHIP_NAMES[Math.min(8,level-1)]}
+let shipStick=null; /* {id,mode:'fixed'|'float',ax,ay,dx,dy} */
+const SHIP_GRAV=2.9,SHIP_JUMP=1.04; /* jump rises ~0.19 */
+function exploreDef(kind){return (kind==='base'?BASE_DEFS:SHIP_DEFS)[level-1]}
+function currentExploreDef(){
+ return ship?ship.def:exploreDef(dock?dock.kind:'ship')}
+function exploreName(){return currentExploreDef().name}
+function shipName(){return exploreName()}
+/* Joystick vector from a stage-fraction position. The stick
+   radius is in screen-height units, so up/down/left/right all
+   feel the same on a wide phone. */
+function setStickVector(pos){
+ if(!shipStick)return;
+ const aspect=W/Math.max(1,H),R=0.115;
+ let dx=(pos.x-shipStick.ax)*aspect/R,dy=(pos.y-shipStick.ay)/R;
+ const m=Math.hypot(dx,dy);
+ if(m>1){dx/=m;dy/=m}
+ shipStick.dx=dx;shipStick.dy=dy;
+ if(shipStick.mode==='fixed'){
+  const knob=document.getElementById('shipknob');
+  if(knob)knob.style.transform=
+   'translate('+(dx*36)+'px,'+(dy*36)+'px)'}}
+function shipInput(){
+ if(!shipStick)return{dx:0,dy:0,mag:0,up:false,down:false};
+ const dx=shipStick.dx,dy=shipStick.dy;
+ return{dx:dx,dy:dy,mag:Math.hypot(dx,dy),
+  up:dy<-0.55,down:dy>0.55}}
+/* Layout shorthand in the defs below:
+   floors [[x1,x2,topY]...], plats [[x,topY,w]...] (one-way,
+   4th item 'pipe'), crates [[x,y]...] (0.10 boxes),
+   enemies [[kind,x,y,patrolMin,patrolMax,guardian?]...],
+   pickups [[type,x,y]...], logsPos [[x,y]...] terminal centres,
+   key/artifact [x,y] centres. Alice is 0.135 tall, her jump
+   rises 0.19, so main-route steps stay <=0.13 and every crate
+   can be jumped on and used as a step. The key always lies
+   before the bulk door, the artifact behind it. */
+const SHIP_DEFS=[
+{name:'«Горькая правда»',cls:'грузовой корабль сахарных фермеров',
+ faction:'мятежная сеть «Горький путь»',accent:'#ff4fa3',accent2:'#ffd23f',
+ wall:'#26355e',floorCol:'#2c4a7a',decor:'cargo',hull:0,grav:1,
+ artifact:'семена горькой карамели',artKind:'crystal',
+ keyName:'ключ-карта трюма',doorName:'ГЕРМОДВЕРЬ ТРЮМА',exitName:'ВЫХОДНОЙ ШЛЮЗ',
+ guardian:'СТРАЖ ТРЮМА',
+ rooms:[[0.75,'ШЛЮЗ'],[2.25,'ИНЖЕНЕРНОЕ'],[4.45,'ТРЮМ'],[5.55,'ВЫХОД']],
+ intro:'Фермерский грузовик «Горького пути» дрейфует с пробитым бортом: патруль пончиков стража-капкейка взял его на абордаж за груз горькой карамели — сырья для инсулина. Экипаж успел уйти на капсуле, трюм ещё держит давление.',
+ worldW:5.95,doorX:3.55,
+ floors:[[-0.2,1.5,0.86],[1.5,3.0,0.97],[3.0,6.15,0.86]],
+ plats:[[0.52,0.62,0.5,'pipe'],[1.52,0.74,0.4],[2.0,0.62,0.62],[2.52,0.74,0.36],
+  [3.92,0.72,0.42],[4.42,0.6,0.62],[5.02,0.48,0.22]],
+ crates:[[1.14,0.76],[1.68,0.87],[3.82,0.76]],
+ enemies:[['crawler',1.62,0.915,1.55,1.95],['floater',2.35,0.34],
+  ['crawler',2.55,0.915,2.0,2.9],['turret',3.26,0.145],
+  ['floater',4.22,0.32],['crawler',4.72,0.79,4.35,5.05,1],['turret',4.9,0.145]],
+ pickups:[['coins',0.78,0.54],['rocket',1.7,0.66],['health',2.32,0.54],
+  ['insulin',2.95,0.66],['coins',3.28,0.79],['laser',4.12,0.64],
+  ['coins',4.72,0.52],['health',5.13,0.4]],
+ logsPos:[[0.8,0.79],[2.2,0.54],[4.24,0.79]],key:[2.3,0.9],artifactPos:[4.86,0.52],
+ logs:[['ЖУРНАЛ КАПИТАНА · ДЕНЬ 1','«Мы везли горькую карамель для сети „Горький путь“. Император называет горечь преступлением, а для нас это лекарство: из неё делают инсулин. Если патруль пончиков нас найдёт — трюм не отдавать.»'],
+  ['ЖУРНАЛ · ДЕНЬ 9','«Страж-капкейк обещал помилование за груз. Врёт, как вся глазурь империи: соседний фермерский корабль сдали — и его экипаж исчез. Ключ-карту прячу внизу, в инженерном.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Абордаж. Боты уже не отличают своих от чужих, уходим на капсуле. Семена горькой карамели в трюме — забери их, кто бы ты ни был. И держи глюкозу ниже трёхсот.»']]},
+{name:'«Тихая гавань»',cls:'ковчег беженцев Пончикового пояса',
+ faction:'семьи, бежавшие от Великого Подслащивания',accent:'#ff7ac8',accent2:'#8be9ff',
+ wall:'#3a1e4e',floorCol:'#4a2a5e',decor:'med',hull:1,grav:0.96,
+ artifact:'половина карты кольца ворот',artKind:'core',
+ keyName:'пропуск медотсека',doorName:'ДВЕРЬ МЕДОТСЕКА',exitName:'СПАСАТЕЛЬНЫЙ ШЛЮЗ',
+ guardian:'СТАРШИЙ МЕДБОТ',
+ rooms:[[0.75,'ПРИЧАЛ'],[2.1,'ЖИЛОЙ ОТСЕК'],[4.3,'МЕДОТСЕК'],[5.5,'КАПСУЛЫ']],
+ intro:'Ковчег беженцев: пончиковый патруль вскрыл его, как консерву, и увёл взрослых «на перевоспитание сладостью». В медотсеке остался инсулин для детей — и половина карты кольца ворот, которую капитан спрятал от Императора.',
+ worldW:5.85,doorX:3.45,
+ floors:[[-0.2,2.2,0.86],[2.2,3.4,0.97],[3.4,6.05,0.86]],
+ plats:[[0.6,0.7,0.55],[1.3,0.58,0.5],[1.95,0.7,0.4],[2.5,0.74,0.45],
+  [3.75,0.7,0.5],[4.4,0.58,0.55],[5.05,0.7,0.4]],
+ crates:[[0.95,0.76],[2.65,0.87],[4.05,0.76]],
+ enemies:[['floater',1.6,0.36],['crawler',2.45,0.915,2.3,3.25],
+  ['turret',3.15,0.145],['crawler',3.85,0.79,3.6,4.3],
+  ['floater',4.65,0.34],['crawler',4.85,0.79,4.55,5.2,1]],
+ pickups:[['health',0.85,0.62],['coins',1.55,0.5],['insulin',2.7,0.66],
+  ['rocket',3.95,0.62],['health',4.65,0.5],['coins',5.25,0.62]],
+ logsPos:[[0.8,0.79],[2.8,0.9],[4.35,0.79]],key:[2.85,0.9],artifactPos:[4.9,0.79],
+ logs:[['ДНЕВНИК ВРАЧА','«Дети на ковчеге не переносят сахарную пыль пояса. Инсулина хватит на месяц, если Император не перекроет „Горький путь“. Он перекрывает: уже третий корабль сети взят пончиками.»'],
+  ['ЗАПИСЬ КАПИТАНА','«Патруль требует выдать всех, кто носит инсулин. Я спрятал половину карты кольца ворот в медотсеке: девять ворот, девять стражей — вторая половина у курьеров кренделя. Не дай Императору собрать карту первым.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Взрослых уводят. Детей мы успели пересадить на капсулы к фермерам. Если ты читаешь это, Лиса, — карта в медотсеке твоя. Довези её до Сердца.»']]},
+{name:'«Ушастый курьер»',cls:'курьерский корабль приказов Императора',
+ faction:'захвачен сетью «Горький путь»',accent:'#9be815',accent2:'#ffd23f',
+ wall:'#1e3a2e',floorCol:'#2a4a3a',decor:'archive',hull:2,grav:1.02,
+ artifact:'печать кролика-курьера',artKind:'compass',
+ keyName:'код-кристалл связи',doorName:'ДВЕРЬ РУБКИ СВЯЗИ',exitName:'КУРЬЕРСКИЙ ШЛЮЗ',
+ guardian:'БОТ-ЦЕНЗОР',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'СОРТИРОВКА'],[4.4,'РУБКА СВЯЗИ'],[5.6,'ВЫХОД']],
+ intro:'Быстрый курьер, возивший приказы Императора стражам ворот. Мятежники перехватили его, но крендель-турель отбил корабль обратно — и бросил дрейфовать. В рубке связи до сих пор лежит печать кролика, который носил эти приказы.',
+ worldW:6.05,doorX:3.6,
+ floors:[[-0.2,1.7,0.86],[1.7,3.2,0.97],[3.2,6.25,0.86]],
+ plats:[[0.55,0.68,0.45],[1.15,0.54,0.45],[1.85,0.72,0.4],[2.4,0.6,0.55],
+  [3.9,0.7,0.45],[4.55,0.56,0.5],[5.2,0.68,0.4]],
+ crates:[[1.3,0.76],[2.1,0.87],[4.2,0.76]],
+ enemies:[['turret',1.45,0.145],['crawler',2.0,0.915,1.8,2.6],
+  ['floater',2.75,0.32],['turret',3.3,0.145],['crawler',4.0,0.79,3.75,4.5],
+  ['floater',4.85,0.3],['crawler',5.0,0.79,4.7,5.35,1],['turret',5.35,0.145]],
+ pickups:[['coins',0.78,0.6],['laser',1.38,0.46],['health',2.65,0.52],
+  ['insulin',3.35,0.79],['rocket',4.12,0.62],['coins',4.8,0.48],['health',5.4,0.6]],
+ logsPos:[[0.8,0.79],[2.45,0.9],[4.45,0.79]],key:[2.6,0.52],artifactPos:[5.05,0.79],
+ logs:[['ПРИКАЗ № 114','«Стражам ворот: картридж Лисы Сан изымать целым, носительницу — живой. Подпись: кролик-курьер, по поручению Императора. Я носил такие приказы всем девяти. Я всё слышал.»'],
+  ['ЗАПИСЬ МЯТЕЖНИКОВ','«Мы взяли курьера и прочитали приказы. Император боится не Лисы — он боится инсулина в Сердце. Код-кристалл рубки спрятали наверху, над сортировкой: пусть ищут.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Крендель отбил корабль, но печать кролика осталась в рубке. С ней любой приказ стража можно подделать. Кролик, похоже, специально её „забыл“. Ушастый предатель — наш человек.»']]},
+{name:'«Слоёный щит»',cls:'испытательный корабль слоистой брони',
+ faction:'верфь мятежников Круассановых рифов',accent:'#ff7a1a',accent2:'#ffe0bd',
+ wall:'#3d2410',floorCol:'#5e3a1a',decor:'engine',hull:3,grav:1,
+ artifact:'слоистый сердечник брони',artKind:'core',
+ keyName:'ключ главного механика',doorName:'БРОНЕДВЕРЬ',exitName:'ДОКОВЫЙ ШЛЮЗ',
+ guardian:'БОТ-РЕЗАК',
+ rooms:[[0.75,'ДОК'],[2.2,'ВЕРФЬ'],[4.5,'ИСПЫТАТЕЛЬНАЯ'],[5.7,'ВЫХОД']],
+ intro:'На этом корабле мятежники испытывали броню из слоёв теста — ту самую, что потом надел круассан-мех. Страж рифов устроил рейд на верфь и разрезал корабль по слоям. Сердечник брони уцелел за бронедверью.',
+ worldW:6.2,doorX:3.7,
+ floors:[[-0.2,1.9,0.86],[1.9,3.5,0.97],[3.5,6.4,0.86]],
+ plats:[[0.5,0.72,0.6],[1.25,0.6,0.55],[2.0,0.74,0.45],[2.65,0.62,0.6],
+  [4.0,0.72,0.5],[4.7,0.6,0.55],[5.4,0.48,0.4]],
+ crates:[[1.05,0.76],[2.35,0.87],[3.05,0.87],[4.35,0.76]],
+ enemies:[['crawler',2.2,0.915,2.0,3.3],['floater',2.9,0.34],
+  ['turret',3.4,0.145],['crawler',4.15,0.79,3.9,4.7],
+  ['floater',5.0,0.32],['crawler',5.25,0.79,4.95,5.75,1],['turret',5.6,0.145]],
+ pickups:[['coins',0.8,0.64],['rocket',1.52,0.52],['health',2.95,0.54],
+  ['insulin',3.55,0.79],['laser',4.25,0.64],['coins',4.98,0.52],['health',5.6,0.4]],
+ logsPos:[[0.8,0.79],[2.6,0.9],[4.6,0.79]],key:[2.9,0.54],artifactPos:[5.45,0.79],
+ logs:[['ЖУРНАЛ ВЕРФИ','«Слоистая броня держит глазурные снаряды лучше имперской. Круассан-мех украл наши чертежи и носит их как собственную шкуру. Страж рифов — вор, а не рыцарь.»'],
+  ['ЗАПИСЬ МЕХАНИКА','«Император удвоил награду за Лису и приказал стражам: картридж целым, её — живой. Ему нужен инсулин, чтобы понять, как уничтожить его навсегда. Ключ от бронедвери — наверху, у испытательного стенда.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Рейд. Режут корабль по слоям, как пирог. Сердечник брони за бронедверью — забери его, Лиса: такой слой на байке не помешает у Сердца.»']]},
+{name:'«Тёмный трюм»',cls:'контрабандистский корабль Шоколадных астероидов',
+ faction:'контрабандисты «Горького пути»',accent:'#e0a458',accent2:'#8be9ff',
+ wall:'#241408',floorCol:'#3d2410',decor:'cargo',hull:4,grav:0.94,
+ artifact:'усилитель связи Мико',artKind:'compass',
+ keyName:'ключ контрабандиста',doorName:'ТАЙНАЯ ДВЕРЬ ТРЮМА',exitName:'СКРЫТЫЙ ШЛЮЗ',
+ guardian:'ТЕНЕВОЙ БОТ',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'ТЁМНЫЙ ТРЮМ'],[4.4,'ТАЙНИК'],[5.6,'ВЫХОД']],
+ intro:'Контрабандисты возили инсулин через шоколадную тьму, где Император глушит связь. Шоколадное печенье-планета накрыло их глушилкой и абордажем. В тайнике остался усилитель, который пробивает глушение, — Мико оценит.',
+ worldW:6.05,doorX:3.6,
+ floors:[[-0.2,1.6,0.86],[1.6,3.3,0.97],[3.3,6.25,0.86]],
+ plats:[[0.55,0.66,0.5,'pipe'],[1.25,0.54,0.45],[1.95,0.72,0.45],[2.6,0.6,0.55],
+  [3.95,0.7,0.45],[4.6,0.56,0.55],[5.3,0.68,0.38]],
+ crates:[[1.0,0.76],[2.2,0.87],[2.95,0.87],[4.25,0.76]],
+ enemies:[['crawler',1.95,0.915,1.75,2.7],['crawler',2.85,0.915,2.5,3.2],
+  ['floater',3.1,0.32],['turret',3.32,0.145],['floater',4.4,0.3],
+  ['crawler',4.95,0.79,4.6,5.45,1],['turret',5.45,0.145]],
+ pickups:[['coins',0.8,0.58],['insulin',1.48,0.46],['health',2.88,0.52],
+  ['laser',3.5,0.79],['rocket',4.18,0.62],['coins',4.88,0.48],['health',5.5,0.6]],
+ logsPos:[[0.8,0.79],[2.4,0.9],[4.5,0.79]],key:[2.45,0.9],artifactPos:[5.15,0.79],
+ logs:[['ЖУРНАЛ КОНТРАБАНДИСТА','«Шоколад глушит связь, поэтому мы и ходим здесь: империя нас не слышит. Везём инсулин фермерам и ковчегам. Горечь в трюме, сахар в эфире — так и живём.»'],
+  ['ЗАПИСЬ РАДИСТА','«Печенье-планета глушит не только нас: Император боится, что Лиса услышит сигнал дома. Усилитель в тайнике пробивает глушение. Ключ — внизу, под ящиками.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Абордаж в темноте. Уходим на капсуле без света. Усилитель забери и передай своему псу-оператору: пусть держит частоту, что бы ни случилось.»']]},
+{name:'«Вечный праздник»',cls:'пропагандистская яхта Мармеладной туманности',
+ faction:'имперская яхта, экипаж дезертировал',accent:'#ff2fb3',accent2:'#39ff88',
+ wall:'#33104d',floorCol:'#4d1a66',decor:'hydro',hull:5,grav:0.92,
+ artifact:'зеркало туманности',artKind:'crystal',
+ keyName:'ключ стюарда',doorName:'ДВЕРЬ БАНКЕТНОГО ЗАЛА',exitName:'ПАРАДНЫЙ ШЛЮЗ',
+ guardian:'БОТ-РАСПОРЯДИТЕЛЬ',
+ rooms:[[0.75,'ПРИЧАЛ'],[2.2,'ГАЛЕРЕЯ'],[4.5,'БАНКЕТНЫЙ ЗАЛ'],[5.7,'ВЫХОД']],
+ intro:'Яхта, с которой Император вещал «вечный праздник» всей туманности. Экипаж дезертировал к мятежникам, мармеладный страж в ярости разнёс яхту своими бомбами. В банкетном зале — зеркало, в котором видна правда о празднике.',
+ worldW:6.2,doorX:3.7,
+ floors:[[-0.2,2.0,0.86],[2.0,3.5,0.97],[3.5,6.4,0.86]],
+ plats:[[0.6,0.7,0.6],[1.4,0.56,0.55],[2.2,0.72,0.45],[2.9,0.6,0.55],
+  [4.05,0.7,0.5],[4.8,0.56,0.55],[5.55,0.68,0.4]],
+ crates:[[1.15,0.76],[2.55,0.87],[4.4,0.76]],
+ enemies:[['floater',1.7,0.34],['crawler',2.5,0.915,2.15,3.35],
+  ['floater',3.2,0.3],['turret',3.42,0.145],['crawler',4.3,0.79,4.0,4.9],
+  ['floater',5.15,0.32],['crawler',5.35,0.79,5.05,5.8,1]],
+ pickups:[['health',0.9,0.62],['coins',1.68,0.48],['insulin',3.18,0.52],
+  ['laser',3.65,0.79],['rocket',4.3,0.62],['coins',5.08,0.48],['health',5.75,0.6]],
+ logsPos:[[0.8,0.79],[2.75,0.9],[4.7,0.79]],key:[2.8,0.9],artifactPos:[5.5,0.79],
+ logs:[['ДНЕВНИК СТЮАРДА','«Праздник вечный, а экипаж меняется каждый месяц: сахарная эйфория съедает людей. Император предлагает Лисе дворец и сладости. Я видел этот дворец изнутри. Беги, Лиса.»'],
+  ['ЗАПИСЬ КАПИТАНА','«Мы уходим к „Горькому пути“. Страж туманности велел не предлагать больше — только останавливать. Ключ от банкетного зала внизу, в галерее под ящиками.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Бомбы пахнут клубникой. Зеркало туманности в зале показывает не праздник, а то, что за ним: пустые глаза и глюкозу триста. Забери и покажи всем.»']]},
+{name:'«Крошка»',cls:'флагман мятежников Печеньевой орбиты',
+ faction:'штаб сети «Горький путь»',accent:'#39ff88',accent2:'#ffd23f',
+ wall:'#14331f',floorCol:'#1e4a2e',decor:'bridge',hull:6,grav:1,
+ artifact:'знамя «Горького пути»',artKind:'core',
+ keyName:'ключ адмирала',doorName:'ДВЕРЬ МОСТИКА',exitName:'ФЛАГМАНСКИЙ ШЛЮЗ',
+ guardian:'БОТ АДМИРАЛА',
+ rooms:[[0.75,'ШЛЮЗ'],[2.3,'КАЮТ-КОМПАНИЯ'],[4.6,'МОСТИК'],[5.85,'ВЫХОД']],
+ intro:'Флагман сети: здесь адмирал «Горького пути» принимал кролика-свидетеля. Крендель с кроликом устроил рейд на штаб — но кролик в последний момент предупредил экипаж. Знамя сети до сих пор на мостике.',
+ worldW:6.35,doorX:3.85,
+ floors:[[-0.2,1.8,0.86],[1.8,3.6,0.97],[3.6,6.55,0.86]],
+ plats:[[0.55,0.68,0.5],[1.25,0.54,0.5],[2.05,0.72,0.45],[2.75,0.6,0.6],
+  [4.15,0.7,0.5],[4.9,0.56,0.55],[5.65,0.68,0.4]],
+ crates:[[1.05,0.76],[2.4,0.87],[3.2,0.87],[4.5,0.76]],
+ enemies:[['crawler',2.15,0.915,1.9,2.9],['floater',3.0,0.32],
+  ['crawler',3.25,0.915,2.9,3.5],['turret',3.57,0.145],
+  ['crawler',4.45,0.79,4.1,5.0],['floater',5.25,0.3],
+  ['crawler',5.45,0.79,5.15,5.95,1],['turret',5.8,0.145]],
+ pickups:[['coins',0.8,0.6],['laser',1.5,0.46],['health',3.05,0.52],
+  ['insulin',3.75,0.79],['rocket',4.4,0.62],['coins',5.18,0.48],['health',5.85,0.6]],
+ logsPos:[[0.8,0.79],[2.7,0.9],[4.8,0.79]],key:[3.05,0.52],artifactPos:[5.65,0.79],
+ logs:[['ЖУРНАЛ АДМИРАЛА','«Кролик пришёл сам. Говорит: Император давно не сидит на троне — он врос в Сердце и сам качает сахар. Сигнал дома настоящий, кролик проверял. Лиса должна дойти.»'],
+  ['ЗАПИСЬ ШТАБА','«Крошки вместо звёзд на этой орбите — корабли тех, кто летел к Сердцу до Лисы. Мы собрали их журналы: все дороги ведут через девять ворот. Ключ адмирала наверху, над кают-компанией.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Рейд кренделя. Кролик предупредил нас за час — экипаж ушёл. Знамя на мостике оставь себе, Лиса: сеть „Горький путь“ теперь летит с тобой.»']]},
+{name:'«Глаз шторма»',cls:'имперский линкор, захваченный мятежниками',
+ faction:'трофей сети «Горький путь»',accent:'#ff3355',accent2:'#ff7a1a',
+ wall:'#3d1020',floorCol:'#5e1a2e',decor:'engine',hull:7,grav:1.04,
+ artifact:'штормовой конденсатор',artKind:'core',
+ keyName:'ключ главного калибра',doorName:'БРОНЕДВЕРЬ БАТАРЕИ',exitName:'ДЕСАНТНЫЙ ШЛЮЗ',
+ guardian:'БОТ ГЛАВНОГО КАЛИБРА',
+ rooms:[[0.75,'ДЕСАНТНЫЙ ШЛЮЗ'],[2.3,'БАТАРЕЯ'],[4.7,'РЕАКТОРНАЯ'],[5.95,'ВЫХОД']],
+ intro:'Линкор, с которого штормовой круассан поднимал сахарный шторм. Мятежники захватили его и держали глаз шторма, пока страж не разнёс собственный корабль. В реакторной — конденсатор, который держит шторм в узде.',
+ worldW:6.5,doorX:3.95,
+ floors:[[-0.2,1.9,0.86],[1.9,3.7,0.97],[3.7,6.7,0.86]],
+ plats:[[0.55,0.7,0.55],[1.3,0.56,0.5],[2.15,0.72,0.45],[2.9,0.6,0.6],
+  [4.3,0.7,0.5],[5.05,0.56,0.55],[5.8,0.68,0.42]],
+ crates:[[1.1,0.76],[2.55,0.87],[3.35,0.87],[4.65,0.76]],
+ enemies:[['turret',1.6,0.145],['crawler',2.4,0.915,2.05,3.1],
+  ['floater',3.2,0.3],['crawler',3.45,0.915,3.05,3.6],['turret',3.67,0.145],
+  ['crawler',4.6,0.79,4.25,5.15],['floater',5.4,0.3],
+  ['crawler',5.6,0.79,5.3,6.1,1],['turret',5.95,0.145]],
+ pickups:[['coins',0.82,0.62],['rocket',1.55,0.48],['health',3.2,0.52],
+  ['insulin',3.85,0.79],['laser',4.55,0.62],['coins',5.33,0.48],['health',6.0,0.6]],
+ logsPos:[[0.8,0.79],[2.85,0.9],[4.95,0.79]],key:[2.9,0.9],artifactPos:[5.8,0.79],
+ logs:[['ЖУРНАЛ БАТАРЕИ','«Сахарный шторм — не погода, а оружие. Линкор качает сахар в ветер, страж крутится в глазу и видит всё. Император боится. Впервые за вечность — боится.»'],
+  ['ЗАПИСЬ МЯТЕЖНИКОВ','«Мы захватили линкор и выключили шторм на сутки. Сеть успела провести три ковчега. Ключ батареи внизу: главный калибр не должен достаться стражу обратно.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Страж разносит собственный линкор, лишь бы не отдать конденсатор. Забери его, Лиса: с ним шторм у Сердца тебя не сметёт.»']]},
+{name:'«Первый сахар»',cls:'первый корабль Императора',
+ faction:'личный ковчег Императора, брошен у Сердца',accent:'#ffd23f',accent2:'#ff2fb3',
+ wall:'#2a1a08',floorCol:'#4a3310',decor:'throne',hull:8,grav:0.9,
+ artifact:'ключ Сердца вселенной',artKind:'crystal',
+ keyName:'печать Императора',doorName:'ДВЕРЬ ТРОННОГО ЗАЛА',exitName:'ПОСЛЕДНИЙ ШЛЮЗ',
+ guardian:'ЛИЧНЫЙ БОТ ИМПЕРАТОРА',
+ rooms:[[0.75,'ШЛЮЗ'],[2.4,'ГАЛЕРЕЯ ВЕКОВ'],[4.8,'ТРОННЫЙ ЗАЛ'],[6.05,'ВЫХОД']],
+ intro:'Корабль, на котором Император когда-то прилетел в эту вселенную — ещё человеком, ещё без Сердца. Он бросил его у ворот, когда врос в Сердце. В тронном зале лежит ключ, который он сам себе запретил трогать.',
+ worldW:6.6,doorX:4.05,
+ floors:[[-0.2,2.0,0.86],[2.0,3.8,0.97],[3.8,6.8,0.86]],
+ plats:[[0.55,0.68,0.55],[1.3,0.54,0.5],[2.25,0.72,0.45],[3.0,0.6,0.6],
+  [4.4,0.7,0.5],[5.15,0.56,0.55],[5.9,0.68,0.42]],
+ crates:[[1.1,0.76],[2.65,0.87],[3.45,0.87],[4.75,0.76]],
+ enemies:[['floater',1.7,0.32],['crawler',2.5,0.915,2.15,3.2],
+  ['turret',3.0,0.145],['crawler',3.5,0.915,3.15,3.7],['turret',3.77,0.145],
+  ['crawler',4.7,0.79,4.35,5.25],['floater',5.5,0.3],
+  ['crawler',5.7,0.79,5.4,6.2,1],['turret',6.05,0.145]],
+ pickups:[['coins',0.82,0.6],['insulin',1.55,0.46],['health',3.3,0.52],
+  ['laser',3.95,0.79],['rocket',4.65,0.62],['coins',5.43,0.48],['health',6.1,0.6]],
+ logsPos:[[0.8,0.79],[2.95,0.9],[5.05,0.79]],key:[3.3,0.52],artifactPos:[5.9,0.79],
+ logs:[['ДНЕВНИК ИМПЕРАТОРА · ГОД 1','«Я прилетел сюда больным и уставшим от боли. Сахарная вселенная приняла меня: здесь не болит, здесь сладко. Я построю мир без уколов и без глюкозы. Чего бы это ни стоило.»'],
+  ['ДНЕВНИК · ГОД 100','«Сердце приняло меня в себя. Теперь я качаю сахар в каждую звезду. Горечь — враг: фермеры, ковчеги, курьеры с инсулином. Приказываю стражам: рейды, абордажи, никого не жалеть.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Ключ Сердца я запер в тронном зале и запретил себе трогать. Если ты читаешь это, Лиса Сан, — значит, ты прошла все рейды и всех стражей. Иди и останови меня. Я сам уже не могу.»']]}];
+const BASE_DEFS=[
+{name:'«Карамель-1»',cls:'исследовательская станция на планетоиде',
+ faction:'Имперский институт Подслащивания',accent:'#ffb03d',accent2:'#8be9ff',
+ wall:'#33241a',floorCol:'#4a3626',decor:'lab',hull:0,grav:0.78,
+ artifact:'образец горькой почвы',artKind:'crystal',
+ keyName:'пропуск лаборатории',doorName:'ДВЕРЬ ЛАБОРАТОРИИ',exitName:'ШЛЮЗ НА ПОВЕРХНОСТЬ',
+ guardian:'БОТ-ЛАБОРАНТ',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'ПОЧВЕННАЯ ЛАБ.'],[4.4,'ОРАНЖЕРЕЯ'],[5.6,'ВЫХОД']],
+ intro:'Первая станция института: здесь изучали, как карамельная почва поднимает глюкозу у всего живого. Учёные нашли горькую почву, где сахар не растёт, — и Император закрыл станцию за «ересь горечи».',
+ worldW:6.0,doorX:3.55,
+ floors:[[-0.2,1.8,0.86],[1.8,3.3,0.97],[3.3,6.2,0.86]],
+ plats:[[0.55,0.66,0.5],[1.3,0.54,0.45],[2.05,0.72,0.45],[2.7,0.6,0.55],
+  [3.9,0.7,0.5],[4.65,0.56,0.55],[5.35,0.68,0.4]],
+ crates:[[1.05,0.76],[2.35,0.87],[4.2,0.76]],
+ enemies:[['crawler',2.25,0.915,1.95,2.9],['floater',2.95,0.32],
+  ['turret',3.27,0.145],['crawler',4.2,0.79,3.9,4.8],
+  ['floater',5.0,0.3],['crawler',5.2,0.79,4.9,5.6,1]],
+ pickups:[['coins',0.8,0.58],['health',1.53,0.46],['insulin',3.0,0.52],
+  ['laser',3.45,0.79],['rocket',4.15,0.62],['coins',4.93,0.48],['health',5.55,0.6]],
+ logsPos:[[0.8,0.79],[2.55,0.9],[4.55,0.79]],key:[2.6,0.9],artifactPos:[5.35,0.79],
+ logs:[['ОТЧЁТ ИНСТИТУТА · 1','«Карамельная почва фонит сахаром: глюкоза у подопытных растёт без еды. Великое Подслащивание сделает так со всей вселенной. Директор требует продолжать. Мы продолжаем и боимся.»'],
+  ['ЗАПИСЬ ПОЧВОВЕДА','«Нашли участок горькой почвы: сахар там не растёт, а инсулиновые травы — растут. Император велел сжечь отчёт. Я спрятал образец в оранжерее, пропуск — внизу.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Станцию закрывают, нас увозят „на перевоспитание“. Образец горькой почвы в оранжерее. Кто найдёт — посади у дома, где сахар не должен расти.»']]},
+{name:'«Глазурь-2»',cls:'станция гравитации на планетоиде-пончике',
+ faction:'Имперский институт Подслащивания',accent:'#ff7ac8',accent2:'#ffd1ec',
+ wall:'#3a1e33',floorCol:'#52294a',decor:'crystal',hull:1,grav:0.72,
+ artifact:'антиглазурный гель',artKind:'core',
+ keyName:'ключ центрифуги',doorName:'ДВЕРЬ ЦЕНТРИФУГИ',exitName:'ШЛЮЗ НА ПОВЕРХНОСТЬ',
+ guardian:'БОТ-ЦЕНТРИФУГА',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'ГРАВИТАЦИОННАЯ'],[4.4,'ЦЕНТРИФУГА'],[5.6,'ВЫХОД']],
+ intro:'Планетоид-пончик с дыркой посередине и слабой гравитацией: институт изучал, как глазурь липнет к кораблям и шлемам. Учёные сварили гель, от которого глазурь отваливается, — и страж-планета лично закрыл станцию.',
+ worldW:6.0,doorX:3.55,
+ floors:[[-0.2,1.7,0.86],[1.7,3.3,0.97],[3.3,6.2,0.86]],
+ plats:[[0.55,0.64,0.5],[1.3,0.5,0.45],[2.0,0.7,0.45],[2.65,0.56,0.55],
+  [3.9,0.68,0.5],[4.65,0.52,0.55],[5.35,0.66,0.4]],
+ crates:[[1.0,0.76],[2.3,0.87],[4.2,0.76]],
+ enemies:[['floater',1.65,0.34],['crawler',2.3,0.915,2.0,3.0],
+  ['turret',3.27,0.145],['floater',4.25,0.3],
+  ['crawler',4.7,0.79,4.4,5.3],['crawler',5.25,0.79,4.95,5.65,1]],
+ pickups:[['coins',0.8,0.56],['rocket',1.53,0.42],['health',2.93,0.48],
+  ['insulin',3.45,0.79],['laser',4.15,0.6],['coins',4.93,0.44],['health',5.55,0.58]],
+ logsPos:[[0.8,0.79],[2.5,0.9],[4.55,0.79]],key:[2.55,0.9],artifactPos:[5.35,0.79],
+ logs:[['ОТЧЁТ ИНСТИТУТА · 2','«Глазурь пояса — не грязь, а оружие: она липнет к шлемам и глушит датчики. Печенье-планета довольно. Мы предложили гель-антидот. Ответ: „антидот запрещён“.»'],
+  ['ЗАПИСЬ ХИМИКА','«Гель готов: глазурь отваливается пластами. Страж уже летит закрывать станцию лично. Ключ центрифуги внизу, гель — за дверью. Лиса, если это ты: гель твой.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Гравитация здесь слабая, прыгай осторожно, скафандр подхватит. Нас увозят. Станция молчит, но гель в центрифуге ждёт.»']]},
+{name:'«Ваниль-3»',cls:'метеостанция Кексовых облаков',
+ faction:'Имперский институт Подслащивания',accent:'#bff3ff',accent2:'#19c8b9',
+ wall:'#14333d',floorCol:'#1e4a57',decor:'lab',hull:2,grav:0.8,
+ artifact:'барометр облачных бомб',artKind:'compass',
+ keyName:'ключ метеоцентра',doorName:'ДВЕРЬ МЕТЕОЦЕНТРА',exitName:'ШЛЮЗ НА ПОВЕРХНОСТЬ',
+ guardian:'БОТ-МЕТЕОРОЛОГ',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'НАБЛЮДАТЕЛЬНАЯ'],[4.4,'МЕТЕОЦЕНТР'],[5.6,'ВЫХОД']],
+ intro:'Станция следила за ванильными облаками и предсказывала облачные бомбы капкейков. Учёные научились предсказывать и рейды стражей — за это крендель-турель расстрелял антенну, а кролик «потерял» приказ об эвакуации.',
+ worldW:6.0,doorX:3.55,
+ floors:[[-0.2,1.9,0.86],[1.9,3.4,0.97],[3.4,6.2,0.86]],
+ plats:[[0.55,0.68,0.5],[1.3,0.54,0.5],[2.15,0.72,0.45],[2.85,0.6,0.55],
+  [3.95,0.7,0.5],[4.7,0.56,0.55],[5.4,0.68,0.38]],
+ crates:[[1.05,0.76],[2.5,0.87],[4.25,0.76]],
+ enemies:[['turret',1.55,0.145],['crawler',2.5,0.915,2.1,3.2],
+  ['floater',3.1,0.32],['turret',3.37,0.145],['crawler',4.3,0.79,4.0,4.9],
+  ['floater',5.05,0.3],['crawler',5.25,0.79,4.95,5.65,1]],
+ pickups:[['coins',0.8,0.6],['laser',1.55,0.46],['health',3.13,0.52],
+  ['insulin',3.55,0.79],['rocket',4.2,0.62],['coins',4.98,0.48],['health',5.6,0.6]],
+ logsPos:[[0.8,0.79],[2.65,0.9],[4.6,0.79]],key:[3.13,0.52],artifactPos:[5.4,0.79],
+ logs:[['МЕТЕОСВОДКА','«Облачные бомбы идут фронтом за капкейками. Мы научились предсказывать и бомбы, и рейды пончиков: у империи есть расписание наказаний. Сеть „Горький путь“ уже получает наши сводки.»'],
+  ['ЗАПИСЬ НАБЛЮДАТЕЛЯ','«Крендель расстрелял антенну. Кролик-курьер привёз приказ об эвакуации — и „потерял“ его у нас на пороге, дав нам сутки. Ушастый явно не на стороне Императора. Ключ метеоцентра наверху.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Уходим в облака. Барометр бомб в метеоцентре: с ним облачная бомба не застанет врасплох. Ваниль пахнет сладко, но мы больше не верим запаху.»']]},
+{name:'«Слойка-4»',cls:'станция слоистых материалов',
+ faction:'Имперский институт Подслащивания',accent:'#e0a458',accent2:'#ff7a1a',
+ wall:'#3d2a14',floorCol:'#573d1e',decor:'drill',hull:3,grav:0.85,
+ artifact:'слоистый образец рифов',artKind:'core',
+ keyName:'ключ буровой',doorName:'ДВЕРЬ БУРОВОЙ',exitName:'ШЛЮЗ НА ПОВЕРХНОСТЬ',
+ guardian:'БОТ-БУРИЛЬЩИК',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'КЕРНОХРАНИЛИЩЕ'],[4.4,'БУРОВАЯ'],[5.6,'ВЫХОД']],
+ intro:'Здесь бурили круассановые рифы и изучали слои: каждый слой — эпоха, когда Император качал сахар сильнее. В самом глубоком слое учёные нашли время, когда сахара не было вовсе.',
+ worldW:6.0,doorX:3.55,
+ floors:[[-0.2,1.8,0.86],[1.8,3.35,0.97],[3.35,6.2,0.86]],
+ plats:[[0.55,0.7,0.55],[1.35,0.56,0.5],[2.1,0.72,0.45],[2.8,0.6,0.55],
+  [3.95,0.7,0.5],[4.7,0.56,0.55],[5.4,0.68,0.38]],
+ crates:[[1.1,0.76],[2.45,0.87],[3.05,0.87],[4.25,0.76]],
+ enemies:[['crawler',2.35,0.915,2.0,3.15],['floater',3.05,0.32],
+  ['turret',3.32,0.145],['crawler',4.3,0.79,4.0,4.95],
+  ['floater',5.1,0.3],['crawler',5.3,0.79,5.0,5.7,1],['turret',5.55,0.145]],
+ pickups:[['coins',0.82,0.62],['rocket',1.6,0.48],['health',3.08,0.52],
+  ['insulin',3.5,0.79],['laser',4.2,0.62],['coins',4.98,0.48],['health',5.6,0.6]],
+ logsPos:[[0.8,0.79],[2.6,0.9],[4.6,0.79]],key:[2.65,0.9],artifactPos:[5.4,0.79],
+ logs:[['ОТЧЁТ ИНСТИТУТА · 4','«Слои рифов — летопись Подслащивания: чем глубже, тем меньше сахара. В самом низу — слой без сахара вообще. Вселенная не всегда была сладкой. Директор велел молчать.»'],
+  ['ЗАПИСЬ ГЕОЛОГА','«Круассан-мех носит броню из наших слоёв и режет рифы, как торт. Ключ буровой внизу. Образец глубокого слоя за дверью: доказательство, что сахар можно остановить.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Буровая остановлена по приказу стража. Мы уходим к мятежникам с кернами. Образец забери, Лиса: покажи Сердцу, каким мир был до сахара.»']]},
+{name:'«Какао-5»',cls:'станция связи в шоколадной тьме',
+ faction:'Имперский институт Подслащивания',accent:'#c97a4a',accent2:'#8be9ff',
+ wall:'#241408',floorCol:'#3d2410',decor:'archive',hull:4,grav:0.82,
+ artifact:'частота Мико',artKind:'compass',
+ keyName:'ключ радиорубки',doorName:'ДВЕРЬ РАДИОРУБКИ',exitName:'ШЛЮЗ НА ПОВЕРХНОСТЬ',
+ guardian:'БОТ-ГЛУШИТЕЛЬ',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'АНТЕННЫЙ ЗАЛ'],[4.4,'РАДИОРУБКА'],[5.6,'ВЫХОД']],
+ intro:'Институт изучал, как шоколад глушит связь, — и случайно поймал сигнал дома и частоту пса-оператора Мико. Император приказал станцию уничтожить, но радисты успели записать частоту на кристалл.',
+ worldW:6.0,doorX:3.55,
+ floors:[[-0.2,1.7,0.86],[1.7,3.3,0.97],[3.3,6.2,0.86]],
+ plats:[[0.55,0.66,0.5,'pipe'],[1.3,0.52,0.45],[2.0,0.72,0.45],[2.7,0.6,0.55],
+  [3.9,0.7,0.5],[4.65,0.56,0.55],[5.35,0.68,0.4]],
+ crates:[[1.0,0.76],[2.35,0.87],[4.2,0.76]],
+ enemies:[['crawler',2.25,0.915,1.9,3.0],['floater',3.0,0.3],
+  ['turret',3.27,0.145],['crawler',4.25,0.79,3.95,4.85],
+  ['floater',5.05,0.3],['crawler',5.25,0.79,4.95,5.65,1],['turret',5.5,0.145]],
+ pickups:[['coins',0.8,0.58],['insulin',1.53,0.44],['health',2.98,0.52],
+  ['laser',3.45,0.79],['rocket',4.15,0.62],['coins',4.93,0.48],['health',5.55,0.6]],
+ logsPos:[[0.8,0.79],[2.5,0.9],[4.55,0.79]],key:[2.55,0.9],artifactPos:[5.35,0.79],
+ logs:[['ОТЧЁТ ИНСТИТУТА · 5','«Шоколадная тьма глушит всё, кроме двух сигналов: пульса Сердца и... собаки. Пёс-оператор держит частоту сквозь глушение. Император в ярости: связь Лисы нельзя оборвать.»'],
+  ['ЗАПИСЬ РАДИСТА','«Мы записали частоту Мико и сигнал дома на кристалл. Сигнал настоящий, дом за Сердцем. Ключ радиорубки внизу. Если Лиса дойдёт — кристалл её.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Печенье-планета глушит нас насмерть. Уходим без эфира. Кристалл в радиорубке: держи частоту, Мико. Гав — значит „мы с тобой“.»']]},
+{name:'«Мармелад-6»',cls:'станция сахарной эйфории',
+ faction:'Имперский институт Подслащивания',accent:'#ff2fb3',accent2:'#8b7bff',
+ wall:'#33104d',floorCol:'#4d1a66',decor:'eggs',hull:5,grav:0.75,
+ artifact:'нейтрализатор эйфории',artKind:'crystal',
+ keyName:'ключ вивария',doorName:'ДВЕРЬ ВИВАРИЯ',exitName:'ШЛЮЗ НА ПОВЕРХНОСТЬ',
+ guardian:'БОТ-СМОТРИТЕЛЬ',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'ВИВАРИЙ'],[4.4,'ЛАБОРАТОРИЯ'],[5.6,'ВЫХОД']],
+ intro:'Самая страшная станция института: здесь изучали, как мармеладная эйфория делает людей послушными. В виварии до сих пор что-то шевелится в сахарных коконах. Учёные сварили нейтрализатор — и поплатились.',
+ worldW:6.05,doorX:3.6,
+ floors:[[-0.2,1.85,0.86],[1.85,3.45,0.97],[3.45,6.25,0.86]],
+ plats:[[0.55,0.66,0.5],[1.3,0.52,0.45],[2.1,0.72,0.45],[2.8,0.58,0.55],
+  [3.95,0.7,0.5],[4.7,0.54,0.55],[5.4,0.66,0.4]],
+ crates:[[1.05,0.76],[2.45,0.87],[4.25,0.76]],
+ enemies:[['floater',1.7,0.32],['crawler',2.5,0.915,2.05,3.25],
+  ['floater',3.15,0.28],['turret',3.32,0.145],['crawler',4.35,0.79,4.05,4.95],
+  ['floater',5.15,0.3],['crawler',5.35,0.79,5.05,5.75,1]],
+ pickups:[['health',0.8,0.58],['coins',1.53,0.44],['insulin',3.08,0.5],
+  ['laser',3.6,0.79],['rocket',4.2,0.62],['coins',4.98,0.46],['health',5.6,0.58]],
+ logsPos:[[0.8,0.79],[2.65,0.9],[4.65,0.79]],key:[2.7,0.9],artifactPos:[5.45,0.79],
+ logs:[['ОТЧЁТ ИНСТИТУТА · 6','«Мармеладная эйфория: подопытные счастливы, послушны и не задают вопросов. Император доволен. Мы — нет. Праздник туманности построен на этом веществе.»'],
+  ['ЗАПИСЬ БИОЛОГА','«Нейтрализатор готов: одна доза — и эйфория уходит, остаётся правда. Страж туманности уже летит сюда. Ключ вивария внизу. Осторожно: в коконах что-то проснулось.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Нас увозят на праздник. Навсегда. Нейтрализатор в лаборатории. Лиса, ты отказала Императору — значит, ты сильнее эйфории. Довези это до Сердца.»']]},
+{name:'«Крошка-7»',cls:'архивная станция Печеньевой орбиты',
+ faction:'архив приказов Императора',accent:'#39ff88',accent2:'#e0a458',
+ wall:'#1e3314',floorCol:'#2e4a1e',decor:'archive',hull:6,grav:0.84,
+ artifact:'архив приказов стражам',artKind:'core',
+ keyName:'ключ архива',doorName:'ДВЕРЬ АРХИВА',exitName:'ШЛЮЗ НА ПОВЕРХНОСТЬ',
+ guardian:'БОТ-АРХИВАРИУС',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'КАТАЛОГ'],[4.4,'АРХИВ'],[5.6,'ВЫХОД']],
+ intro:'Здесь институт хранил копии всех приказов Императора стражам ворот. Кролик-курьер годами носил сюда приказы — и годами подменял самые жестокие. Архив доказывает: кролик давно на стороне Лисы.',
+ worldW:6.0,doorX:3.55,
+ floors:[[-0.2,1.8,0.86],[1.8,3.35,0.97],[3.35,6.2,0.86]],
+ plats:[[0.55,0.68,0.5],[1.3,0.54,0.5],[2.1,0.72,0.45],[2.8,0.6,0.55],
+  [3.95,0.7,0.5],[4.7,0.56,0.55],[5.4,0.68,0.38]],
+ crates:[[1.05,0.76],[2.45,0.87],[4.25,0.76]],
+ enemies:[['crawler',2.4,0.915,2.0,3.15],['floater',3.05,0.32],
+  ['turret',3.32,0.145],['crawler',4.3,0.79,4.0,4.9],
+  ['floater',5.1,0.3],['crawler',5.3,0.79,5.0,5.7,1],['turret',5.55,0.145]],
+ pickups:[['coins',0.8,0.6],['laser',1.55,0.46],['health',3.08,0.52],
+  ['insulin',3.5,0.79],['rocket',4.2,0.62],['coins',4.98,0.48],['health',5.6,0.6]],
+ logsPos:[[0.8,0.79],[2.6,0.9],[4.6,0.79]],key:[3.08,0.52],artifactPos:[5.4,0.79],
+ logs:[['КАТАЛОГ ПРИКАЗОВ','«Приказ стражу рифов: рейд на верфь. Приказ стражу туманности: предлагать, потом останавливать. Все приказы — рукой кролика. И все самые жестокие — с правками той же рукой. В мягкую сторону.»'],
+  ['ЗАПИСЬ АРХИВАРИУСА','«Кролик подменял приказы годами: рейды опаздывали, ковчеги уходили. Император не знает. Ключ архива наверху, над каталогом. Архив — доказательство для всех стражей.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Крендель с кроликом идёт сюда с проверкой. Кролик моргнул мне. Уходим. Архив за дверью: покажи его стражам, Лиса, — пусть знают, кому служили.»']]},
+{name:'«Шторм-8»',cls:'станция сахарного шторма',
+ faction:'Имперский институт Подслащивания',accent:'#ff3355',accent2:'#ffd23f',
+ wall:'#3d1020',floorCol:'#5e1a2e',decor:'storm',hull:7,grav:0.88,
+ artifact:'стабилизатор шторма',artKind:'core',
+ keyName:'ключ метеомачты',doorName:'ДВЕРЬ УПРАВЛЕНИЯ ШТОРМОМ',exitName:'ШЛЮЗ НА ПОВЕРХНОСТЬ',
+ guardian:'БОТ ШТОРМОВОЙ МАЧТЫ',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'МАЧТОВЫЙ ЗАЛ'],[4.4,'УПРАВЛЕНИЕ'],[5.6,'ВЫХОД']],
+ intro:'Станция, с которой институт поднимал пробные сахарные штормы. Учёные поняли: шторм можно не только поднять, но и уложить. Стабилизатор остался в управлении — страж шторма не дал его вывезти.',
+ worldW:6.05,doorX:3.6,
+ floors:[[-0.2,1.85,0.86],[1.85,3.45,0.97],[3.45,6.25,0.86]],
+ plats:[[0.55,0.68,0.5],[1.3,0.54,0.5],[2.1,0.72,0.45],[2.8,0.6,0.55],
+  [3.95,0.7,0.5],[4.7,0.56,0.55],[5.4,0.68,0.4]],
+ crates:[[1.05,0.76],[2.45,0.87],[3.1,0.87],[4.25,0.76]],
+ enemies:[['turret',1.55,0.145],['crawler',2.45,0.915,2.05,3.2],
+  ['floater',3.15,0.3],['turret',3.32,0.145],['crawler',4.35,0.79,4.05,4.95],
+  ['floater',5.15,0.3],['crawler',5.35,0.79,5.05,5.75,1],['turret',5.6,0.145]],
+ pickups:[['coins',0.8,0.6],['rocket',1.55,0.46],['health',3.08,0.52],
+  ['insulin',3.6,0.79],['laser',4.2,0.62],['coins',4.98,0.48],['health',5.6,0.6]],
+ logsPos:[[0.8,0.79],[2.65,0.9],[4.65,0.79]],key:[2.7,0.9],artifactPos:[5.45,0.79],
+ logs:[['ОТЧЁТ ИНСТИТУТА · 8','«Сахарный шторм поднимается с линкора и станций вроде нашей. Император поднял его не для красоты: он боится Лисы. Шторм — последнее оружие империи.»'],
+  ['ЗАПИСЬ ИНЖЕНЕРА','«Стабилизатор укладывает шторм за минуту. Страж запретил вывозить его с планетоида. Ключ мачты внизу. Лиса, шторм у Сердца — твой, если дойдёшь сюда.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Нас эвакуируют в глаз шторма. Стабилизатор в управлении. Держись за байк, Лиса, — и за правду: шторм боится тебя больше, чем ты его.»']]},
+{name:'«Порог-9»',cls:'станция на краю Сердца вселенной',
+ faction:'последняя станция института',accent:'#ffd23f',accent2:'#35b6ff',
+ wall:'#1a2447',floorCol:'#26355e',decor:'heart',hull:8,grav:0.7,
+ artifact:'координаты дома',artKind:'compass',
+ keyName:'ключ наблюдательной',doorName:'ДВЕРЬ НАБЛЮДАТЕЛЬНОЙ',exitName:'ПОСЛЕДНИЙ ШЛЮЗ',
+ guardian:'БОТ НАБЛЮДАТЕЛЬНОЙ',
+ rooms:[[0.75,'ШЛЮЗ'],[2.2,'ОБСЕРВАТОРИЯ'],[4.4,'НАБЛЮДАТЕЛЬНАЯ'],[5.6,'ВЫХОД']],
+ intro:'Станция на самом пороге Сердца: отсюда институт слушал пульс Императора и сигнал дома за ним. Учёные вычислили координаты дома — и Император лично приказал станцию заморозить.',
+ worldW:6.1,doorX:3.65,
+ floors:[[-0.2,1.9,0.86],[1.9,3.5,0.97],[3.5,6.3,0.86]],
+ plats:[[0.55,0.66,0.5],[1.3,0.52,0.5],[2.15,0.72,0.45],[2.9,0.58,0.55],
+  [4.0,0.7,0.5],[4.75,0.54,0.55],[5.45,0.66,0.4]],
+ crates:[[1.05,0.76],[2.5,0.87],[4.3,0.76]],
+ enemies:[['floater',1.7,0.3],['crawler',2.55,0.915,2.1,3.3],
+  ['turret',3.22,0.145],['floater',3.9,0.3],['crawler',4.4,0.79,4.1,5.0],
+  ['floater',5.2,0.28],['crawler',5.4,0.79,5.1,5.8,1],['turret',5.65,0.145]],
+ pickups:[['coins',0.8,0.58],['insulin',1.55,0.44],['health',3.18,0.5],
+  ['laser',3.65,0.79],['rocket',4.25,0.62],['coins',5.03,0.46],['health',5.65,0.58]],
+ logsPos:[[0.8,0.79],[2.7,0.9],[4.7,0.79]],key:[3.18,0.5],artifactPos:[5.5,0.79],
+ logs:[['ОТЧЁТ ИНСТИТУТА · 9','«Сердце пульсирует, как сигнал дома. Император внутри него слышит всё: каждый рейд, каждого стража, каждую Лисину пулю. Он ждал её все девять ворот.»'],
+  ['ЗАПИСЬ АСТРОНОМА','«Координаты дома вычислены: дорога открывается, когда Сердце перестанет качать сахар. Инсулин в Сердце — как вода в сахар. Ключ наблюдательной наверху.»'],
+  ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Станцию замораживают по личному приказу Императора. Координаты в наблюдательной. Лети домой, Лиса Сан. Мы все — фермеры, учёные, кролик — летим с тобой.»']]}];
 function ensureShipControls(){
  if(document.getElementById('shipcontrols'))return;
  const box=document.createElement('div');box.id='shipcontrols';
  box.innerHTML=
+  '<div class="ship-joy" id="shipjoy" role="application" '+
+  'aria-label="Джойстик: бег и прицел бластера вверх, вниз и по диагонали">'+
+  '<span class="joy-tick" style="transform:translate(-50%,-50%) translateY(-52px)">▲</span>'+
+  '<span class="joy-tick" style="transform:translate(-50%,-50%) translateY(52px)">▼</span>'+
+  '<span class="joy-tick" style="transform:translate(-50%,-50%) translateX(-52px)">◀</span>'+
+  '<span class="joy-tick" style="transform:translate(-50%,-50%) translateX(52px)">▶</span>'+
+  '<div class="joy-knob" id="shipknob"></div>'+
+  '<span class="joy-lab">БЕГ · ПРИЦЕЛ</span></div>'+
   '<div class="ship-right">'+
-  '<button class="shipbtn small" data-k="interact" aria-label="Действие: дверь, журнал, шлюз">E<small>ДЕЙСТВИЕ</small></button>'+
+  '<button class="shipbtn jump" data-k="jump" aria-label="Прыжок; держи — полёт на скафандре">▲'+
+  '<small>ПРЫЖОК<br>ДЕРЖИ=ПОЛЁТ</small>'+
+  '<span class="fuel"><i id="shipfuel"></i></span></button>'+
   '<button class="shipbtn fire" data-k="fire" aria-label="Огонь из бластера">●<small>ОГОНЬ</small></button></div>';
  stage.insertBefore(box,ov);
+ const joy=box.querySelector('#shipjoy');
+ const joyDown=e=>{e.preventDefault();e.stopPropagation();audio();
+  if(state!=='ship')return;
+  if(shipStick&&shipStick.mode==='fixed'&&!e.isPrimary)return;
+  const r=joy.getBoundingClientRect();
+  const c=stagePos({clientX:r.left+r.width/2,clientY:r.top+r.height/2});
+  shipStick={id:e.pointerId,mode:'fixed',ax:c.x,ay:c.y,dx:0,dy:0};
+  joy.classList.add('on');
+  setStickVector(stagePos(e));
+  try{joy.setPointerCapture(e.pointerId)}catch(_){}};
+ const joyMove=e=>{
+  if(shipStick&&shipStick.mode==='fixed'&&e.pointerId===shipStick.id)
+   setStickVector(stagePos(e))};
+ const joyUp=e=>{
+  if(shipStick&&shipStick.mode==='fixed'&&e.pointerId===shipStick.id){
+   shipStick=null;joy.classList.remove('on');
+   const knob=document.getElementById('shipknob');
+   if(knob)knob.style.transform=''}};
+ joy.addEventListener('pointerdown',joyDown);
+ joy.addEventListener('pointermove',joyMove);
+ for(const ev of['pointerup','pointercancel','lostpointercapture'])
+  joy.addEventListener(ev,joyUp);
  box.querySelectorAll('.shipbtn').forEach(b=>{
   const k=b.dataset.k;
   const on=e=>{e.preventDefault();e.stopPropagation();audio();
    shipTouch[k]=true;b.classList.add('on');
-   if(k==='interact')shipInteractQueued=true;
+   if(k==='jump')shipJumpQueued=true;
    try{b.setPointerCapture(e.pointerId)}catch(_){}};
   const off=e=>{shipTouch[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);
   for(const ev of['pointerup','pointercancel','lostpointercapture'])
    b.addEventListener(ev,off)})}
-function shipSignalEvent(){
- /* The radar catches a lost ship mid-flight, like the planet
-    and asteroid events: the hull drifts into view under a
-    radar sweep, then Alice chooses — answer and dock, or
-    fly on. Tap / Space skips straight to the choice. */
+function exploreSignalEvent(kind){
+ /* The radar catches a lost ship / a planetoid station
+    mid-flight, like the planet and asteroid events: the hull
+    or the dome drifts into view under a radar sweep, then
+    Alice chooses — answer and dock/land, or fly on.
+    Tap / Space skips straight to the choice. */
  audio();ensureControls();ensureShipControls();
  state='dock';ov.style.display='none';clearInput();taunt=null;
  enemies=[];eb=[];bullets=[];rockets=[];droneBeams=[];crossFx=[];shocks=[];
- dock={phase:'signal',t:0,dur:3.1,fromX:P?P.x:0.14,failed:false,beeped:0};
- banner={txt:'📡 РАДАР · СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ',t:3.0};
+ dock={kind:kind,phase:'signal',t:0,dur:3.1,fromX:P?P.x:0.14,
+  failed:false,beeped:0};
+ banner={txt:kind==='base'?
+  '📡 РАДАР · СИГНАЛ ИССЛЕДОВАТЕЛЬСКОЙ СТАНЦИИ':
+  '📡 РАДАР · СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ',t:3.0};
  beep(880,880,0.14,0.045,'sine');
  setTimeout(()=>beep(880,880,0.14,0.045,'sine'),420);
  setTimeout(()=>beep(1175,1175,0.18,0.045,'sine'),840)}
-function offerShip(){
+function exploreOfferSVG(def,kind){
+ return '<canvas id="offerCv" width="496" height="312" '+
+  'style="width:auto;max-width:100%;height:min(138px,23cqh);image-rendering:pixelated" '+
+  'role="img" aria-label="'+(kind==='base'?
+  'Планетоид с куполом исследовательской станции, антенной и посадочной площадкой':
+  'Заброшенный космический корабль: двигатели, антенны, иллюминаторы, следы рейда и шлюз')+
+  '"></canvas>'}
+function offerExplore(){
+ const kind=dock?dock.kind:'ship',def=exploreDef(kind);
  state='story';ov.className='';ov.style.display='flex';clearInput();
- ov.innerHTML=`<div class="card">
- <small>📡 РАДАР · СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ</small>
- <h2>🚀 ${shipName().toUpperCase()}</h2>
- <svg viewBox="0 0 520 130" style="width:min(520px,100%);height:auto" role="img" aria-label="Заброшенный корабль с тёмными иллюминаторами и шлюзом">
-  <path d="M40 82 L120 52 L360 42 L470 66 L492 82 L450 98 L110 104 Z" fill="#26355e" stroke="#8be9ff" stroke-width="3"/>
-  <path d="M150 52 L205 18 L300 16 L345 42" fill="#1a2447" stroke="#8be9ff" stroke-width="3"/>
-  <path d="M110 100 L60 122 L150 106 M400 98 L455 120 L380 104" fill="#3a2a5e" stroke="#ff4fa3" stroke-width="3"/>
-  ${[150,205,260,315,370].map(x=>`<circle cx="${x}" cy="72" r="11" fill="#05030f" stroke="#ffd23f" stroke-width="2.5"/>`).join('')}
-  <circle cx="425" cy="80" r="17" fill="none" stroke="#39ff88" stroke-width="5"/>
-  <circle cx="425" cy="80" r="7" fill="#39ff88"/>
-  <path d="M70 88 l28-8 M330 50 l22 14 M250 96 l30-6" stroke="#ff3355" stroke-width="3"/>
- </svg>
- <p>Радар поймал слабый сигнал бедствия. По курсу дрейфует мёртвый корабль Сахарной империи,
- шлюз ещё держит давление. Алиса может откликнуться, пристыковаться и пройти его пешком
- в скафандре, как в старой метроидвании: двери, журналы экипажа, паки, охранные боты
- и артефакт — <b>${SHIP_ARTIFACTS[level-1]}</b>. Или не отвечать и лететь дальше.</p>
- <p><small>Управление на корабле — жестами по экрану, как байком: веди палец — Алиса бежит
- за ним, свайп вверх — прыжок, свайп вниз — спрыгнуть с платформы или ускорить падение.
- Справа только ● огонь и E действие. Ящики можно толкать и запрыгивать на них.
- Клавиатура: A/D — бег, W — прыжок, S — вниз, пробел — огонь, E — действие. Байк подождёт снаружи.</small></p>
- <button onclick="dockToShip()">ОТКЛИКНУТЬСЯ — ПРИСТЫКОВАТЬСЯ К ШЛЮЗУ ▶</button>
- <button onclick="skipShip()">ЛЕТЕТЬ ДАЛЬШЕ — НЕ ОТВЕЧАТЬ НА СИГНАЛ</button></div>`;
+ const base=kind==='base';
+ ov.innerHTML=`<div class="card offercard">
+ <small>📡 РАДАР · ${base?'ИССЛЕДОВАТЕЛЬСКАЯ СТАНЦИЯ НА ПЛАНЕТОИДЕ':'СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ'}</small>
+ <h2>${base?'🪐':'🚀'} ${def.name.toUpperCase()}</h2>
+ ${exploreOfferSVG(def,kind)}
+ <p><b>${def.cls}</b> · ${def.faction}. ${def.intro}</p>
+ <p>Алиса пройдёт ${base?'станцию':'корабль'} пешком в скафандре: двери, журналы,
+ паки, охранные боты и артефакт — <b>${def.artifact}</b>.${def.grav<0.9?' Гравитация слабая: прыжки выше и медленнее.':''}</p>
+ <p><small>Как в Contra: слева круглый джойстик — бег и прицел в 8 сторон
+ (прямо вверх — по турели под потолком), справа ● огонь и ▲ прыжок;
+ держи прыжок — полёт на ранце. Вниз + прыжок — спрыгнуть с платформы,
+ журнал — джойстиком вверх. Клавиатура: A/D, W/S, пробел, X, E.</small></p>
+ <button onclick="dockToExplore()">${base?'ПРИЗЕМЛИТЬСЯ У КУПОЛА СТАНЦИИ':'ОТКЛИКНУТЬСЯ — ПРИСТЫКОВАТЬСЯ К ШЛЮЗУ'} ▶</button>
+ <button onclick="skipExplore()">ЛЕТЕТЬ ДАЛЬШЕ — НЕ ОТВЕЧАТЬ НА СИГНАЛ</button></div>`;
+ const ocv=document.getElementById('offerCv');
+ if(ocv){const og=ocv.getContext('2d');
+  og.imageSmoothingEnabled=false;
+  og.drawImage(exploreSprite(kind,def),0,0,496,312)}
  beep(440,440,0.16,0.04,'sine');
  setTimeout(()=>beep(440,440,0.16,0.04,'sine'),260)}
-function skipShip(){audio();shipVisited=true;ov.style.display='none';
+function skipExplore(){audio();
+ if(dock&&dock.kind==='base')baseVisited=true;else shipVisited=true;
+ dock=null;ov.style.display='none';
  banner={txt:'СИГНАЛ ОСТАЛСЯ ПОЗАДИ',t:1.8};advanceWave()}
-function dockToShip(){
+function dockToExplore(){
  audio();ensureControls();ensureShipControls();
- shipVisited=true;state='dock';ov.style.display='none';clearInput();taunt=null;
+ const kind=dock?dock.kind:'ship',def=exploreDef(kind);
+ if(kind==='base')baseVisited=true;else shipVisited=true;
+ state='dock';ov.style.display='none';clearInput();taunt=null;
  enemies=[];eb=[];bullets=[];rockets=[];droneBeams=[];crossFx=[];shocks=[];
- dock={phase:'in',t:0,dur:2.7,fromX:P?P.x:0.14,failed:false};
+ dock={kind:kind,phase:'in',t:0,dur:2.7,fromX:P?P.x:0.14,failed:false};
  if(P){P.y=0.5;P.lean=0;P.press=0;P.laserActive=false}
- banner={txt:'СТЫКОВКА · '+shipName().toUpperCase(),t:2.2};
+ banner={txt:(kind==='base'?'ПОСАДКА · ':'СТЫКОВКА · ')+
+  def.name.toUpperCase(),t:2.2};
  beep(220,660,0.8,0.04,'sine')}
-function beginShip(){
+function beginExplore(){
+ ensureShipControls();
+ const kind=dock?dock.kind:'ship',def=exploreDef(kind);
  const hpBonus=Math.floor((level-1)/3);
- const S=(x,y,w,h,kind)=>({x,y,w,h,kind:kind||'plat'});
- const CR=(x,y)=>({x,y,w:0.13,h:0.13,vx:0,vy:0,ground:true,
-  homeX:x,homeY:y,pushT:0});
+ const deckY=0.86,doorTop=deckY-0.30,exitX=def.worldW-0.48;
+ const solids=[];
+ for(const f of def.floors)
+  solids.push({x:f[0],y:f[2],w:f[1]-f[0],h:1.04-f[2],kind:'floor'});
+ for(const pl of def.plats)
+  solids.push({x:pl[0],y:pl[1],w:pl[2],h:0.032,kind:pl[3]||'plat'});
+ solids.push({x:def.doorX,y:0.14,w:0.09,h:doorTop-0.14,kind:'wall'});
+ solids.push({x:exitX,y:0.14,w:0.09,h:doorTop-0.14,kind:'wall'});
+ solids.push({x:-0.2,y:0.08,w:def.worldW+0.5,h:0.06,kind:'ceil'});
+ const enemySize={crawler:[0.072,0.055],floater:[0.06,0.06],turret:[0.06,0.075]};
  ship={
-  worldW:5.95,cam:0,t:0,scrapeT:0,
-  p:{x:0.30,y:0.67,w:0.058,h:0.19,vx:0,vy:0,face:1,ground:false,
+  kind:kind,def:def,worldW:def.worldW,cam:0,t:0,scrapeT:0,
+  deckY:deckY,doorX:def.doorX,exitX:exitX,lockT:0,jetT:0,
+  p:{x:0.30,y:deckY-0.135,w:0.042,h:0.135,vx:0,vy:0,face:1,ground:false,
      groundKind:'floor',coyote:0,jumpBuf:0,dropT:0,fastFall:0,
-     fireT:0,inv:0,anim:0,aim:0,squash:0,pushing:0,pushContact:0},
-  /* Steps on the main route rise <=0.17 (jump rises 0.24);
-     platforms and pipes are one-way: jump up through them,
-     land on top, swipe down to drop back through. */
-  solids:[
-   S(-0.20,0.86,1.95,0.16,'floor'),          /* entrance deck */
-   S(1.45,0.96,1.57,0.08,'floor'),           /* lower engineering */
-   S(0.52,0.56,0.56,0.035,'pipe'),           /* high pipe: crate step */
-   S(1.52,0.74,0.40,0.035),
-   S(2.00,0.60,0.68,0.035),
-   S(2.46,0.80,0.38,0.035),                  /* steps back up */
-   S(2.78,0.68,0.38,0.035),
-   S(3.02,0.86,0.53,0.16,'floor'),
-   S(3.55,0.14,0.10,0.32,'wall'),            /* bulkhead above door */
-   S(3.65,0.86,1.55,0.16,'floor'),           /* reactor deck */
-   S(3.92,0.72,0.44,0.035),
-   S(4.44,0.58,0.66,0.035),
-   S(5.04,0.44,0.22,0.035),
-   S(5.28,0.14,0.10,0.32,'wall'),            /* exit bulkhead */
-   S(5.30,0.86,0.70,0.16,'floor'),
-   S(-0.20,0.08,6.20,0.06,'ceil')],
-  crates:[CR(1.22,0.73),CR(1.62,0.83),CR(3.78,0.73)],
+     fireT:0,inv:0,anim:0,aim:0,squash:0,pushing:0,pushContact:0,
+     fuel:1,jet:false,crouch:false,jumpT:9,upLatch:false},
+  solids:solids,
+  crates:def.crates.map(c=>({x:c[0],y:c[1],w:0.10,h:0.10,vx:0,vy:0,
+   ground:true,homeX:c[0],homeY:c[1],pushT:0})),
   doors:[
-   {id:'bulk',x:3.55,y:0.46,w:0.10,h:0.40,open:0,label:'ГЕРМОДВЕРЬ'},
-   {id:'exit',x:5.28,y:0.46,w:0.10,h:0.40,open:0,label:'ВЫХОДНОЙ ШЛЮЗ'}],
-  enemies:[
-   {kind:'crawler',x:1.48,y:0.79,w:0.085,h:0.07,hp:4+hpBonus,dir:-1,min:1.38,max:1.68,t:0,shoot:2},
-   {kind:'floater',x:2.35,y:0.34,w:0.07,h:0.07,hp:3+hpBonus,baseY:0.34,t:1,shoot:2.4},
-   {kind:'crawler',x:2.55,y:0.89,w:0.085,h:0.07,hp:4+hpBonus,dir:1,min:1.95,max:2.82,t:2,shoot:2},
-   {kind:'turret',x:3.28,y:0.17,w:0.07,h:0.09,hp:6+hpBonus,t:0,shoot:1.8},
-   {kind:'floater',x:4.22,y:0.32,w:0.07,h:0.07,hp:4+hpBonus,baseY:0.32,t:3,shoot:2.1},
-   {kind:'crawler',x:4.78,y:0.78,w:0.10,h:0.08,hp:9+hpBonus*2,dir:-1,min:4.32,max:5.04,t:0,shoot:2,guardian:true},
-   {kind:'turret',x:4.92,y:0.17,w:0.07,h:0.09,hp:6+hpBonus,t:1,shoot:2.2}],
-  pickups:[
-   {type:'coins',x:0.80,y:0.48,taken:false},
-   {type:'rocket',x:1.72,y:0.66,taken:false},
-   {type:'health',x:2.34,y:0.52,taken:false},
-   {type:'insulin',x:2.97,y:0.60,taken:false},
-   {type:'coins',x:3.28,y:0.78,taken:false},
-   {type:'laser',x:4.14,y:0.64,taken:false},
-   {type:'coins',x:4.56,y:0.50,taken:false},
-   {type:'health',x:5.15,y:0.36,taken:false}],
-  logs:[
-   {x:0.78,y:0.74,read:false,title:'ЖУРНАЛ · ДЕНЬ 1',
-    text:'«Мы везли сахар для Императора и думали, что это честь. Потом капитан приказал заглушить связь и не отвечать на сигналы бедствия. Корабль начал пахнуть карамелью даже в машинном отделении.»'},
-   {x:2.20,y:0.48,read:false,title:'ЖУРНАЛ · ДЕНЬ 17',
-    text:'«Страж ворот обещал нам дом за Сердцем вселенной. Врёт. За воротами только ещё одни ворота. Ключ-карту я спрятал внизу, в инженерном, — если кто-то это читает, не отдавай артефакт Империи.»'},
-   {x:4.24,y:0.74,read:false,title:'ЖУРНАЛ · ПОСЛЕДНЯЯ ЗАПИСЬ',
-    text:'«Охранные боты больше не отличают экипаж от врагов. Мы уходим на спасательной капсуле. Артефакт в реакторной — забирай его, кто бы ты ни был. И держи глюкозу ниже трёхсот.»'}],
-  key:{x:2.28,y:0.88,taken:false},
-  artifact:{x:4.86,y:0.48,taken:false},
+   {id:'bulk',x:def.doorX,y:doorTop,w:0.09,h:0.30,open:0,label:def.doorName},
+   {id:'exit',x:exitX,y:doorTop,w:0.09,h:0.30,open:0,label:def.exitName}],
+  enemies:def.enemies.map((e,i)=>{
+   const sz=enemySize[e[0]];
+   const hp=(e[0]==='turret'?6:e[0]==='floater'?3:4)+hpBonus+(e[5]?5:0);
+   return{kind:e[0],x:e[1],y:e[2],w:sz[0],h:sz[1],hp:hp,
+    dir:i%2?1:-1,min:e[3]||e[1],max:e[4]||e[1],baseY:e[2],
+    t:i*0.7,shoot:1.6+i*0.3,guardian:!!e[5]}}),
+  pickups:def.pickups.map(pk=>({type:pk[0],x:pk[1],y:pk[2],taken:false})),
+  logs:def.logs.map((lg,i)=>({x:def.logsPos[i][0],y:def.logsPos[i][1],
+   read:false,title:lg[0],text:lg[1]})),
+  key:{x:def.key[0],y:def.key[1],taken:false},
+  artifact:{x:def.artifactPos[0],y:def.artifactPos[1],taken:false},
   hasKey:false,hasArtifact:false,logsRead:0,
   bullets:[],shots:[],prompt:'',done:false};
  dock=null;state='ship';ov.style.display='none';clearInput();
- banner={txt:shipName().toUpperCase()+' · АЛИСА НА БОРТУ',t:2.3};
+ banner={txt:def.name.toUpperCase()+' · АЛИСА '+
+  (kind==='base'?'НА СТАНЦИИ':'НА БОРТУ'),t:2.3};
  beep(523,784,0.22,0.05,'triangle');hud()}
 function shipObjective(){
  if(!ship)return '';
- if(ship.hasArtifact)return 'АРТЕФАКТ У АЛИСЫ → ВЫХОДНОЙ ШЛЮЗ СПРАВА (E)';
- if(ship.hasKey)return 'КЛЮЧ-КАРТА ЕСТЬ → ГЕРМОДВЕРЬ (E) → РЕАКТОРНАЯ';
- return 'НАЙДИ КЛЮЧ-КАРТУ ВНИЗУ, В ИНЖЕНЕРНОМ · ЖУРНАЛЫ: '+ship.logsRead+'/3'}
+ const d=ship.def;
+ if(ship.hasArtifact)return 'АРТЕФАКТ «'+d.artifact.toUpperCase()+
+  '» У АЛИСЫ → '+d.exitName+' СПРАВА';
+ if(ship.hasKey)return d.keyName.toUpperCase()+' ЕСТЬ → '+d.doorName;
+ return 'НАЙДИ: '+d.keyName.toUpperCase()+' · ЖУРНАЛЫ: '+ship.logsRead+'/3'}
 function shipScreen(x,y){
  const aspect=W/Math.max(1,H);
  return[(x-(ship?ship.cam:0))/aspect,y]}
@@ -4198,12 +4749,14 @@ function hurtShip(dmg,cause){
  if(P.hp<=0){P.hp=35;finishShip(false,true)}}
 function finishShip(success,failed){
  if(!ship||ship.done)return;ship.done=true;
+ const kind=ship.kind;
  ship=null;clearInput();
  if(P){P.x=0.14;P.y=0.5;P.lean=0;P.press=0;P.inv=Math.max(P.inv,1.2)}
  state='dock';
- dock={phase:'out',t:0,dur:2.4,failed:!!failed};
- banner={txt:failed?'МИКО ВЫТАЩИЛ АЛИСУ · АВАРИЙНАЯ СТЫКОВКА':
-  success?'АРТЕФАКТ НА БОРТУ · ОТСТЫКОВКА':'АЛИСА ВЕРНУЛАСЬ НА БАЙК',t:2.4};
+ dock={kind:kind,phase:'out',t:0,dur:2.4,failed:!!failed};
+ banner={txt:failed?'МИКО ВЫТАЩИЛ АЛИСУ · АВАРИЙНАЯ ЭВАКУАЦИЯ':
+  success?'АРТЕФАКТ НА БОРТУ · '+(kind==='base'?'ВЗЛЁТ С ПЛАНЕТОИДА':'ОТСТЫКОВКА'):
+  'АЛИСА ВЕРНУЛАСЬ НА БАЙК',t:2.4};
  if(success){score+=150;coins+=40;saveProgress()}
  beep(failed?330:660,failed?110:990,0.35,0.05,'triangle')}
 function updateDock(dt){
@@ -4218,12 +4771,12 @@ function updateDock(dt){
   const beat=Math.floor(dock.t/0.85);
   if(beat>dock.beeped&&p<1){dock.beeped=beat;
    beep(880,880,0.12,0.035,'sine')}
-  if(p>=1){dock=null;offerShip()}}
+  if(p>=1)offerExplore()}
  else if(dock.phase==='in'){
   P.x=(dock.fromX||0.14)+(0.625-(dock.fromX||0.14))*e;
   P.y=0.5+Math.sin(p*Math.PI)*-0.035;
   P.lean=Math.sin(p*Math.PI)*-0.18;
-  if(p>=1)beginShip()}
+  if(p>=1)beginExplore()}
  else{
   P.x=0.625+(0.14-0.625)*e;
   P.y=0.5+Math.sin(p*Math.PI)*-0.03;
@@ -4251,8 +4804,8 @@ function shipInteract(){
     banner={txt:d.label+' ОТКРЫВАЕТСЯ',t:1.8};
     beep(180,520,0.4,0.05,'sawtooth')}
    else{banner={txt:d.id==='bulk'?
-     'ЗАПЕРТО · НУЖНА КЛЮЧ-КАРТА ИЗ ИНЖЕНЕРНОГО':
-     'ШЛЮЗ ЗАПЕРТ · СНАЧАЛА АРТЕФАКТ ИЗ РЕАКТОРНОЙ',t:2.2};
+     'ЗАПЕРТО · НУЖНА '+ship.def.keyName.toUpperCase():
+     'ЗАПЕРТО · СНАЧАЛА АРТЕФАКТ: '+ship.def.artifact.toUpperCase(),t:2.2};
     beep(160,90,0.25,0.05,'square')}
    return}
  if(cx<0.42){finishShip(ship.hasArtifact,false);return}}
@@ -4316,7 +4869,7 @@ function updateShipCrates(sdt){
    c.vx*=Math.exp(-(c.ground?9:1.2)*sdt)}
   /* gravity: crates fall to the deck like everything else */
   const prevBottom=c.y+c.h;
-  c.vy=Math.min(1.5,(c.vy||0)+SHIP_GRAV*sdt);
+  c.vy=Math.min(1.5,(c.vy||0)+SHIP_GRAV*ship.def.grav*sdt);
   c.y+=c.vy*sdt;c.ground=false;
   for(const s of statics){
    if(!(c.x<s.x+s.w&&c.x+c.w>s.x))continue;
@@ -4348,38 +4901,86 @@ function updateShip(dt){
  p.pushing=Math.max(0,p.pushing-dt);p.pushContact=Math.max(0,p.pushContact-dt);
  p.squash*=Math.exp(-9*dt);if(Math.abs(p.squash)<0.01)p.squash=0;
  glucose=Math.min(320,glucose+dt*0.22*(P.glucoseMul||1));
- /* --- input: drag gesture like the bike + keyboard --- */
- const g=shipGestureInput();
- const keyMove=((keys.arrowright||keys.d)?1:0)-((keys.arrowleft||keys.a)?1:0);
- const move=Math.max(-1,Math.min(1,g.move+keyMove));
- const jumpHeld=g.jumpHeld||keys.w||keys.arrowup;
- const downHeld=g.downHeld||keys.s||keys.arrowdown;
- const aimY=(keys.arrowup?-1:keys.arrowdown?1:g.aimY);
- p.aim+=((aimY*0.62)-p.aim)*Math.min(1,dt*10);
+ /* --- Contra input: left stick runs + aims, right buttons
+    fire / jump (hold jump = suit jetpack). Keyboard mirrors
+    it: A/D run, W/S aim, Space fire, X jump/jetpack, E log. */
+ const g=shipInput();
+ const keyX=((keys.arrowright||keys.d)?1:0)-((keys.arrowleft||keys.a)?1:0);
+ const keyY=((keys.arrowdown||keys.s)?1:0)-((keys.arrowup||keys.w)?1:0);
+ const stickX=keyX||g.dx,stickY=keyX||keyY?keyY:g.dy;
+ const jumpHeld=shipTouch.jump||keys.x||keys.k||keys.shift;
+ const downHeld=stickY>0.55;
  const fire=shipTouch.fire||keys[' ']||keys.z||keys.j;
- if(shipJumpQueued){shipJumpQueued=false;p.jumpBuf=0.15}
+ /* facing follows the stick's horizontal push; a pure up/down
+    push keeps the facing and aims straight up / down */
+ if(stickX>0.35&&p.pushContact<=0)p.face=1;
+ else if(stickX<-0.35&&p.pushContact<=0)p.face=-1;
+ p.crouch=p.ground&&stickY>0.55&&Math.abs(stickX)<0.42;
+ let move=p.crouch?0:Math.max(-1,Math.min(1,stickX*1.25));
+ if(Math.abs(move)<0.14)move=0;
+ /* 8-way aim in facing space, quantized to 45 degrees like
+    Contra: forward, diagonal, straight up at the ceiling
+    turret, diagonal down, straight down in the air */
+ let aimTarget=0;
+ if(Math.hypot(stickX,stickY)>0.38){
+  const rel=Math.atan2(stickY,Math.abs(stickX));
+  aimTarget=Math.round(rel/(Math.PI/4))*(Math.PI/4);
+  if(p.crouch)aimTarget=Math.PI/5}
+ p.aim+=(aimTarget-p.aim)*Math.min(1,dt*16);
+ if(Math.abs(aimTarget-p.aim)<0.01)p.aim=aimTarget;
+ /* stick pushed up near a terminal reads the log (edge only,
+    so holding up to shoot a turret does not reopen it) */
+ const upNow=stickY<-0.72&&Math.abs(stickX)<0.55;
+ if(upNow&&!p.upLatch&&p.ground)shipInteractQueued=true;
+ p.upLatch=upNow;
+ if(shipJumpQueued){shipJumpQueued=false;
+  if(downHeld&&p.ground&&(p.groundKind==='plat'||p.groundKind==='pipe')){
+   /* Contra drop: stick down + jump falls through */
+   p.dropT=0.30;p.ground=false;p.coyote=0;p.vy=0.35;
+   beep(500,240,0.10,0.02,'triangle')}
+  else p.jumpBuf=0.15}
  if(shipDropQueued){shipDropQueued=false;
   if(p.ground&&(p.groundKind==='plat'||p.groundKind==='pipe')){
    p.dropT=0.30;p.ground=false;p.coyote=0;p.vy=0.35;
    beep(500,240,0.10,0.02,'triangle')}
   else if(!p.ground)p.fastFall=0.40}
- /* jump: buffered + coyote, so a swipe just before landing works */
+ const gravMul=ship.def.grav;
+ /* jump: buffered + coyote, so a press just before landing works */
+ p.jumpT+=dt;
  if(p.jumpBuf>0&&(p.ground||p.coyote>0)){
-  p.jumpBuf=0;p.vy=-SHIP_JUMP;p.ground=false;p.coyote=0;
+  p.jumpBuf=0;p.jumpT=0;
+  p.vy=-SHIP_JUMP*Math.sqrt(gravMul);p.ground=false;p.coyote=0;
   p.squash=-0.55;
   shipSparks(p.x+p.w/2,p.y+p.h,'#8be9ff',6);
   beep(420,780,0.12,0.025,'triangle')}
- if(!jumpHeld&&p.vy<-0.45)p.vy=-0.45; /* short swipe = short hop */
+ if(!jumpHeld&&p.vy<-0.42*Math.sqrt(gravMul)&&p.jumpT<0.22)
+  p.vy=-0.42*Math.sqrt(gravMul); /* tap = short hop */
+ /* suit jetpack: keep holding jump after the hop and the
+    backpack lifts her — limited fuel, refills on the deck */
+ p.jet=false;
+ if(jumpHeld&&!p.ground&&p.jumpT>0.16&&p.fuel>0&&p.dropT<=0){
+  p.jet=true;
+  p.fuel=Math.max(0,p.fuel-dt*0.52);
+  p.vy=Math.max(-0.58*Math.sqrt(gravMul),
+   p.vy-SHIP_GRAV*gravMul*2.05*dt);
+  ship.jetT-=dt;
+  if(ship.jetT<=0){ship.jetT=0.11;noise(0.09,0.014)}
+  const q=shipScreen(p.x+p.w/2-p.face*0.018,p.y+p.h*0.72);
+  parts.push({kind:'exhaust',x:q[0],y:q[1],
+   vx:-p.face*0.03+(Math.random()-0.5)*0.03,vy:0.30+Math.random()*0.12,
+   l:0.32,max:0.32,s:2.2+Math.random()*1.6})}
+ if(p.ground)p.fuel=Math.min(1,p.fuel+dt*1.5);
+ const fuelEl=document.getElementById('shipfuel');
+ if(fuelEl)fuelEl.style.width=Math.round(p.fuel*100)+'%';
  /* --- movement + collision, sub-stepped so nothing tunnels --- */
- const maxSpeed=p.pushContact>0?0.42:0.86;
- if(Math.abs(move)>0.08&&p.pushContact<=0)p.face=move>0?1:-1;
- const accel=p.ground?7.5:4.8;
+ const maxSpeed=p.pushContact>0?0.36:0.82;
+  const accel=p.ground?7.5:4.8;
  if(Math.abs(move)>0.03){
   const target=move*maxSpeed;
   const dv=target-p.vx,step=accel*dt;
   p.vx+=Math.max(-step,Math.min(step,dv))}
  else p.vx*=Math.exp(-(p.ground?11:1.6)*dt);
- if(Math.abs(p.vx)>0.05&&p.ground)p.anim+=dt*Math.abs(p.vx)*11;
+ if(Math.abs(p.vx)>0.05&&p.ground&&!p.crouch)p.anim+=dt*Math.abs(p.vx)*13;
  const steps=3,sdt=dt/steps;
  for(let st=0;st<steps;st++){
   updateShipCrates(sdt);
@@ -4403,7 +5004,7 @@ function updateShip(dt){
   /* crates: walk into one and Alice pushes it, slowly */
   for(const c of ship.crates){
    if(!shipOverlap(p,c))continue;
-   if(p.y+p.h<=c.y+0.045)continue; /* standing / landing on top */
+   if(p.y+p.h<=c.y+0.04)continue; /* standing / landing on top */
    const dir=p.vx>0.02?1:p.vx<-0.02?-1:
     (p.x+p.w/2<c.x+c.w/2?1:-1);
    const wantX=dir>0?p.x+p.w:p.x-c.w;
@@ -4423,8 +5024,8 @@ function updateShip(dt){
   p.x=Math.max(0.06,Math.min(ship.worldW-p.w-0.04,p.x));
   /* vertical */
   const wasGround=p.ground,prevBottom=p.y+p.h,fallV=p.vy;
-  p.vy=Math.min(p.fastFall>0||downHeld&&!p.ground?1.95:1.38,
-   p.vy+SHIP_GRAV*sdt*(p.vy>0?1.16:1));
+  p.vy=Math.min(p.fastFall>0||downHeld&&!p.ground&&!p.jet?1.95:1.38,
+   p.vy+SHIP_GRAV*gravMul*sdt*(p.vy>0?1.16:1)*(p.jet?0.25:1));
   if((p.fastFall>0)&&p.vy<1.45)p.vy=1.45;
   p.y+=p.vy*sdt;p.ground=false;
   const land=(top,kind)=>{
@@ -4455,14 +5056,18 @@ function updateShip(dt){
  if(p.y>1.05){p.x=Math.max(0.3,p.x-0.5);p.y=0.50;p.vy=0;
   hurtShip(8,'падение в трюм');if(!ship)return}
  const solids=shipSolids();
- /* blaster: fan grows with the blaster level, like in flight */
+ /* blaster: fan grows with the blaster level, like in flight;
+    the whole fan follows the stick aim — straight up into a
+    ceiling turret included */
  if(fire&&p.fireT<=0){p.fireT=0.17;
   const n=Math.min(3,P.guns);
-  const baseAng=p.aim*p.face;
+  const worldAng=p.face>0?p.aim:Math.PI-p.aim;
+  const mx=p.x+p.w/2+Math.cos(worldAng)*0.05;
+  const my=p.y+p.h*0.42+Math.sin(worldAng)*0.05;
   for(let i=0;i<n;i++){
-   const a=baseAng+(i-(n-1)/2)*0.10;
-   ship.bullets.push({x:p.x+p.w/2+p.face*0.052,y:p.y+0.082,
-    vx:Math.cos(a)*1.7*p.face,vy:Math.sin(a)*1.7*p.face,
+   const a=worldAng+(i-(n-1)/2)*0.09;
+   ship.bullets.push({x:mx,y:my,
+    vx:Math.cos(a)*1.85,vy:Math.sin(a)*1.85,
     dmg:1+P.dmg*0.4})}
   statShot(n);beep(920,420,0.06,0.02)}
  for(const b of ship.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;
@@ -4510,7 +5115,8 @@ function updateShip(dt){
     ship.shots.push({x:ecx,y:e.y+e.h,vx:dx/d*0.60,vy:dy/d*0.60});
     beep(760,380,0.08,0.018)}}
   if(shipOverlap(p,e)){
-   hurtShip(e.guardian?16:11,'охранный бот заброшенного корабля');
+   hurtShip(e.guardian?16:11,ship.kind==='base'?
+    'охранный бот исследовательской станции':'охранный бот заброшенного корабля');
    if(!ship)return;
    p.vx=(pcx<ecx?-1:1)*0.42;p.vy=-0.42}}
  for(const sh of ship.shots){sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;
@@ -4520,23 +5126,39 @@ function updateShip(dt){
    sh.dead=true;hurtShip(9,'выстрел охранного бота');if(!ship)return}}
  ship.shots=ship.shots.filter(sh=>!sh.dead&&sh.x>-0.2&&
   sh.x<ship.worldW+0.2&&sh.y>-0.1&&sh.y<1.1);
- /* doors */
- for(const d of ship.doors)if(d.opening&&d.open<1){
-  d.open=Math.min(1,d.open+dt*0.85);
-  if(d.open>=1)beep(520,780,0.16,0.04,'triangle')}
+ /* doors open on approach when Alice carries what they want;
+    a locked door says what it needs, throttled */
+ ship.lockT=Math.max(0,ship.lockT-dt);
+ for(const d of ship.doors){
+  const near=Math.abs(pcx-(d.x+d.w/2))<0.20&&
+   pcy>d.y-0.10&&pcy<d.y+d.h+0.10;
+  if(near&&d.open<0.5&&!d.opening){
+   const ok=d.id==='bulk'?ship.hasKey:ship.hasArtifact;
+   if(ok){d.opening=true;
+    banner={txt:d.label+' ОТКРЫВАЕТСЯ',t:1.6};
+    beep(180,520,0.4,0.05,'sawtooth')}
+   else if(ship.lockT<=0){ship.lockT=2.6;
+    banner={txt:d.id==='bulk'?
+     'ЗАПЕРТО · НУЖНА '+ship.def.keyName.toUpperCase():
+     'ЗАПЕРТО · СНАЧАЛА АРТЕФАКТ: '+ship.def.artifact.toUpperCase(),t:2.2};
+    beep(160,90,0.25,0.05,'square')}}
+  if(d.opening&&d.open<1){
+   d.open=Math.min(1,d.open+dt*0.85);
+   if(d.open>=1)beep(520,780,0.16,0.04,'triangle')}}
  /* pickups, key, artifact */
  for(const pk of ship.pickups)if(!pk.taken&&
   Math.hypot(pcx-pk.x,pcy-pk.y)<0.105)applyShipPickup(pk);
  if(!ship.key.taken&&Math.hypot(pcx-ship.key.x,pcy-ship.key.y)<0.11){
   ship.key.taken=true;ship.hasKey=true;score+=120;
-  banner={txt:'КЛЮЧ-КАРТА НАЙДЕНА · ГЕРМОДВЕРЬ СПРАВА',t:2.4};
+  banner={txt:ship.def.keyName.toUpperCase()+' — НАЙДЕНА · '+ship.def.doorName+' СПРАВА',t:2.4};
   shipSparks(ship.key.x,ship.key.y,'#39ff88',20);
   beep(660,1320,0.25,0.06,'triangle')}
  if(!ship.artifact.taken&&
   Math.hypot(pcx-ship.artifact.x,pcy-ship.artifact.y)<0.115){
-  ship.artifact.taken=true;ship.hasArtifact=true;shipArtifacts++;
+  ship.artifact.taken=true;ship.hasArtifact=true;
+  if(ship.kind==='base')baseArtifacts++;else shipArtifacts++;
   score+=250;coins+=80;saveProgress();
-  banner={txt:'АРТЕФАКТ: '+SHIP_ARTIFACTS[level-1].toUpperCase()+' · К ШЛЮЗУ!',t:2.6};
+  banner={txt:'АРТЕФАКТ: '+ship.def.artifact.toUpperCase()+' · К ВЫХОДУ!',t:2.6};
   shipSparks(ship.artifact.x,ship.artifact.y,'#ffd23f',30);
   trauma=Math.min(1,trauma+0.25);
   beep(523,1568,0.4,0.07,'triangle')}
@@ -4545,76 +5167,299 @@ function updateShip(dt){
  for(const c of ship.crates)
   if(p.ground&&Math.abs(pcx-(c.x+c.w/2))<0.24&&
    Math.abs((p.y+p.h)-(c.y+c.h))<0.06)
-   ship.prompt='ЯЩИК · ТОЛКАЙ ЖЕСТОМ ◀ ▶ · ЗАПРЫГНИ СВЕРХУ';
+   ship.prompt='ЯЩИК · ТОЛКАЙ ДЖОЙСТИКОМ ◀ ▶ · ЗАПРЫГНИ СВЕРХУ';
  for(const lg of ship.logs)
   if(Math.abs(pcx-lg.x)<0.17&&Math.abs(pcy-lg.y)<0.22)
-   ship.prompt='E · ЧИТАТЬ ЖУРНАЛ';
+   ship.prompt='▲ ДЖОЙСТИК ВВЕРХ · ЧИТАТЬ ЖУРНАЛ';
  for(const d of ship.doors)
   if(d.open<0.5&&Math.abs(pcx-(d.x+d.w/2))<0.19&&
    pcy>d.y-0.12&&pcy<d.y+d.h+0.12)
-   ship.prompt='E · '+d.label;
- if(pcx<0.42&&!ship.prompt)ship.prompt='E · ВЕРНУТЬСЯ НА БАЙК';
+   ship.prompt=d.label;
+ if(pcx<0.42&&!ship.prompt)
+  ship.prompt='▲ ДЖОЙСТИК ВВЕРХ · ВЕРНУТЬСЯ НА БАЙК';
  if(shipInteractQueued){shipInteractQueued=false;shipInteract()}
  if(!ship||ship.done)return;
- if(pcx>5.46&&ship.doors[1].open>0.7){finishShip(true,false);return}
+ if(pcx>ship.exitX+0.18&&ship.doors[1].open>0.7){finishShip(true,false);return}
  /* camera */
  const aspect=W/Math.max(1,H);
  const target=Math.max(0,Math.min(ship.worldW-aspect,pcx-aspect*0.42));
  ship.cam+=(target-ship.cam)*Math.min(1,dt*5.5);
  hud()}
-function drawShipExterior(t,shiftX,alpha){
- /* the derelict hull, side view, airlock ring glowing */
- const cx=W*(0.80+shiftX),cy=H*0.5,u=H/500;
- ctx.save();ctx.globalAlpha=alpha;
- ctx.fillStyle='rgba(139,233,255,.14)';
- ctx.beginPath();ctx.ellipse(cx,cy,W*0.24,H*0.34,0,0,7);ctx.fill();
- ctx.fillStyle='#26355e';ctx.strokeStyle='#8be9ff';ctx.lineWidth=3*DPR;
+/* Exterior pixel sprites: each ship/station is painted once
+   onto a small offscreen canvas (248x156) with ink outlines,
+   panel seams, rivets, engines, antennas, portholes, hull
+   markings and raid damage, then upscaled without smoothing —
+   the same chunky pixel look as the game's own sprites, and
+   a grown-up spaceship instead of a children's illustration.
+   Animated bits (beacon, airlock pulse, sparks) are drawn
+   live over the sprite in drawShipExterior/drawPlanetoid. */
+const exploreSprCache={};
+function exploreSprite(kind,def){
+ const key=kind+level;
+ if(exploreSprCache[key])return exploreSprCache[key];
+ const c=document.createElement('canvas');c.width=248;c.height=156;
+ const g=c.getContext('2d'),INK='#14141f';
+ const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ const poly=(pts,col,stroke,lw)=>{g.beginPath();
+  pts.forEach((pt,i)=>i?g.lineTo(pt[0],pt[1]):g.moveTo(pt[0],pt[1]));
+  g.closePath();g.fillStyle=col;g.fill();
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||3;g.stroke()}};
+ const line=(x1,y1,x2,y2,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw||2;
+  g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+ const circ=(x,y,r,col,stroke,lw)=>{g.beginPath();g.arc(x,y,r,0,7);
+  g.fillStyle=col;g.fill();
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}};
+ const rivets=(x1,x2,y,col)=>{g.fillStyle=col||'rgba(223,233,255,.5)';
+  for(let x=x1;x<=x2;x+=9)g.fillRect(x,y,2,2)};
+ const hazard=(x,y,w,h)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  R(x,y,w,h,'#14141f');g.fillStyle='#ffd23f';
+  for(let i=-2;i<w/7+2;i++){g.beginPath();
+   g.moveTo(x+i*7,y+h);g.lineTo(x+i*7+4,y+h);
+   g.lineTo(x+i*7+4+h,y);g.lineTo(x+i*7+h,y);g.closePath();g.fill()}
+  g.restore()};
+ const scorch=(x,y,r)=>{ /* raid damage: burnt jagged patch */
+  poly([[x-r,y],[x-r*0.4,y-r*0.7],[x+r*0.3,y-r*0.5],[x+r,y-r*0.1],
+   [x+r*0.6,y+r*0.6],[x-r*0.2,y+r*0.8],[x-r*0.8,y+r*0.4]],
+   '#160b10','rgba(255,122,26,.75)',1.6);
+  R(x-r*0.25,y-1.5,r*0.45,2.4,'rgba(255,51,85,.8)');
+  line(x,y,x+r*0.9,y+r*0.9,'rgba(255,210,63,.8)',1.6);
+  line(x+r*0.9,y+r*0.9,x+r*1.15,y+r*0.7,'rgba(255,210,63,.8)',1.6)};
+ if(kind==='base'){
+  /* planetoid: faceted rock, craters, sugar crystals */
+  const rock=[[14,104],[42,74],[86,62],[150,58],[204,70],[236,96],
+   [224,128],[168,146],[92,148],[36,132]];
+  poly(rock,'#3d2c20',INK,3);
+  g.save();g.beginPath();
+  rock.forEach((pt,i)=>i?g.lineTo(pt[0],pt[1]):g.moveTo(pt[0],pt[1]));
+  g.closePath();g.clip();
+  poly([[14,104],[42,74],[86,62],[90,148],[36,132]],'#4e3a28');
+  poly([[150,58],[204,70],[236,96],[224,128],[168,146]],'#2e2015');
+  line(42,74,96,118,'rgba(0,0,0,.5)',2.4);
+  line(150,58,132,124,'rgba(0,0,0,.45)',2.4);
+  line(204,70,176,132,'rgba(0,0,0,.5)',2.4);
+  line(86,62,120,96,'rgba(255,224,189,.28)',2);
+  R(0,58,248,10,'rgba(255,240,214,.20)');
+  for(const cr of[[58,112,12],[128,128,16],[192,104,9],[96,90,7]]){
+   g.fillStyle='#2a1c10';g.beginPath();
+   g.ellipse(cr[0],cr[1],cr[2],cr[2]*0.45,0,0,7);g.fill();
+   g.strokeStyle='rgba(255,224,189,.5)';g.lineWidth=2;
+   g.beginPath();g.ellipse(cr[0],cr[1]-2,cr[2],cr[2]*0.45,0,Math.PI,0);
+   g.stroke()}
+  for(let i=0;i<9;i++){const x=30+i*24,y=96+((i*37)%10)/10*38;
+   poly([[x,y-7],[x+3,y],[x,y+5],[x-3,y]],i%2?def.accent:def.accent2)}
+  g.restore();
+  /* solar wings */
+  for(const sx of[-1,1]){
+   const wx=124+sx*86;
+   line(124+sx*34,66,wx,54,'#93a5c4',3);
+   g.save();g.translate(wx,50);g.rotate(sx*0.16);
+   R(-24,-9,48,18,'#14418f');g.strokeStyle=INK;g.lineWidth=2.4;
+   g.strokeRect(-24,-9,48,18);
+   g.strokeStyle='rgba(139,233,255,.65)';g.lineWidth=1.4;
+   for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*10,-9);
+    g.lineTo(i*10,9);g.stroke()}
+   g.beginPath();g.moveTo(-24,0);g.lineTo(24,0);g.stroke();
+   g.restore()}
+  /* glass dome with frame ribs and a crack */
+  g.fillStyle='rgba(139,233,255,.20)';g.beginPath();
+  g.ellipse(124,72,58,46,0,Math.PI,0);g.closePath();g.fill();
+  g.strokeStyle='#8be9ff';g.lineWidth=3;
+  g.beginPath();g.ellipse(124,72,58,46,0,Math.PI,0);g.stroke();
+  g.strokeStyle='rgba(139,233,255,.6)';g.lineWidth=2;
+  for(const fx of[-34,-17,0,17,34]){g.beginPath();
+   g.ellipse(124+fx*0.55,72,58-Math.abs(fx)*0.9,46,0,Math.PI,0);g.stroke()}
+  line(96,38,108,52,'rgba(255,255,255,.85)',1.8);
+  line(108,52,100,62,'rgba(255,255,255,.85)',1.8);
+  line(108,52,120,58,'rgba(255,255,255,.7)',1.6);
+  /* modules under the dome */
+  R(92,44,64,28,def.wall);g.strokeStyle=INK;g.lineWidth=2.6;
+  g.strokeRect(92,44,64,28);
+  R(92,44,64,6,'rgba(255,255,255,.22)');
+  R(100,34,20,10,'#26355e');g.strokeRect(100,34,20,10);
+  R(132,36,14,8,'#26355e');g.strokeRect(132,36,14,8);
+  line(124,44,124,72,'rgba(10,10,18,.55)',2);
+  rivets(96,152,50);
+  for(let i=0;i<4;i++)circ(104+i*15,60,4.4,i===1?'#ffd23f':'#05030f','#ffd23f',1.6);
+  R(166,56,44,16,def.wall);g.strokeRect(166,56,44,16);
+  R(38,58,40,14,def.wall);g.strokeRect(38,58,40,14);
+  hazard(38,68,40,4);hazard(166,68,44,4);
+  /* antenna mast + dish */
+  line(196,56,210,16,'#dfe9ff',2.6);
+  line(203,36,216,32,'#dfe9ff',1.8);
+  g.strokeStyle='#dfe9ff';g.lineWidth=3;g.beginPath();
+  g.arc(196,22,13,Math.PI*0.65,Math.PI*1.75);g.stroke();
+  circ(210,14,3.2,'#ff3355',INK,1.6);
+  /* drill / mast by decor */
+  if(def.decor==='drill'||def.decor==='storm'){
+   line(52,58,64,22,'#e0a458',4);line(76,58,64,22,'#e0a458',4);
+   poly([[58,44],[70,44],[64,66]],'#8a5a24',INK,2)}
+  /* landing pad */
+  g.fillStyle='#26355e';g.beginPath();
+  g.ellipse(53,86,24,8,0,0,7);g.fill();
+  g.strokeStyle='#39ff88';g.lineWidth=2.6;g.stroke();
+  g.fillStyle='#39ff88';g.font='bold 9px monospace';g.textAlign='center';
+  g.fillText('H',53,89);
+  scorch(196,84,11);
+  g.fillStyle='#dfe9ff';g.font='bold 10px monospace';
+  g.fillText(def.name.replace(/[«»]/g,'').toUpperCase(),124,140);
+ }else{
+  const V=[
+   {len:96,top:26,bot:24,tower:44,fin:1,ring:0,nose:0},
+   {len:108,top:32,bot:26,tower:40,fin:0,ring:1,nose:1},
+   {len:90,top:18,bot:16,tower:32,fin:1,ring:0,nose:2},
+   {len:100,top:28,bot:26,tower:38,fin:0,ring:0,nose:0},
+   {len:104,top:16,bot:20,tower:26,fin:1,ring:0,nose:2},
+   {len:112,top:22,bot:18,tower:48,fin:1,ring:0,nose:1},
+   {len:104,top:30,bot:24,tower:52,fin:0,ring:1,nose:0},
+   {len:108,top:34,bot:30,tower:44,fin:1,ring:0,nose:0},
+   {len:116,top:36,bot:28,tower:60,fin:0,ring:1,nose:1}][def.hull%9];
+  const cx=124,cy=80;
+  if(V.ring){g.strokeStyle=def.accent;g.lineWidth=6;
+   g.beginPath();g.ellipse(cx+8,cy,74,58,0,0,7);g.stroke();
+   g.strokeStyle=INK;g.lineWidth=2;
+   g.beginPath();g.ellipse(cx+8,cy,78,62,0,0,7);g.stroke();
+   g.beginPath();g.ellipse(cx+8,cy,70,54,0,0,7);g.stroke();
+   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;
+    circ(cx+8+Math.cos(a)*74,cy+Math.sin(a)*58,3.4,'#ffd23f',INK,1.4)}}
+  /* fins behind the hull */
+  if(V.fin){
+   poly([[cx-58,cy+V.bot-4],[cx-92,cy+52],[cx-24,cy+V.bot+2]],
+    '#3a2a5e',INK,3);
+   poly([[cx+44,cy+V.bot-4],[cx+84,cy+50],[cx+10,cy+V.bot+2]],
+    '#3a2a5e',INK,3);
+   line(cx-58,cy+V.bot,cx-84,cy+46,def.accent,3);
+   line(cx+44,cy+V.bot,cx+76,cy+44,def.accent,3)}
+  /* main hull silhouette */
+  const noseX=cx+V.len+14;
+  const hull=[[cx-V.len,cy+8],[cx-V.len*0.72,cy-V.top],
+   [cx+V.len*0.55,cy-V.top-3],
+   V.nose===2?[noseX,cy-2]:V.nose===1?[noseX-6,cy-V.top*0.35]:[noseX-10,cy-6],
+   [noseX-4,cy+10],[cx+V.len*0.68,cy+V.bot],
+   [cx-V.len*0.66,cy+V.bot+2]];
+  poly(hull,def.wall,INK,3.4);
+  g.save();g.beginPath();
+  hull.forEach((pt,i)=>i?g.lineTo(pt[0],pt[1]):g.moveTo(pt[0],pt[1]));
+  g.closePath();g.clip();
+  /* shading bands: lit top, dark belly */
+  R(0,cy-V.top-6,248,V.top*0.62,'rgba(255,255,255,.20)');
+  R(0,cy+V.bot*0.35,248,V.bot,'rgba(0,0,0,.38)');
+  /* accent stripe + panel seams + rivets */
+  R(0,cy+12,248,5,def.accent);
+  R(0,cy+17,248,2,def.accent2);
+  g.strokeStyle='rgba(10,10,18,.55)';g.lineWidth=2;
+  for(let x=cx-V.len+16;x<cx+V.len;x+=24){
+   g.beginPath();g.moveTo(x,cy-V.top-4);g.lineTo(x-4,cy+V.bot+4);g.stroke()}
+  g.beginPath();g.moveTo(0,cy-6);g.lineTo(248,cy-9);g.stroke();
+  rivets(cx-V.len+10,cx+V.len-8,cy-V.top+5);
+  rivets(cx-V.len+10,cx+V.len-8,cy+V.bot-4,'rgba(223,233,255,.35)');
+  /* cargo door + vents */
+  R(cx+18,cy-2,44,20,'rgba(0,0,0,.30)');
+  g.strokeStyle='rgba(223,233,255,.55)';g.lineWidth=2;
+  g.strokeRect(cx+18,cy-2,44,20);
+  line(cx+40,cy-2,cx+40,cy+18,'rgba(223,233,255,.55)',2);
+  for(let i=0;i<4;i++)R(cx-58,cy-14+i*6,26,3,'rgba(0,0,0,.5)');
+  /* layered armour */
+  if(def.hull===3||def.hull===7||def.hull===8){
+   g.strokeStyle=def.accent2;g.lineWidth=3;
+   for(let i=0;i<3;i++){g.beginPath();
+    g.moveTo(cx-V.len*0.8,cy-V.top*0.4+i*13);
+    g.lineTo(cx+V.len*0.85,cy-V.top*0.55+i*13);g.stroke()}}
+  /* glaze smear from the donut patrols */
+  g.fillStyle='rgba(255,122,200,.55)';
+  g.beginPath();g.ellipse(cx+62,cy+14,17,9,0.4,0,7);g.fill();
+  g.beginPath();g.ellipse(cx+74,cy+20,7,12,0.2,0,7);g.fill();
+  g.restore();
+  /* bridge tower, windows, antenna, dish, sensor dome */
+  poly([[cx-28,cy-V.top+2],[cx-16,cy-V.tower],[cx+20,cy-V.tower],
+   [cx+32,cy-V.top+2]],'#1a2447',INK,3);
+  R(cx-12,cy-V.tower+5,30,8,'#0a2a4a');
+  g.strokeStyle='#8be9ff';g.lineWidth=2;g.strokeRect(cx-12,cy-V.tower+5,30,8);
+  for(let i=0;i<4;i++)R(cx-9+i*8,cy-V.tower+7,5,4,
+   i===2?'#ffd23f':'#35b6ff');
+  line(cx+24,cy-V.tower,cx+34,cy-V.tower-22,'#dfe9ff',2.2);
+  line(cx+29,cy-V.tower-11,cx+38,cy-V.tower-8,'#dfe9ff',1.6);
+  circ(cx+34,cy-V.tower-24,3,'#ff3355',INK,1.4);
+  g.strokeStyle='#dfe9ff';g.lineWidth=2.4;g.beginPath();
+  g.arc(cx-26,cy-V.tower+4,8,Math.PI*0.75,Math.PI*1.75);g.stroke();
+  line(cx-26,cy-V.tower+4,cx-18,cy-V.tower+8,'#dfe9ff',1.8);
+  circ(cx-52,cy-V.top-2,8,'rgba(139,233,255,.75)',INK,2.2);
+  if(def.hull===8){line(cx+2,cy-V.tower,cx+2,cy-V.tower-34,'#ffd23f',4);
+   circ(cx+2,cy-V.tower-38,5,'#ffd23f',INK,2)}
+  /* portholes: most dark, one or two still lit */
+  for(let i=0;i<8;i++){const wx=cx-58+i*17;
+   circ(wx,cy+3,3.6,i===2||i===7?'#ffd23f':'#05030f','#c9a227',1.5)}
+  /* engines: cold nozzles at the stern, pods above/below */
+  for(const ey of[cy-14,cy+16]){
+   poly([[cx-V.len+6,ey-8],[cx-V.len-12,ey-11],[cx-V.len-12,ey+11],
+    [cx-V.len+6,ey+8]],'#26355e',INK,2.6);
+   g.fillStyle='#0a0a12';g.beginPath();
+   g.ellipse(cx-V.len-12,ey,4,9,0,0,7);g.fill();
+   g.strokeStyle=def.accent;g.lineWidth=2;g.stroke();
+   circ(cx-V.len-12,ey,2.4,'rgba(255,122,26,.8)')}
+  /* destroyed turret mount + bent antenna: raid traces */
+  R(cx+66,cy-V.top-8,16,8,'#3a2a5e');g.strokeStyle=INK;g.lineWidth=2;
+  g.strokeRect(cx+66,cy-V.top-8,16,8);
+  line(cx+74,cy-V.top-8,cx+88,cy-V.top-20,'#93a5c4',4);
+  scorch(cx+34,cy+8,11);scorch(cx-46,cy-12,8);
+  /* airlock with hazard ring, where Lisa docks */
+  const ax=cx-71,ay=cy;
+  circ(ax,ay,17,'#1e5e4a',INK,3);
+  circ(ax,ay,12,'#0a2a1e','#39ff88',2.6);
+  circ(ax,ay,4,'#39ff88');
+  hazard(ax-17,ay+18,34,5);
+  /* hull name marking */
+  g.fillStyle='rgba(255,255,255,.92)';g.font='bold 10px monospace';
+  g.textAlign='center';
+  g.fillText(def.name.replace(/[«»]/g,'').toUpperCase(),cx+14,cy-13);
+  g.fillStyle=def.accent2;g.font='bold 7px monospace';
+  g.fillText('ГОРЬКИЙ ПУТЬ',cx+16,cy+V.bot-5);
+ }
+ exploreSprCache[key]=c;return c}
+function drawExploreSprite(kind,def,t,shiftX){
+ const img=exploreSprite(kind,def);
+ const w=W*0.44,h=w*156/248,cx=W*(0.755+shiftX*0.4),cy=H*0.5;
+ ctx.fillStyle='rgba(139,233,255,.10)';
+ ctx.beginPath();ctx.ellipse(cx,cy,w*0.52,h*0.62,0,0,7);ctx.fill();
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(img,cx-w/2,cy-h/2,w,h);
+ /* live bits over the pixel sprite: beacon, airlock pulse */
+ const ax=cx-w*(71/248),ay=cy+(kind==='base'?h*(6/156):0);
+ const pu=0.6+Math.sin(t*5)*0.4;
+ ctx.strokeStyle='rgba(57,255,136,'+pu+')';ctx.lineWidth=4*DPR;
  ctx.beginPath();
- ctx.moveTo(cx-W*0.20,cy+H*0.07);ctx.lineTo(cx-W*0.11,cy-H*0.10);
- ctx.lineTo(cx+W*0.13,cy-H*0.13);ctx.lineTo(cx+W*0.21,cy-H*0.02);
- ctx.lineTo(cx+W*0.23,cy+H*0.05);ctx.lineTo(cx+W*0.15,cy+H*0.11);
- ctx.lineTo(cx-W*0.13,cy+H*0.12);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#1a2447';
- ctx.beginPath();ctx.moveTo(cx-W*0.07,cy-H*0.11);
- ctx.lineTo(cx-W*0.02,cy-H*0.22);ctx.lineTo(cx+W*0.08,cy-H*0.22);
- ctx.lineTo(cx+W*0.12,cy-H*0.13);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#3a2a5e';ctx.strokeStyle='#ff4fa3';
- ctx.beginPath();ctx.moveTo(cx-W*0.13,cy+H*0.11);
- ctx.lineTo(cx-W*0.20,cy+H*0.24);ctx.lineTo(cx-W*0.04,cy+H*0.13);
- ctx.closePath();ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(cx+W*0.10,cy+H*0.11);
- ctx.lineTo(cx+W*0.19,cy+H*0.23);ctx.lineTo(cx+W*0.04,cy+H*0.12);
- ctx.closePath();ctx.fill();ctx.stroke();
- for(let i=0;i<6;i++){const wx=cx-W*0.10+i*W*0.045,wy=cy-H*0.015;
-  const lit=(i===2&&Math.sin(t*2.7)>0.2)||i===5;
-  ctx.fillStyle=lit?'#ffd23f':'#05030f';
-  ctx.beginPath();ctx.arc(wx,wy,9*u*DPR,0,7);ctx.fill();
-  ctx.strokeStyle='#ffd23f';ctx.lineWidth=2*DPR;ctx.stroke()}
- ctx.strokeStyle='rgba(255,51,85,.8)';ctx.lineWidth=3*DPR;
- ctx.beginPath();ctx.moveTo(cx-W*0.16,cy+H*0.05);
- ctx.lineTo(cx-W*0.09,cy+H*0.01);ctx.lineTo(cx-W*0.05,cy+H*0.06);
- ctx.moveTo(cx+W*0.05,cy-H*0.10);ctx.lineTo(cx+W*0.10,cy-H*0.03);ctx.stroke();
- /* airlock on the left flank, where Lisa docks */
- const ax=cx-W*0.155,ay=cy;
- const pu=0.65+Math.sin(t*5)*0.35;
- ctx.strokeStyle='rgba(57,255,136,'+pu+')';ctx.lineWidth=6*DPR;
- ctx.beginPath();ctx.arc(ax,ay,H*0.085,0,7);ctx.stroke();
- ctx.strokeStyle='#dfe9ff';ctx.lineWidth=2.4*DPR;
- ctx.beginPath();ctx.arc(ax,ay,H*0.062,0,7);ctx.stroke();
- ctx.fillStyle='rgba(57,255,136,.30)';
- ctx.beginPath();ctx.arc(ax,ay,H*0.058,0,7);ctx.fill();
- ctx.fillStyle='#dfe9ff';ctx.textAlign='center';
- ctx.font='bold '+Math.round(13*DPR)+'px ui-monospace,monospace';
- ctx.fillText(shipName().toUpperCase(),cx,cy-H*0.27);
- ctx.font=Math.round(11*DPR)+'px ui-monospace,monospace';
- ctx.fillStyle='#39ff88';ctx.fillText('ШЛЮЗ',ax,ay+H*0.14);
+ if(kind==='base')ctx.ellipse(ax,ay,w*0.055,h*0.055,0,0,7);
+ else ctx.arc(ax,ay,h*0.115,0,7);
+ ctx.stroke();
+ if(Math.sin(t*4.4)>0.2){ctx.fillStyle='#ff3355';
+  ctx.beginPath();ctx.arc(cx+w*0.16,cy-h*0.42,4.4*DPR,0,7);ctx.fill()}
+ if(Math.sin(t*13)>0.86){ /* sparking raid damage */
+  ctx.strokeStyle='#ffd23f';ctx.lineWidth=2*DPR;
+  const sx=cx+w*0.12,sy=cy+h*0.04;
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  ctx.lineTo(sx+9*DPR,sy+7*DPR);ctx.lineTo(sx+3*DPR,sy+12*DPR);
+  ctx.stroke()}
+ ctx.textAlign='center';
+ ctx.font='bold '+Math.round(11*DPR)+'px ui-monospace,monospace';
+ ctx.shadowColor='#000';ctx.shadowBlur=5*DPR;
+ ctx.fillStyle='#39ff88';
+ ctx.fillText(kind==='base'?'ПОСАДОЧНАЯ ПЛОЩАДКА':'ШЛЮЗ',
+  ax,ay+h*0.26);
+ ctx.shadowBlur=0}
+function drawShipExterior(t,shiftX,alpha){
+ ctx.save();ctx.globalAlpha=alpha;
+ drawExploreSprite('ship',currentExploreDef(),t,shiftX);
+ ctx.restore()}
+function drawPlanetoidExterior(t,shiftX,alpha){
+ ctx.save();ctx.globalAlpha=alpha;
+ drawExploreSprite('base',currentExploreDef(),t,shiftX);
  ctx.restore()}
 function drawDock(t){
  drawBG(t);
  const p=dock?Math.min(1,dock.t/dock.dur):0;
  const shift=dock&&dock.phase==='out'?p*0.22:
   dock&&dock.phase==='signal'?(1-p)*0.16:(1-p)*-0.04;
- drawShipExterior(t,shift,1);
+ if(dock&&dock.kind==='base')drawPlanetoidExterior(t,shift,1);
+ else drawShipExterior(t,shift,1);
  if(dock&&dock.phase==='signal'&&P){
   /* radar rings sweeping from the bike to the lost ship */
   const bx=P.x*W,by=P.y*H;
@@ -4632,8 +5477,9 @@ function drawDock(t){
   ctx.fillStyle='#39ff88';ctx.textAlign='center';
   ctx.font='bold '+Math.round(14*DPR)+'px ui-monospace,monospace';
   ctx.fillText('📡 СИГНАЛ · '+dist+' м',W*0.5,H*0.80)}
- /* clamp arms reach for the bike near the end of docking */
- if(dock&&dock.phase==='in'&&p>0.62){
+ /* clamp arms reach for the bike near the end of docking
+    (a planetoid landing needs no clamps — pad lights guide) */
+ if(dock&&dock.kind!=='base'&&dock.phase==='in'&&p>0.62){
   const q=(p-0.62)/0.38;
   ctx.strokeStyle='#ffd23f';ctx.lineWidth=4*DPR;ctx.lineCap='round';
   for(const sy of[-1,1]){
@@ -4658,16 +5504,18 @@ function drawShipLisa(t){
     menu/garage reference — white helmet with the orange stripe
     and ear disc, blue-violet bob under the glass, orange suit,
     white chest panel with coloured squares, backpack, white
-    boots. No fox ears, no tail: Lisa is her name, not a species. */
+    boots. No fox ears, no tail: Lisa is her name, not a species.
+    Contra/Metroid scale now: ~0.14 of the screen height, so
+    the ship reads big around her and turrets sit far above. */
  const p=ship.p;
  if(p.inv>0&&Math.floor(t*11)%2)return;
- const x=(p.x+p.w/2-ship.cam)*H,y=(p.y+p.h)*H,u=H/500;
+ const x=(p.x+p.w/2-ship.cam)*H,y=(p.y+p.h)*H,u=H/735;
  ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);
  const run=p.ground&&Math.abs(p.vx)>0.06;
  const push=p.pushing>0;
  const air=!p.ground;
  const sq=p.squash||0; /* >0 landing squash, <0 jump stretch */
- ctx.scale(1+sq*0.10,1-sq*0.12);
+ ctx.scale(1+sq*0.10,(1-sq*0.12)*(p.crouch?0.84:1));
  const bob=run?Math.abs(Math.sin(p.anim))*2.6*u:
   p.ground?Math.sin(t*2.2)*0.8*u:0;
  ctx.translate(0,-bob);
@@ -4681,7 +5529,9 @@ function drawShipLisa(t){
  /* legs: orange suit, white knee pads and boots */
  const ph=p.anim;
  let f1,f2,k1,k2;
- if(push){f1=[-13*u,-2*u];k1=[-7*u,-24*u];
+ if(p.crouch){f1=[-12*u,-2*u];k1=[2*u,-20*u];
+  f2=[13*u,-2*u];k2=[14*u,-22*u]}
+ else if(push){f1=[-13*u,-2*u];k1=[-7*u,-24*u];
   f2=[8*u,-2*u];k2=[7*u,-25*u]}
  else if(run){
   const s1=Math.sin(ph),s2=Math.sin(ph+Math.PI);
@@ -4705,6 +5555,19 @@ function drawShipLisa(t){
   rr(f[0]-5*u,f[1]-6*u,15*u,7*u,3*u);ctx.fill();
   ctx.strokeStyle=INK2;ctx.lineWidth=1.4*u*DPR;ctx.stroke();
   ctx.fillStyle='#ff7a1a';ctx.fillRect(f[0]-5*u,f[1]-6*u,15*u,2.2*u)}
+ /* jetpack flame while the suit flies her */
+ if(p.jet){
+  const fl=(26+Math.sin(t*47)*7)*u;
+  const fg=ctx.createLinearGradient(0,-42*u,0,-42*u+fl);
+  fg.addColorStop(0,'rgba(255,243,214,.95)');
+  fg.addColorStop(0.4,'rgba(255,154,77,.85)');
+  fg.addColorStop(1,'rgba(255,51,85,0)');
+  ctx.fillStyle=fg;ctx.beginPath();
+  ctx.moveTo(-22*u,-42*u);ctx.lineTo(-10*u,-42*u);
+  ctx.lineTo(-16*u,-42*u+fl);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(139,233,255,.8)';
+  ctx.beginPath();ctx.moveTo(-19*u,-42*u);ctx.lineTo(-13*u,-42*u);
+  ctx.lineTo(-16*u,-42*u+fl*0.55);ctx.closePath();ctx.fill()}
  /* backpack: white tank, orange stripe, hose to the helmet */
  ctx.fillStyle='#e8f2ff';
  rr(-23*u,-80*u,13*u,38*u,6*u);ctx.fill();
@@ -4730,10 +5593,14 @@ function drawShipLisa(t){
  if(push)limb(-5*u,-66*u,7*u,-56*u,19*u,-50*u,'#d94f04',8.5*u*DPR);
  else limb(-5*u,-66*u,-11*u+swing*0.5,-55*u,-8*u+swing,-45*u,
   '#d94f04',8.5*u*DPR);
- /* front arm + blaster, aimed by the gesture */
+ /* front arm + blaster, aimed by the stick in 8 directions:
+    the hand rides the aim circle around the shoulder, so
+    straight up really points at the ceiling turret */
  const aim=p.aim||0;
- const hx=push?20*u:17*u,hy=push?-49*u:(-54+aim*13)*u;
- limb(6*u,-66*u,13*u,-58*u+aim*6*u,hx,hy,'#ff7a1a',9*u*DPR);
+ const hx=push?20*u:(6+Math.cos(aim)*15)*u;
+ const hy=push?-49*u:(-66+Math.sin(aim)*15)*u;
+ limb(6*u,-66*u,(6+Math.cos(aim)*8)*u,(-60+Math.sin(aim)*8)*u,
+  hx,hy,'#ff7a1a',9*u*DPR);
  ctx.fillStyle='#ffffff'; /* shoulder pad with blue triangle */
  ctx.beginPath();ctx.arc(6*u,-68*u,7.5*u,0,7);ctx.fill();
  ctx.strokeStyle=INK2;ctx.lineWidth=1.4*u*DPR;ctx.stroke();
@@ -4814,17 +5681,29 @@ function drawShipLisa(t){
  ctx.restore()}
 function drawShipEnemy(e,t){
  const x=(e.x-ship.cam)*H,y=e.y*H,w=e.w*H,h=e.h*H;
- const flash=OPT.flash&&e.flash>0;
+ const flash=OPT.flash&&e.flash>0,def=ship.def;
  ctx.save();
  if(e.kind==='crawler'){
-  ctx.fillStyle=flash?'#ffffff':(e.guardian?'#7a1e3a':'#3a2a5e');
+  ctx.fillStyle=flash?'#ffffff':(e.guardian?'#7a1e3a':def.wall);
   ctx.beginPath();ctx.ellipse(x+w/2,y+h*0.55,w/2,h*0.48,0,Math.PI,0);
   ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#8be9ff';ctx.lineWidth=2*DPR;ctx.stroke();
+  ctx.strokeStyle=def.accent;ctx.lineWidth=2*DPR;ctx.stroke();
   ctx.fillStyle='#ff3355';
   ctx.beginPath();ctx.arc(x+w/2+(e.dir||1)*w*0.18,y+h*0.42,h*0.17,0,7);ctx.fill();
   ctx.fillStyle='#ffffff';
   ctx.beginPath();ctx.arc(x+w/2+(e.dir||1)*w*0.18,y+h*0.42,h*0.07,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(10,10,18,.6)';ctx.lineWidth=1.8*DPR;
+  ctx.beginPath();ctx.moveTo(x+w*0.18,y+h*0.30);
+  ctx.lineTo(x+w*0.18,y+h*0.92);ctx.moveTo(x+w*0.82,y+h*0.30);
+  ctx.lineTo(x+w*0.82,y+h*0.92);ctx.stroke();
+  ctx.fillStyle='#14141f';ctx.fillRect(x+w*0.06,y+h*0.88,w*0.88,h*0.16);
+  ctx.fillStyle='#55637f';
+  for(let i=0;i<5;i++)ctx.fillRect(x+w*(0.12+i*0.17),y+h*0.92,w*0.09,h*0.08);
+  ctx.strokeStyle='#93a5c4';ctx.lineWidth=2*DPR;
+  ctx.beginPath();ctx.moveTo(x+w*0.30,y+h*0.16);
+  ctx.lineTo(x+w*0.22,y-h*0.22);ctx.stroke();
+  ctx.fillStyle=Math.sin(t*6+e.t)>0?'#ff3355':'#7a1e3a';
+  ctx.beginPath();ctx.arc(x+w*0.22,y-h*0.25,3*DPR,0,7);ctx.fill();
   ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;ctx.lineCap='round';
   for(let i=0;i<3;i++){const lx=x+w*(0.2+i*0.3);
    const sw=Math.sin(t*10+i*2+e.t)*w*0.06;
@@ -4832,69 +5711,294 @@ function drawShipEnemy(e,t){
    ctx.lineTo(lx+sw,y+h*1.12);ctx.stroke()}
   if(e.guardian){ctx.fillStyle='#ffd23f';ctx.textAlign='center';
    ctx.font='bold '+Math.round(11*DPR)+'px ui-monospace,monospace';
-   ctx.fillText('СТРАЖ РЕАКТОРА',x+w/2,y-8*DPR)}}
+   ctx.fillText(def.guardian,x+w/2,y-8*DPR)}}
  else if(e.kind==='floater'){
-  ctx.fillStyle=flash?'#ffffff':'#26355e';
+  ctx.fillStyle=flash?'#ffffff':def.wall;
   ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,w/2,h*0.42,0,0,7);ctx.fill();
-  ctx.strokeStyle='#ff4fa3';ctx.lineWidth=2.4*DPR;ctx.stroke();
+  ctx.strokeStyle=def.accent;ctx.lineWidth=2.4*DPR;ctx.stroke();
   ctx.fillStyle='rgba(139,233,255,.75)';
   ctx.beginPath();ctx.ellipse(x+w/2,y+h*0.36,w*0.28,h*0.24,0,Math.PI,0);ctx.fill();
   ctx.fillStyle='#ff3355';
   ctx.beginPath();ctx.arc(x+w/2,y+h*0.58,h*0.14,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,210,63,.85)';
+  ctx.beginPath();ctx.ellipse(x+w/2,y+h*0.86,w*0.20,h*0.10,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(10,10,18,.55)';ctx.lineWidth=1.8*DPR;
+  ctx.beginPath();ctx.moveTo(x+w*0.14,y+h*0.52);
+  ctx.lineTo(x+w*0.86,y+h*0.52);ctx.stroke();
   ctx.strokeStyle='rgba(139,233,255,.8)';ctx.lineWidth=2.4*DPR;
   const rw=w*(0.62+Math.sin(t*18+e.t)*0.08);
   ctx.beginPath();ctx.moveTo(x+w/2-rw,y+h*0.10);
   ctx.lineTo(x+w/2+rw,y+h*0.10);ctx.stroke()}
- else{ /* turret */
-  ctx.fillStyle=flash?'#ffffff':'#3a2a5e';
+ else{ /* turret: ceiling mount, armoured housing, barrel */
+  ctx.fillStyle='#26355e';ctx.fillRect(x+w*0.30,y-h*0.16,w*0.40,h*0.18);
+  ctx.strokeStyle='#14141f';ctx.lineWidth=2*DPR;
+  ctx.strokeRect(x+w*0.30,y-h*0.16,w*0.40,h*0.18);
+  ctx.fillStyle=flash?'#ffffff':def.wall;
   ctx.fillRect(x+w*0.18,y,w*0.64,h*0.62);
-  ctx.strokeStyle='#8be9ff';ctx.lineWidth=2*DPR;
+  ctx.strokeStyle=def.accent;ctx.lineWidth=2*DPR;
   ctx.strokeRect(x+w*0.18,y,w*0.64,h*0.62);
   ctx.fillStyle='#ff3355';
   ctx.beginPath();ctx.arc(x+w/2,y+h*0.34,h*0.15,0,7);ctx.fill();
   const p=ship.p,ang=Math.atan2((p.y+p.h/2)-(e.y+e.h),
    (p.x+p.w/2)-(e.x+e.w/2));
-  ctx.strokeStyle='#ffd23f';ctx.lineWidth=5*DPR;ctx.lineCap='round';
+  ctx.strokeStyle='#55637f';ctx.lineWidth=7*DPR;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x+w/2,y+h*0.62);
-  ctx.lineTo(x+w/2+Math.cos(ang)*w*0.55,y+h*0.62+Math.sin(ang)*w*0.55);
-  ctx.stroke()}
+  ctx.lineTo(x+w/2+Math.cos(ang)*w*0.38,y+h*0.62+Math.sin(ang)*w*0.38);
+  ctx.stroke();
+  ctx.strokeStyle='#ffd23f';ctx.lineWidth=4*DPR;
+  ctx.beginPath();
+  ctx.moveTo(x+w/2+Math.cos(ang)*w*0.34,y+h*0.62+Math.sin(ang)*w*0.34);
+  ctx.lineTo(x+w/2+Math.cos(ang)*w*0.58,y+h*0.62+Math.sin(ang)*w*0.58);
+  ctx.stroke();
+  ctx.fillStyle='#ff3355';
+  ctx.beginPath();ctx.arc(x+w/2+Math.cos(ang)*w*0.60,
+   y+h*0.62+Math.sin(ang)*w*0.60,2.6*DPR,0,7);ctx.fill()}
  ctx.restore()}
+function drawExploreDecor(t){
+ /* themed back-wall panels: each ship/station shows what it
+    was — cargo hold, medbay, archive, lab tanks, sugar
+    cocoons, throne, the Heart behind glass */
+ const def=ship.def,cam=ship.cam;
+ const spots=[def.rooms[1][0],def.rooms[2][0]];
+ for(let si=0;si<spots.length;si++){
+  const x=(spots[si]-cam)*H;if(x<-H*0.45||x>W+H*0.45)continue;
+  const pw=H*0.44,ph=H*0.27,px=x-pw/2,py=H*0.315;
+  ctx.fillStyle='rgba(5,3,20,.72)';
+  rr(px,py,pw,ph,10*DPR);ctx.fill();
+  ctx.strokeStyle=def.accent;ctx.globalAlpha=0.55;
+  ctx.lineWidth=2*DPR;ctx.stroke();ctx.globalAlpha=1;
+  ctx.save();rr(px,py,pw,ph,10*DPR);ctx.clip();
+  const cx=x,cy=py+ph*0.58,u=H/500;
+  ctx.lineCap='round';
+  const tank=(tx,th,col)=>{
+   ctx.fillStyle='rgba(139,233,255,.16)';
+   rr(tx-26*u,cy-th,52*u,th,12*u);ctx.fill();
+   ctx.strokeStyle='#8be9ff';ctx.lineWidth=2.4*DPR;ctx.stroke();
+   ctx.fillStyle=col;ctx.globalAlpha=0.75;
+   rr(tx-21*u,cy-th*0.62,42*u,th*0.58,9*u);ctx.fill();
+   ctx.globalAlpha=1;
+   ctx.fillStyle='#55637f';
+   ctx.fillRect(tx-13*u,cy-th-9*u,26*u,10*u);
+   ctx.fillRect(tx-24*u,cy-4*u,48*u,8*u);
+   ctx.strokeStyle='rgba(147,165,196,.9)';ctx.lineWidth=2.6*DPR;
+   ctx.beginPath();ctx.moveTo(tx,cy-th-9*u);
+   ctx.lineTo(tx,cy-th-22*u);ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.8)';
+   for(let i=0;i<4;i++){const by=cy-((t*22+i*17+tx)%(th*0.55));
+    ctx.beginPath();ctx.arc(tx-12*u+(i%3)*12*u,by,2.6*u,0,7);ctx.fill()}
+   ctx.fillStyle='#fff3d6';ctx.beginPath();
+   ctx.arc(tx+17*u,cy-th+15*u,6.5*u,0,7);ctx.fill();
+   ctx.strokeStyle='#ff3355';ctx.lineWidth=1.8*DPR;
+   ctx.beginPath();ctx.moveTo(tx+17*u,cy-th+15*u);
+   ctx.lineTo(tx+21*u,cy-th+11*u);ctx.stroke()};
+  const plant=(tx,s)=>{
+   ctx.strokeStyle='#39ff88';ctx.lineWidth=3.4*DPR;
+   ctx.beginPath();ctx.moveTo(tx,cy+ph*0.30);
+   ctx.quadraticCurveTo(tx+8*u*s,cy,tx,cy-ph*0.28);ctx.stroke();
+   ctx.fillStyle='#39ff88';
+   for(let i=0;i<4;i++){const ly=cy-ph*0.05-i*ph*0.07;
+    ctx.beginPath();ctx.ellipse(tx+(i%2?13:-13)*u*s,ly,15*u,6*u,
+     (i%2?-0.6:0.6),0,7);ctx.fill()}};
+  switch(def.decor){
+   case 'cargo':
+    for(let i=0;i<3;i++)for(let j=0;j<2;j++){
+     const bx=px+pw*0.14+i*pw*0.26,by=cy-ph*0.05-j*ph*0.30;
+     ctx.fillStyle=['#4a3418','#223c63','#4e1e30'][(i+j+si)%3];
+     ctx.fillRect(bx,by,pw*0.23,ph*0.27);
+     ctx.strokeStyle='rgba(223,233,255,.5)';ctx.lineWidth=1.6*DPR;
+     for(let k=1;k<4;k++){ctx.beginPath();
+      ctx.moveTo(bx+pw*0.23*k/4,by+3*DPR);
+      ctx.lineTo(bx+pw*0.23*k/4,by+ph*0.27-3*DPR);ctx.stroke()}
+     ctx.fillStyle='rgba(255,210,63,.9)';
+     ctx.fillRect(bx+pw*0.075,by+ph*0.11,pw*0.08,3.4*DPR);
+     ctx.strokeStyle=def.accent2;ctx.lineWidth=2*DPR;
+     ctx.strokeRect(bx,by,pw*0.23,ph*0.27)}break;
+   case 'med':
+    ctx.fillStyle='#dfe9ff';
+    rr(px+pw*0.14,cy+ph*0.10,pw*0.72,ph*0.14,6*u);ctx.fill();
+    rr(px+pw*0.14,cy-ph*0.02,pw*0.20,ph*0.14,6*u);ctx.fill();
+    ctx.fillStyle='#ff3355';
+    ctx.fillRect(cx-7*u,cy-ph*0.34,14*u,44*u);
+    ctx.fillRect(cx-22*u,cy-ph*0.34+15*u,44*u,14*u);break;
+   case 'archive':
+    for(let r2=0;r2<3;r2++)for(let i=0;i<7;i++){
+     ctx.fillStyle=['#ff4fa3','#35b6ff','#ffd23f','#39ff88','#8b7bff'][(i+r2*2+si)%5];
+     ctx.globalAlpha=0.8;
+     ctx.fillRect(px+pw*0.13+i*pw*0.105,
+      cy-ph*0.36+r2*ph*0.27,pw*0.075,ph*0.23)}
+    ctx.globalAlpha=1;break;
+   case 'engine':case 'storm':{
+    ctx.strokeStyle=def.accent;ctx.lineWidth=6*DPR;
+    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.30,0,7);ctx.stroke();
+    ctx.strokeStyle=def.accent2;ctx.lineWidth=3*DPR;
+    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.20,t*1.4,t*1.4+4.4);ctx.stroke();
+    const pu=0.6+Math.sin(t*5+si)*0.4;
+    ctx.fillStyle=def.accent;ctx.globalAlpha=pu;
+    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.11,0,7);ctx.fill();
+    ctx.globalAlpha=1;
+    if(def.decor==='storm'){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2.6*DPR;
+     ctx.beginPath();let lx=cx-ph*0.3,ly=cy-ph*0.36;ctx.moveTo(lx,ly);
+     for(let i=0;i<5;i++){lx+=ph*0.12;ly+=(i%2?-1:1)*ph*0.07;
+      ctx.lineTo(lx,ly)}ctx.stroke()}}break;
+   case 'hydro':case 'lab':
+    tank(cx-pw*0.22,ph*0.72,def.decor==='lab'?'#35b6ff':'#19c8b9');
+    tank(cx+pw*0.22,ph*0.58,'#ff4fa3');
+    if(def.decor==='hydro')plant(cx,1);break;
+   case 'bridge':{
+    ctx.fillStyle='rgba(53,182,255,.18)';
+    rr(px+pw*0.16,py+ph*0.14,pw*0.68,ph*0.52,8*u);ctx.fill();
+    ctx.strokeStyle='#35b6ff';ctx.lineWidth=2.4*DPR;ctx.stroke();
+    ctx.strokeStyle='#ffd23f';
+    ctx.beginPath();ctx.arc(cx,cy-ph*0.10,ph*0.16,0,7);ctx.stroke();
+    for(let i=0;i<9;i++){const a=i/9*Math.PI*2;
+     ctx.fillStyle=i===si?'#ff3355':'#8be9ff';
+     ctx.beginPath();ctx.arc(cx+Math.cos(a)*ph*0.16,
+      cy-ph*0.10+Math.sin(a)*ph*0.16,3.4*u,0,7);ctx.fill()}
+    ctx.fillStyle='#26355e';
+    rr(px+pw*0.24,cy+ph*0.16,pw*0.52,ph*0.16,6*u);ctx.fill()}break;
+   case 'throne':{
+    ctx.fillStyle='#7a1e3a';
+    rr(cx-pw*0.11,cy-ph*0.42,pw*0.22,ph*0.62,10*u);ctx.fill();
+    ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;ctx.stroke();
+    ctx.fillStyle='#ffd23f';
+    ctx.beginPath();ctx.arc(cx,cy-ph*0.48,13*u,0,7);ctx.fill();
+    for(const sx of[-1,1]){ctx.fillStyle='rgba(255,47,179,.75)';
+     ctx.fillRect(cx+sx*pw*0.34-pw*0.05,py+ph*0.10,pw*0.10,ph*0.62);
+     ctx.fillStyle='#ffd23f';
+     ctx.beginPath();ctx.arc(cx+sx*pw*0.34,py+ph*0.30,8*u,0,7);ctx.fill()}}break;
+   case 'crystal':
+    for(let i=0;i<5;i++){const bx=px+pw*(0.2+i*0.15),
+      bh=ph*(0.34+((i*37)%10)/10*0.36);
+     ctx.fillStyle=i%2?def.accent:def.accent2;ctx.globalAlpha=0.8;
+     ctx.beginPath();ctx.moveTo(bx,cy+ph*0.30);
+     ctx.lineTo(bx+pw*0.045,cy+ph*0.30-bh);
+     ctx.lineTo(bx+pw*0.09,cy+ph*0.30);ctx.closePath();ctx.fill()}
+    ctx.globalAlpha=1;break;
+   case 'drill':{
+    ctx.strokeStyle='#e0a458';ctx.lineWidth=5*DPR;
+    ctx.beginPath();ctx.moveTo(cx-pw*0.2,cy+ph*0.32);
+    ctx.lineTo(cx,cy-ph*0.38);ctx.lineTo(cx+pw*0.2,cy+ph*0.32);ctx.stroke();
+    ctx.fillStyle='#8a5a24';
+    ctx.beginPath();ctx.moveTo(cx-16*u,cy-ph*0.05);
+    ctx.lineTo(cx+16*u,cy-ph*0.05);ctx.lineTo(cx,cy+ph*0.34);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#ffd23f';ctx.lineWidth=2.4*DPR;
+    for(let i=0;i<3;i++){ctx.beginPath();
+     ctx.moveTo(cx-14*u+i*3*u,cy+ph*0.02+i*ph*0.09);
+     ctx.lineTo(cx+14*u-i*3*u,cy+ph*0.02+i*ph*0.09);ctx.stroke()}}break;
+   case 'eggs':
+    for(let i=0;i<4;i++){const ex=px+pw*(0.22+i*0.19),
+      ey=cy+ph*0.18,pu=1+Math.sin(t*2.6+i*1.7)*0.05;
+     ctx.fillStyle='rgba(255,122,200,.55)';
+     ctx.beginPath();ctx.ellipse(ex,ey,pw*0.075*pu,ph*0.24*pu,0,0,7);
+     ctx.fill();
+     ctx.strokeStyle=def.accent;ctx.lineWidth=2.2*DPR;ctx.stroke();
+     ctx.fillStyle='rgba(58,20,80,.85)';
+     ctx.beginPath();ctx.ellipse(ex,ey-ph*0.03,pw*0.032,ph*0.11,
+      Math.sin(t*1.8+i)*0.3,0,7);ctx.fill()}break;
+   case 'heart':{
+    const pu=1+Math.sin(t*3.4)*0.07;
+    ctx.fillStyle='rgba(255,51,85,.28)';
+    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.36*pu,0,7);ctx.fill();
+    ctx.fillStyle='#ff3355';
+    ctx.beginPath();
+    ctx.moveTo(cx,cy+ph*0.24*pu);
+    ctx.bezierCurveTo(cx-pw*0.30,cy-ph*0.02,cx-pw*0.16,cy-ph*0.40,
+     cx,cy-ph*0.16);
+    ctx.bezierCurveTo(cx+pw*0.16,cy-ph*0.40,cx+pw*0.30,cy-ph*0.02,
+     cx,cy+ph*0.24*pu);ctx.fill();
+    ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;
+    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.34,0,7);ctx.stroke()}break;
+   default:
+    tank(cx,ph*0.66,def.accent)}
+  ctx.restore()}}
 function drawShip(t){
- /* interior: dead hull panels, windows to space, pipes,
+ /* interior: dead hull / station panels in the def's own
+    palette, windows to space (or planetoid rock), pipes,
     flickering lights — a small Metroid room-chain */
- const cam=ship.cam,aspect=W/H;
+ const cam=ship.cam,aspect=W/H,def=ship.def;
  const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,'#111a38');g.addColorStop(0.55,'#0a0f28');
+ g.addColorStop(0,def.wall);g.addColorStop(0.55,'#0a0f28');
  g.addColorStop(1,'#05030f');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(ship.kind==='base'){ /* planetoid rock strata behind panels */
+  for(let i=0;i<6;i++){const y=(0.16+i*0.14)*H;
+   ctx.fillStyle=i%2?'rgba(122,84,50,.20)':'rgba(84,56,32,.24)';
+   ctx.fillRect(0,y,W,H*0.05)}
+  for(let i=0;i<22;i++){const x=((i*0.173-cam*0.05)%1+1)%1*W,
+    y=((i*37)%10)/10*H,r=(2+(i%3))*DPR;
+   ctx.fillStyle=def.accent2;ctx.globalAlpha=0.4;
+   ctx.beginPath();ctx.moveTo(x,y-r*2);ctx.lineTo(x+r,y);
+   ctx.lineTo(x,y+r*2);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill()}
+  ctx.globalAlpha=1}
  /* wall ribs + panels */
  for(let wx=Math.floor(cam/0.55)*0.55;wx<cam+aspect+0.6;wx+=0.55){
   const x=(wx-cam)*H;
-  ctx.fillStyle='rgba(38,53,94,.55)';
+  ctx.fillStyle=def.wall;ctx.globalAlpha=0.75;
   ctx.fillRect(x,H*0.14,10*DPR,H*0.72);
-  ctx.fillStyle='rgba(139,233,255,.16)';
-  ctx.fillRect(x+10*DPR,H*0.14,2*DPR,H*0.72);
+  ctx.globalAlpha=1;ctx.fillStyle=def.accent;ctx.globalAlpha=0.30;
+  ctx.fillRect(x+10*DPR,H*0.14,2*DPR,H*0.72);ctx.globalAlpha=1;
   for(let i=0;i<4;i++){ctx.fillStyle='rgba(223,233,255,.35)';
    ctx.beginPath();ctx.arc(x+5*DPR,H*(0.20+i*0.18),2*DPR,0,7);ctx.fill()}}
+ /* hull panel seams, vents, stencils, grime: a real ship's
+    bulkhead, not a flat backdrop */
+ for(let wx=Math.floor(cam/0.55)*0.55;wx<cam+aspect+0.6;wx+=0.55){
+  const x=(wx-cam)*H,seed=Math.round(wx*10);
+  ctx.strokeStyle='rgba(10,10,18,.5)';ctx.lineWidth=1.6*DPR;
+  ctx.strokeRect(x+14*DPR,H*0.17,0.55*H-26*DPR,H*0.30);
+  ctx.strokeRect(x+14*DPR,H*0.50,0.55*H-26*DPR,H*0.32);
+  ctx.fillStyle='rgba(223,233,255,.4)';
+  for(const ry of[0.19,0.45,0.52,0.80])
+   for(let i=0;i<4;i++)
+    ctx.fillRect(x+18*DPR+i*(0.55*H-34*DPR)/3,H*ry,2.4*DPR,2.4*DPR);
+  if(seed%2===0){ /* vent grille */
+   ctx.fillStyle='rgba(5,3,15,.65)';
+   ctx.fillRect(x+0.30*H,H*0.54,0.17*H,H*0.10);
+   ctx.fillStyle='rgba(147,165,196,.8)';
+   for(let i=0;i<4;i++)
+    ctx.fillRect(x+0.30*H+3*DPR,H*(0.555+i*0.022),0.17*H-6*DPR,2.4*DPR)}
+  else{ /* stencil marking + warning plate */
+   ctx.fillStyle='rgba(223,233,255,.55)';
+   ctx.font='bold '+Math.round(10*DPR)+'px ui-monospace,monospace';
+   ctx.textAlign='left';
+   ctx.fillText('S-'+String(Math.abs(seed)%40+10),x+0.32*H,H*0.60);
+   ctx.fillStyle=def.accent;ctx.globalAlpha=0.75;
+   ctx.fillRect(x+0.32*H,H*0.62,0.13*H,3*DPR);ctx.globalAlpha=1}
+  /* grime streak under the seam */
+  const gr=ctx.createLinearGradient(0,H*0.47,0,H*0.72);
+  gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=gr;
+  ctx.fillRect(x+0.10*H,H*0.47,0.05*H,H*0.25)}
  /* windows with stars */
- for(const wx of[0.75,2.25,3.95,5.05]){
+ for(const wx of def.rooms.map(r=>r[0])){
   const x=(wx-cam)*H;if(x<-H*0.3||x>W+H*0.3)continue;
   ctx.fillStyle='#030014';
-  rr(x-H*0.11,H*0.20,H*0.22,H*0.16,10*DPR);ctx.fill();
-  ctx.strokeStyle='#3d5a8a';ctx.lineWidth=3*DPR;ctx.stroke();
+  rr(x-H*0.10,H*0.175,H*0.20,H*0.115,9*DPR);ctx.fill();
+  ctx.strokeStyle=def.accent;ctx.lineWidth=3*DPR;ctx.stroke();
   for(let i=0;i<14;i++){
    ctx.fillStyle=i%3?'#dfe9ff':'#8be9ff';
-   ctx.fillRect(x-H*0.09+((i*37)%100)/100*H*0.18,
-    H*0.22+((i*53)%100)/100*H*0.12,2*DPR,2*DPR)}}
+   ctx.fillRect(x-H*0.08+((i*37)%100)/100*H*0.16,
+    H*0.19+((i*53)%100)/100*H*0.085,2*DPR,2*DPR)}}
  /* ceiling pipes + cables */
- ctx.strokeStyle='#2c4a7a';ctx.lineWidth=7*DPR;ctx.lineCap='round';
+ ctx.strokeStyle=def.floorCol;ctx.lineWidth=7*DPR;ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(0,H*0.155);ctx.lineTo(W,H*0.155);ctx.stroke();
- ctx.strokeStyle='#ff4fa3';ctx.lineWidth=3*DPR;
+ ctx.strokeStyle=def.accent;ctx.lineWidth=3*DPR;
  ctx.beginPath();
  for(let x=0;x<=W;x+=W/24){
   const y=H*0.185+Math.sin(x/W*9+cam*4)*H*0.012;
   if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
  ctx.stroke();
+ /* pipe joints, drops and valve wheels */
+ for(let wx=Math.floor(cam/0.9)*0.9;wx<cam+aspect+0.9;wx+=0.9){
+  const x=(wx-cam)*H;
+  ctx.fillStyle=def.floorCol;
+  ctx.fillRect(x-5*DPR,H*0.14,10*DPR,H*0.05);
+  ctx.strokeStyle=def.floorCol;ctx.lineWidth=5*DPR;
+  ctx.beginPath();ctx.moveTo(x,H*0.155);ctx.lineTo(x,H*0.30);ctx.stroke();
+  ctx.strokeStyle='#ff3355';ctx.lineWidth=2.6*DPR;
+  ctx.beginPath();ctx.arc(x,H*0.325,9*DPR,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-9*DPR,H*0.325);ctx.lineTo(x+9*DPR,H*0.325);
+  ctx.moveTo(x,H*0.325-9*DPR);ctx.lineTo(x,H*0.325+9*DPR);ctx.stroke()}
  /* flickering lamps */
  for(let wx=0.45;wx<ship.worldW;wx+=0.9){
   const x=(wx-cam)*H;if(x<-60||x>W+60)continue;
@@ -4903,48 +6007,63 @@ function drawShip(t){
   ctx.beginPath();ctx.ellipse(x,H*0.28,H*0.09,H*0.11,0,0,7);ctx.fill();
   ctx.fillStyle=on?'#fff3d6':'#5a5a72';
   ctx.fillRect(x-16*DPR,H*0.135,32*DPR,6*DPR)}
+ drawExploreDecor(t);
  /* room signs */
  ctx.textAlign='center';
  ctx.font='bold '+Math.round(12*DPR)+'px ui-monospace,monospace';
- for(const sg of[[0.75,'ШЛЮЗ'],[2.25,'ИНЖЕНЕРНОЕ'],[4.45,'РЕАКТОРНАЯ'],[5.62,'ВЫХОД']]){
+ for(const sg of def.rooms){
   const x=(sg[0]-cam)*H;if(x<-80||x>W+80)continue;
   ctx.fillStyle='rgba(10,5,48,.75)';
-  rr(x-52*DPR,H*0.40,104*DPR,20*DPR,5*DPR);ctx.fill();
+  rr(x-52*DPR,H*0.272,104*DPR,20*DPR,5*DPR);ctx.fill();
   ctx.strokeStyle='rgba(139,233,255,.5)';ctx.lineWidth=1.4*DPR;ctx.stroke();
-  ctx.fillStyle='#8be9ff';ctx.fillText(sg[1],x,H*0.40+14*DPR)}
+  ctx.fillStyle='#8be9ff';ctx.fillText(sg[1],x,H*0.272+14*DPR)}
  /* solids */
  for(const s of ship.solids){
   const x=(s.x-cam)*H,y=s.y*H,w=s.w*H,h=s.h*H;
   if(x+w<-20||x>W+20)continue;
   if(s.kind==='ceil'){ctx.fillStyle='#1a2447';ctx.fillRect(x,y,w,h);
-   ctx.fillStyle='#26355e';ctx.fillRect(x,y+h-5*DPR,w,5*DPR);continue}
-  if(s.kind==='wall'){ctx.fillStyle='#26355e';ctx.fillRect(x,y,w,h);
-   ctx.fillStyle='#3d5a8a';ctx.fillRect(x,y,4*DPR,h);
+   ctx.fillStyle=def.wall;ctx.fillRect(x,y+h-5*DPR,w,5*DPR);continue}
+  if(s.kind==='wall'){ctx.fillStyle=def.wall;ctx.fillRect(x,y,w,h);
+   ctx.fillStyle=def.floorCol;ctx.fillRect(x,y,4*DPR,h);
    ctx.fillStyle='rgba(255,210,63,.65)';
    for(let yy=y+8*DPR;yy<y+h-8*DPR;yy+=22*DPR)
     ctx.fillRect(x+w/2-3*DPR,yy,6*DPR,10*DPR);
    continue}
   if(s.kind==='pipe'){ /* round service pipe, one-way */
-   ctx.fillStyle='#2c4a7a';rr(x,y,w,h,h/2);ctx.fill();
-   ctx.fillStyle='#8be9ff';rr(x,y,w,3.4*DPR,2*DPR);ctx.fill();
+   ctx.fillStyle=def.floorCol;rr(x,y,w,h,h/2);ctx.fill();
+   ctx.fillStyle=def.accent2;rr(x,y,w,3.4*DPR,2*DPR);ctx.fill();
    ctx.fillStyle='rgba(255,210,63,.7)';
    for(let xx=x+10*DPR;xx<x+w-8*DPR;xx+=30*DPR)
     ctx.fillRect(xx,y+h*0.45,5*DPR,h*0.4);
    continue}
   /* floor / platform / pipe */
-  ctx.fillStyle=s.kind==='floor'?'#26355e':'#2c4a7a';
+  ctx.fillStyle=s.kind==='floor'?def.wall:def.floorCol;
   ctx.fillRect(x,y,w,h);
-  ctx.fillStyle='#8be9ff';ctx.fillRect(x,y,w,3.4*DPR);
+  ctx.fillStyle=def.accent2;ctx.fillRect(x,y,w,3.4*DPR);
   ctx.fillStyle='rgba(255,210,63,.55)';
   for(let xx=x+6*DPR;xx<x+w-8*DPR;xx+=26*DPR)
    ctx.fillRect(xx,y+5*DPR,12*DPR,3.4*DPR);
-  if(s.kind==='plat'){ctx.fillStyle='rgba(139,233,255,.5)';
-   for(let xx=x+12*DPR;xx<x+w-6*DPR;xx+=34*DPR)
-    ctx.fillRect(xx,y+h-4*DPR,8*DPR,2.6*DPR)}
-  if(s.kind==='floor'){
-   ctx.fillStyle='rgba(5,3,15,.45)';
-   for(let xx=x+14*DPR;xx<x+w;xx+=44*DPR)
-    ctx.fillRect(xx,y+h*0.45,3*DPR,h*0.5)}}
+  if(s.kind==='plat'){ /* truss under the walkway + end lights */
+   ctx.strokeStyle='rgba(147,165,196,.42)';ctx.lineWidth=2*DPR;
+   ctx.beginPath();
+   for(let xx=x+6*DPR;xx<x+w-10*DPR;xx+=26*DPR){
+    ctx.moveTo(xx,y+h);ctx.lineTo(xx+13*DPR,y+h+8*DPR);
+    ctx.lineTo(xx+26*DPR,y+h)}
+   ctx.stroke();
+   ctx.fillStyle='#39ff88';
+   ctx.fillRect(x+2*DPR,y+2*DPR,4*DPR,4*DPR);
+   ctx.fillRect(x+w-6*DPR,y+2*DPR,4*DPR,4*DPR)}
+  if(s.kind==='floor'){ /* deck grating, seams, edge lights */
+   ctx.fillStyle='rgba(5,3,15,.5)';
+   for(let xx=x+10*DPR;xx<x+w;xx+=30*DPR)
+    ctx.fillRect(xx,y+8*DPR,3*DPR,Math.min(h-12*DPR,H*0.07));
+   ctx.strokeStyle='rgba(10,10,18,.6)';ctx.lineWidth=2*DPR;
+   ctx.beginPath();ctx.moveTo(x,y+H*0.055);ctx.lineTo(x+w,y+H*0.055);
+   ctx.stroke();
+   for(let xx=x+16*DPR;xx<x+w-8*DPR;xx+=52*DPR){
+    ctx.fillStyle=(Math.floor(xx/DPR)%104<52)?'#39ff88':'#ffd23f';
+    ctx.globalAlpha=0.75+Math.sin(t*3+xx)*0.25;
+    ctx.fillRect(xx,y+4.5*DPR,7*DPR,3*DPR);ctx.globalAlpha=1}}}
  /* pushable crates: sci-fi cargo, arrows say "shove me" */
  for(const c of ship.crates){
   const x=(c.x-cam)*H,y=c.y*H,w=c.w*H,h=c.h*H;
@@ -4954,39 +6073,67 @@ function drawShip(t){
   const tilt=c.pushT>0?Math.sin(t*40)*0.012:0;
   ctx.save();ctx.translate(x+w/2,y+h);ctx.rotate(tilt);
   ctx.translate(-w/2,-h);
-  ctx.fillStyle='#6b4218';ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#8a5a24';ctx.fillRect(0,0,w,h*0.30);
-  ctx.strokeStyle='#f5c542';ctx.lineWidth=2.8*DPR;
+  ctx.fillStyle='#3a4a66';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#55637f';ctx.fillRect(0,0,w,h*0.26);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,h*0.78,w,h*0.22);
+  ctx.strokeStyle='#14141f';ctx.lineWidth=2.8*DPR;
   ctx.strokeRect(1.5*DPR,1.5*DPR,w-3*DPR,h-3*DPR);
-  ctx.lineWidth=2.2*DPR;
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,h);
-  ctx.moveTo(w,0);ctx.lineTo(0,h);ctx.stroke();
+  ctx.strokeStyle='rgba(147,165,196,.85)';ctx.lineWidth=2.2*DPR;
+  for(let i=1;i<4;i++){ctx.beginPath();
+   ctx.moveTo(w*i/4,3*DPR);ctx.lineTo(w*i/4,h-3*DPR);ctx.stroke()}
+  ctx.fillStyle=def.accent;ctx.fillRect(w*0.30,h*0.34,w*0.40,h*0.20);
+  ctx.fillStyle='#14141f';ctx.textAlign='center';
+  ctx.font='bold '+Math.round(Math.min(11,H*0.022))+'px ui-monospace,monospace';
+  ctx.fillText('CARGO',w/2,h*0.49);
   ctx.fillStyle='#ffd23f';
-  ctx.fillRect(w*0.34,h*0.06,w*0.32,4*DPR);
-  ctx.textAlign='center';ctx.fillStyle='rgba(255,243,214,.95)';
-  ctx.font='bold '+Math.round(Math.min(17,H*0.034))+'px ui-monospace,monospace';
-  ctx.fillText('◀ ▶',w/2,h*0.60);
+  ctx.fillRect(w*0.06,h*0.06,7*DPR,7*DPR);
+  ctx.fillRect(w*0.94-7*DPR,h*0.06,7*DPR,7*DPR);
+  ctx.fillStyle='rgba(255,243,214,.95)';
+  ctx.font='bold '+Math.round(Math.min(15,H*0.030))+'px ui-monospace,monospace';
+  ctx.fillText('◀ ▶',w/2,h*0.76);
   ctx.restore()}
  /* entrance airlock */
  {const x=(0.16-cam)*H;
   ctx.strokeStyle='#39ff88';ctx.lineWidth=5*DPR;
-  ctx.beginPath();ctx.arc(x,H*0.68,H*0.115,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,H*0.71,H*0.095,0,7);ctx.stroke();
   ctx.strokeStyle='#dfe9ff';ctx.lineWidth=2.2*DPR;
-  ctx.beginPath();ctx.arc(x,H*0.68,H*0.092,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,H*0.71,H*0.075,0,7);ctx.stroke();
   ctx.fillStyle='rgba(57,255,136,.16)';
-  ctx.beginPath();ctx.arc(x,H*0.68,H*0.09,0,7);ctx.fill()}
+  ctx.beginPath();ctx.arc(x,H*0.71,H*0.073,0,7);ctx.fill()}
  /* doors */
  for(const d of ship.doors){
   const x=(d.x-cam)*H,y=d.y*H,w=d.w*H,h=d.h*H;
   const openH=h*d.open;
   ctx.fillStyle='#141c3d';ctx.fillRect(x,y,w,h);
-  ctx.fillStyle=d.id==='bulk'?'#7a2a4a':'#1e5e4a';
+  ctx.fillStyle=d.id==='bulk'?def.wall:'#1e5e4a';
   ctx.fillRect(x,y+openH,w,h-openH);
-  ctx.strokeStyle='#ffd23f';ctx.lineWidth=2.6*DPR;
+  ctx.strokeStyle=def.accent2;ctx.lineWidth=2.6*DPR;
   ctx.strokeRect(x,y,w,h);
   ctx.fillStyle='rgba(255,210,63,.8)';
   for(let yy=y+openH+10*DPR;yy<y+h-8*DPR;yy+=24*DPR)
    ctx.fillRect(x+4*DPR,yy,w-8*DPR,5*DPR);
+  /* hazard frame, locking wheel, hydraulic pistons */
+  ctx.save();ctx.beginPath();ctx.rect(x-7*DPR,y-7*DPR,w+14*DPR,7*DPR);
+  ctx.clip();ctx.fillStyle='#14141f';ctx.fillRect(x-7*DPR,y-7*DPR,w+14*DPR,7*DPR);
+  ctx.fillStyle='#ffd23f';
+  for(let i=-1;i<6;i++){ctx.beginPath();
+   ctx.moveTo(x-7*DPR+i*12*DPR,y);ctx.lineTo(x-2*DPR+i*12*DPR,y);
+   ctx.lineTo(x+3*DPR+i*12*DPR,y-7*DPR);ctx.lineTo(x-2*DPR+i*12*DPR,y-7*DPR);
+   ctx.closePath();ctx.fill()}
+  ctx.restore();
+  if(d.open<0.85){
+   ctx.strokeStyle='#dfe9ff';ctx.lineWidth=2.6*DPR;
+   ctx.beginPath();ctx.arc(x+w/2,y+openH+(h-openH)*0.5,w*0.30,0,7);ctx.stroke();
+   ctx.beginPath();
+   ctx.moveTo(x+w/2-w*0.30,y+openH+(h-openH)*0.5);
+   ctx.lineTo(x+w/2+w*0.30,y+openH+(h-openH)*0.5);
+   ctx.moveTo(x+w/2,y+openH+(h-openH)*0.5-w*0.30);
+   ctx.lineTo(x+w/2,y+openH+(h-openH)*0.5+w*0.30);ctx.stroke()}
+  ctx.strokeStyle='#93a5c4';ctx.lineWidth=3.4*DPR;
+  ctx.beginPath();ctx.moveTo(x-4*DPR,y+6*DPR);
+  ctx.lineTo(x-4*DPR,y+openH+14*DPR);
+  ctx.moveTo(x+w+4*DPR,y+6*DPR);
+  ctx.lineTo(x+w+4*DPR,y+openH+14*DPR);ctx.stroke();
   const ok=d.id==='bulk'?ship.hasKey:ship.hasArtifact;
   ctx.fillStyle=d.open>0.7?'#39ff88':(ok?'#ffd23f':'#ff3355');
   ctx.beginPath();ctx.arc(x+w/2,y-12*DPR,6*DPR,0,7);ctx.fill();
@@ -4997,13 +6144,20 @@ function drawShip(t){
  for(const lg of ship.logs){
   const x=(lg.x-cam)*H,y=lg.y*H;
   if(x<-60||x>W+60)continue;
-  ctx.fillStyle='#26355e';rr(x-17*DPR,y-10*DPR,34*DPR,42*DPR,5*DPR);ctx.fill();
+  ctx.fillStyle=def.wall;rr(x-17*DPR,y-10*DPR,34*DPR,42*DPR,5*DPR);ctx.fill();
   ctx.strokeStyle='rgba(139,233,255,.6)';ctx.lineWidth=1.6*DPR;ctx.stroke();
   ctx.fillStyle=lg.read?'#39ff88':'#8be9ff';
   ctx.globalAlpha=0.65+Math.sin(t*4+lg.x*5)*0.35;
   ctx.fillRect(x-12*DPR,y-5*DPR,24*DPR,18*DPR);ctx.globalAlpha=1;
   ctx.fillStyle='#05030f';
   for(let i=0;i<3;i++)ctx.fillRect(x-8*DPR,y+(0+i*5.5)*DPR,16*DPR,2.2*DPR);
+  ctx.strokeStyle=lg.read?'#39ff88':'#8be9ff';ctx.lineWidth=1.6*DPR;
+  ctx.beginPath();ctx.moveTo(x-11*DPR,y+10*DPR);
+  ctx.lineTo(x-4*DPR,y+5*DPR);ctx.lineTo(x+2*DPR,y+9*DPR);
+  ctx.lineTo(x+10*DPR,y+3*DPR);ctx.stroke();
+  ctx.fillStyle='#55637f';ctx.fillRect(x-14*DPR,y+20*DPR,28*DPR,7*DPR);
+  ctx.fillStyle='#dfe9ff';
+  for(let i=0;i<6;i++)ctx.fillRect(x-11*DPR+i*4.4*DPR,y+22*DPR,3*DPR,3*DPR);
   ctx.fillStyle=lg.read?'#39ff88':'#8be9ff';ctx.textAlign='center';
   ctx.font='bold '+Math.round(10*DPR)+'px ui-monospace,monospace';
   ctx.fillText(lg.read?'ЖУРНАЛ ✓':'ЖУРНАЛ',x,y-18*DPR)}
@@ -5011,7 +6165,7 @@ function drawShip(t){
  for(const pk of ship.pickups){if(pk.taken)continue;
   const x=(pk.x-cam)*H,y=(pk.y+Math.sin(t*3+pk.x*4)*0.008)*H;
   if(x<-50||x>W+50)continue;
-  const s=H*0.058;
+  const s=H*0.05;
   ctx.fillStyle='rgba(10,5,48,.92)';
   rr(x-s/2,y-s/2,s,s,s*0.28);ctx.fill();
   ctx.strokeStyle=pk.type==='health'?'#ff3355':pk.type==='insulin'?'#ff4fa3':
@@ -5025,14 +6179,14 @@ function drawShip(t){
  if(!ship.key.taken){
   const x=(ship.key.x-cam)*H,y=(ship.key.y+Math.sin(t*4)*0.01)*H;
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*3)*0.16);
-  ctx.fillStyle='#39ff88';rr(-25*DPR,-15*DPR,50*DPR,30*DPR,6*DPR);ctx.fill();
-  ctx.fillStyle='#05030f';ctx.fillRect(-25*DPR,-5*DPR,50*DPR,7*DPR);
+  ctx.fillStyle='#39ff88';rr(-19*DPR,-12*DPR,38*DPR,24*DPR,5*DPR);ctx.fill();
+  ctx.fillStyle='#05030f';ctx.fillRect(-19*DPR,-4*DPR,38*DPR,6*DPR);
   ctx.fillStyle='#ffffff';ctx.textAlign='center';
   ctx.font='bold '+Math.round(10*DPR)+'px ui-monospace,monospace';
-  ctx.fillText('KEY',0,9*DPR);ctx.restore();
+  ctx.fillText('KEY',0,8*DPR);ctx.restore();
   ctx.fillStyle='#39ff88';ctx.textAlign='center';
   ctx.font='bold '+Math.round(11*DPR)+'px ui-monospace,monospace';
-  ctx.fillText('КЛЮЧ-КАРТА',x,y-24*DPR)}
+  ctx.fillText(def.keyName.toUpperCase(),x,y-24*DPR)}
  /* artifact */
  if(!ship.artifact.taken){
   const x=(ship.artifact.x-cam)*H,
@@ -5042,22 +6196,41 @@ function drawShip(t){
   rg.addColorStop(0,'rgba(255,210,63,'+(0.55*pu)+')');
   rg.addColorStop(1,'rgba(255,210,63,0)');
   ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,H*0.11,0,7);ctx.fill();
-  ctx.fillStyle='#ffd23f';
-  ctx.beginPath();ctx.moveTo(x,y-H*0.055);ctx.lineTo(x+H*0.032,y);
-  ctx.lineTo(x,y+H*0.055);ctx.lineTo(x-H*0.032,y);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#fff3d6';
-  ctx.beginPath();ctx.moveTo(x,y-H*0.055);ctx.lineTo(x+H*0.016,y-H*0.01);
-  ctx.lineTo(x,y+H*0.02);ctx.lineTo(x-H*0.016,y-H*0.01);
-  ctx.closePath();ctx.fill();
+  if(def.artKind==='core'){
+   ctx.fillStyle=def.accent;
+   ctx.beginPath();ctx.arc(x,y,H*0.038,0,7);ctx.fill();
+   ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;
+   ctx.beginPath();ctx.ellipse(x,y,H*0.055,H*0.022,t*1.6,0,7);ctx.stroke();
+   ctx.fillStyle='#ffffff';
+   ctx.beginPath();ctx.arc(x-H*0.012,y-H*0.012,H*0.012,0,7);ctx.fill()}
+  else if(def.artKind==='compass'){
+   ctx.fillStyle='#26355e';
+   ctx.beginPath();ctx.arc(x,y,H*0.042,0,7);ctx.fill();
+   ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;ctx.stroke();
+   ctx.strokeStyle='#ff3355';ctx.lineWidth=3.4*DPR;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(x,y);
+   ctx.lineTo(x+Math.cos(t*0.9)*H*0.034,y+Math.sin(t*0.9)*H*0.034);ctx.stroke();
+   ctx.fillStyle='#ffd23f';
+   ctx.beginPath();ctx.arc(x,y,4*DPR,0,7);ctx.fill()}
+  else{
+   ctx.fillStyle=def.accent;
+   ctx.beginPath();ctx.moveTo(x,y-H*0.055);ctx.lineTo(x+H*0.032,y);
+   ctx.lineTo(x,y+H*0.055);ctx.lineTo(x-H*0.032,y);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#fff3d6';
+   ctx.beginPath();ctx.moveTo(x,y-H*0.055);ctx.lineTo(x+H*0.016,y-H*0.01);
+   ctx.lineTo(x,y+H*0.02);ctx.lineTo(x-H*0.016,y-H*0.01);
+   ctx.closePath();ctx.fill()}
   ctx.fillStyle='#ffd23f';ctx.textAlign='center';
   ctx.font='bold '+Math.round(11*DPR)+'px ui-monospace,monospace';
-  ctx.fillText('АРТЕФАКТ',x,y-H*0.085)}
+  ctx.fillText(def.artifact.toUpperCase(),x,y-H*0.085)}
  for(const e of ship.enemies)if(e.hp>0)drawShipEnemy(e,t);
  /* bullets + enemy shots */
  for(const b of ship.bullets){
   const x=(b.x-cam)*H,y=b.y*H;
-  ctx.fillStyle='#35b6ff';ctx.fillRect(x-8*DPR,y-2.6*DPR,16*DPR,5.2*DPR);
-  ctx.fillStyle='#ffffff';ctx.fillRect(x-4*DPR,y-1.5*DPR,10*DPR,3*DPR)}
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(b.vy,b.vx));
+  ctx.fillStyle='#35b6ff';ctx.fillRect(-9*DPR,-2.6*DPR,18*DPR,5.2*DPR);
+  ctx.fillStyle='#ffffff';ctx.fillRect(-4*DPR,-1.5*DPR,11*DPR,3*DPR);
+  ctx.restore()}
  for(const sh of ship.shots){
   const x=(sh.x-cam)*H,y=sh.y*H,pu=1+Math.sin(t*14+sh.x*20)*0.25;
   ctx.fillStyle='rgba(255,79,163,.35)';
@@ -5096,15 +6269,17 @@ function drawShip(t){
   ctx.fillStyle='#baffd9';ctx.fillText(ship.prompt,px,py-7*DPR)}
  /* minimap: rooms, Lisa, key, artifact */
  {const mw=Math.min(W*0.30,300*DPR),mh=34*DPR,
-   mx=W-mw-14*DPR,my=H*0.085;
+   mx=W-mw-14*DPR,my=H*0.145;
   ctx.fillStyle='rgba(5,3,20,.72)';
   rr(mx,my,mw,mh,8*DPR);ctx.fill();
   ctx.strokeStyle='rgba(139,233,255,.45)';ctx.lineWidth=1.2*DPR;ctx.stroke();
   const X=wx=>mx+8*DPR+(wx/ship.worldW)*(mw-16*DPR);
   ctx.fillStyle='rgba(139,233,255,.30)';
-  ctx.fillRect(X(0.1),my+mh*0.38,X(3.55)-X(0.1),mh*0.30);
-  ctx.fillRect(X(3.65),my+mh*0.38,X(5.28)-X(3.65),mh*0.30);
-  ctx.fillRect(X(5.30),my+mh*0.38,X(5.9)-X(5.30),mh*0.30);
+  ctx.fillRect(X(0.1),my+mh*0.38,X(ship.doorX)-X(0.1),mh*0.30);
+  ctx.fillRect(X(ship.doorX+0.1),my+mh*0.38,
+   X(ship.exitX)-X(ship.doorX+0.1),mh*0.30);
+  ctx.fillRect(X(ship.exitX+0.1),my+mh*0.38,
+   X(ship.worldW-0.05)-X(ship.exitX+0.1),mh*0.30);
   if(!ship.key.taken){ctx.fillStyle='#39ff88';
    ctx.fillRect(X(ship.key.x)-3*DPR,my+mh*0.62,6*DPR,6*DPR)}
   if(!ship.artifact.taken){ctx.fillStyle='#ffd23f';
@@ -5114,22 +6289,21 @@ function drawShip(t){
   ctx.strokeStyle='#ff7a1a';ctx.lineWidth=2.4*DPR;ctx.stroke();
   ctx.fillStyle='#dfe9ff';ctx.textAlign='left';
   ctx.font='bold '+Math.round(9.5*DPR)+'px ui-monospace,monospace';
-  ctx.fillText(shipName().toUpperCase(),mx+8*DPR,my+12*DPR)}
- /* steering gesture, like the bike drag: anchor ring + trail */
- if(shipGesture&&state==='ship'){
-  const ax=shipGesture.ax*W,ay=shipGesture.ay*H;
-  const gx=shipGesture.x*W,gy=shipGesture.y*H;
+  ctx.fillText((ship.kind==='base'?'🪐 ':'🚀 ')+def.name.toUpperCase(),mx+8*DPR,my+12*DPR)}
+ /* floating joystick (drag on the field): ring + knob + aim */
+ if(shipStick&&shipStick.mode==='float'&&state==='ship'){
+  const ax=shipStick.ax*W,ay=shipStick.ay*H;
+  const gx=ax+shipStick.dx*52*DPR,gy=ay+shipStick.dy*52*DPR;
   ctx.strokeStyle='rgba(139,233,255,.75)';ctx.lineWidth=2.2*DPR;
-  ctx.beginPath();ctx.arc(ax,ay,17*DPR,0,7);ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.55)';
-  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(gx,gy);ctx.stroke();
+  ctx.beginPath();ctx.arc(ax,ay,52*DPR,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.35)';
+  ctx.beginPath();ctx.arc(ax,ay,20*DPR,0,7);ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.9)';
-  ctx.beginPath();ctx.arc(gx,gy,7*DPR,0,7);ctx.fill();
-  const dy=shipGesture.y-shipGesture.ay;
-  ctx.fillStyle=dy<-0.018?'#39ff88':dy>0.018?'#ffd23f':'#8be9ff';
-  ctx.textAlign='center';
-  ctx.font='bold '+Math.round(15*DPR)+'px ui-monospace,monospace';
-  ctx.fillText(dy<-0.018?'▲ ПРЫЖОК':dy>0.018?'▼ ВНИЗ':'',gx,gy-24*DPR)}
+  ctx.beginPath();ctx.arc(gx,gy,16*DPR,0,7);ctx.fill();
+  ctx.fillStyle='#8be9ff';ctx.textAlign='center';
+  ctx.font='bold '+Math.round(13*DPR)+'px ui-monospace,monospace';
+  ctx.fillText(shipStick.dy<-0.55?'▲ ПРИЦЕЛ ВВЕРХ':
+   shipStick.dy>0.55?'▼ ПРИЦЕЛ ВНИЗ':'',ax,ay-64*DPR)}
  drawShipBanner()}
 
 function drawBG(t){
@@ -5558,7 +6732,7 @@ function drawDanger(t){
   g.addColorStop(1,'rgba(255,140,0,'+(0.16+0.10*pulse)+')');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  let msg;
- if(state==='ship'&&P.hp/(P.suit?P.suitMax:P.maxhp)<=0.25)msg='⚠ HP МАЛО — ИЩИ КРЕСТ НА КОРАБЛЕ ⚠';
+ if(state==='ship'&&P.hp/(P.suit?P.suitMax:P.maxhp)<=0.25)msg='⚠ HP МАЛО — ИЩИ КРЕСТ ✚ ⚠';
  else if(P.suit&&state==='play')msg='⚠ БЕЗ БАЙКА — СКАФАНДР ⚠';
  else if(glucose>250)msg='⚠ ИНСУЛИН ЗАКАНЧИВАЕТСЯ — ГЛЮКОЗА '+Math.round(glucose)+'/300 ⚠';
  else if(P.hp/P.maxhp<=0.25)msg='⚠ БАЙК КРИТИЧЕСКИ ПОВРЕЖДЁН ⚠';
@@ -5597,9 +6771,12 @@ function portalGeom(){
  if(state!=='warp'||!warp||warp.phase==='hyper')return null;
  const p=Math.min(1,warp.t/warp.dur);
  if(warp.phase==='out'){
-  const open=Math.min(1,p/0.34);
-  return{cx:W*0.78,cy:H*0.5,r:H*0.37,
-   open:open*open*(3-2*open),alpha:1,dir:-1}}
+  /* the funnel takes its two seconds: a spark of light, a
+     thin ring, then the full gate Lisa dives through */
+  const q=Math.min(1,warp.t/warp.openDur);
+  const open=q*q*(3-2*q);
+  return{cx:W*0.78,cy:H*0.5,r:H*(0.16+0.21*open),
+   open:open,alpha:1,dir:-1}}
  /* exit gate: fully open while Lisa bursts out of it along
     her flight direction, then collapses behind her */
  const cp=Math.max(0,Math.min(1,(p-0.52)/0.44));
@@ -5702,7 +6879,16 @@ function drawWarpFx(t){
  if(warp.phase==='out'){
   const g=portalGeom();
   if(g)drawPortal(g.cx,g.cy,g.r,g.open,t,g.alpha,false);
-  drawSpeedLines(t,0.12+0.5*p*p,0.5+p)}
+  const dp=Math.max(0,Math.min(1,
+   (warp.t-warp.openDur)/(warp.dur-warp.openDur)));
+  drawSpeedLines(t,0.55*dp*dp,0.5+dp);
+  if(warp.t<warp.openDur){
+   const a=Math.min(1,warp.t*1.6,(warp.openDur-warp.t)*1.4);
+   ctx.globalAlpha=0.75*a;ctx.fillStyle='#8be9ff';ctx.textAlign='center';
+   ctx.font='bold '+Math.round(13*DPR)+'px ui-monospace,monospace';
+   ctx.shadowColor='#000';ctx.shadowBlur=5*DPR;
+   ctx.fillText('ВОРОНКА ГИПЕРПРОСТРАНСТВА ОТКРЫВАЕТСЯ…',W*0.62,H*0.16);
+   ctx.shadowBlur=0;ctx.globalAlpha=1}}
  else if(warp.phase==='hyper'){
   /* Hyperspace as a horizontal corridor: Lisa flies nose-first
      to the right, hoops and star-streaks stream past her from
@@ -5775,9 +6961,9 @@ function drawWarpFx(t){
  ctx.globalAlpha=0.55;ctx.fillStyle='#dfe9ff';
  ctx.font=Math.round(12*DPR)+'px ui-monospace,monospace';
  if(taunt){ctx.textAlign='right';
-  ctx.fillText('нажми, чтобы пропустить этап',W*0.985,H*0.965)}
+  ctx.fillText('нажми, чтобы ускорить этап',W*0.985,H*0.965)}
  else{ctx.textAlign='center';
-  ctx.fillText('нажми, чтобы пропустить этап',W/2,H*0.94)}
+  ctx.fillText('нажми, чтобы ускорить этап',W/2,H*0.94)}
  ctx.globalAlpha=1}
 /* Villain transmission: boss miniature in a dark portrait box at
    the bottom-left, comic speech bubble beside it (dark, not
