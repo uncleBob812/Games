@@ -1,26 +1,18 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#05030f">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cosmic Girl">
 <link rel="icon" href="data:,">
 <title>Cosmic Girl Pixel</title>
 <style>
 *{box-sizing:border-box}html,body{height:100%}
-body{position:fixed;inset:0;margin:0;background:#05030f;color:#fff;font-family:ui-monospace,Menlo,monospace;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-/* --vw/--vh are locked in px by fitViewport(): the browser toolbar
-   showing/hiding must never resize the field mid-game. */
-#wrap{position:fixed;left:0;top:0;height:var(--vh,100svh);width:var(--vw,100svw);background:radial-gradient(circle at 82% 92%,#123a7a,transparent 55%),radial-gradient(circle at 12% 6%,rgba(139,123,255,.38),transparent 48%),#05030f;touch-action:none}
+body{margin:0;background:#05030f;color:#fff;font-family:ui-monospace,Menlo,monospace;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;height:100dvh;height:100svh;width:100dvw;width:100svw;background:radial-gradient(circle at 82% 92%,#123a7a,transparent 55%),radial-gradient(circle at 12% 6%,rgba(139,123,255,.38),transparent 48%),#05030f;touch-action:none}
 /* Portrait viewport (the app never rotates): the whole field is turned 90deg
    and sized height x width, so physically turning the phone gives a
    fullscreen, correctly oriented landscape game. */
 #stage{position:relative;width:100%;height:100%;overflow:hidden;background:#0a0528;touch-action:none;container-type:size}
-@media (orientation:portrait){#stage{position:absolute;left:50%;top:50%;width:var(--vh,100svh);height:var(--vw,100svw);transform:translate(-50%,-50%) rotate(90deg)}}
-header{position:absolute;top:0;left:0;right:0;z-index:4;padding:6px 10px;display:flex;align-items:center;gap:10px;font-size:clamp(10px,3.2cqw,15px);white-space:nowrap;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));text-shadow:0 1px 2px #000;pointer-events:none;font-variant-numeric:tabular-nums}
-#hp{min-width:7ch}#glu{min-width:3ch}#score{min-width:11ch;text-align:right}
+@media (orientation:portrait){#stage{position:absolute;left:50%;top:50%;width:100dvh;width:100svh;height:100dvw;height:100svw;transform:translate(-50%,-50%) rotate(90deg)}}
+header{position:absolute;top:0;left:0;right:0;z-index:4;padding:6px 10px;display:flex;align-items:center;gap:10px;font-size:clamp(10px,3.2cqw,15px);white-space:nowrap;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));text-shadow:0 1px 2px #000;pointer-events:none}
 header .sp{flex:1}
 .bar{width:min(26cqw,220px);height:12px;border:2px solid #dfe9ff;background:rgba(0,0,0,.55);position:relative;flex:none}
 .bar i{position:absolute;inset:0;right:auto;background:linear-gradient(90deg,#ff3355,#ff7a1a);transition:width .15s}
@@ -33,7 +25,7 @@ header .sp{flex:1}
 .hbtn{pointer-events:auto;width:auto;min-height:0;margin:0;padding:2px 9px;font-size:14px;border:2px solid rgba(245,197,66,.8);background:rgba(10,5,48,.7)}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,0,20,.55);z-index:10;padding:14px}
-.card{min-height:0;border:3px solid #f5c542;background:rgba(10,5,48,.92);padding:20px;text-align:center;width:min(640px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;box-shadow:6px 6px 0 #000;transform-origin:center;animation:crtcard .55s cubic-bezier(.2,.9,.3,1) both}
+.card{min-height:0;border:3px solid #f5c542;background:rgba(10,5,48,.92);padding:20px;text-align:center;width:min(640px,100%);max-height:100%;overflow:auto;box-shadow:6px 6px 0 #000;transform-origin:center;animation:crtcard .55s cubic-bezier(.2,.9,.3,1) both}
 /* Old-TV switch-on: the card collapses to a bright centre strip,
    then opens up to full height. */
 @keyframes crtcard{0%{transform:scaleY(.015) scaleX(.7);filter:brightness(2.8)}42%{transform:scaleY(.07) scaleX(1.01);filter:brightness(2)}72%{transform:scaleY(1.035);filter:brightness(1.3)}100%{transform:scaleY(1);filter:none}}
@@ -52,12 +44,10 @@ pre{font-size:11px;line-height:1.1;color:#8be9ff}
 .wbtn{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;
  width:50px;height:50px;min-height:0;margin:0;padding:0;border-radius:50%;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
- /* No backdrop-filter: blurring the animated canvas under every
-    button each frame is what made steering feel heavy on phones.
-    The glass look comes from the gradient + inset highlights. */
- background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.42),rgba(120,140,220,.30) 46%,rgba(16,10,64,.42) 78%,rgba(255,255,255,.20));
+ background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.34),rgba(255,255,255,.14) 46%,rgba(255,255,255,.08) 78%,rgba(255,255,255,.16));
  border:1.5px solid rgba(255,255,255,.5);
  box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -9px 16px rgba(255,255,255,.10),inset 0 10px 18px rgba(255,255,255,.10),0 6px 18px rgba(0,0,0,.30);
+ backdrop-filter:blur(10px) saturate(180%);-webkit-backdrop-filter:blur(10px) saturate(180%);
  transition:background .12s,border-color .12s,transform .12s,opacity .12s}
 .wbtn.main{width:68px;height:68px}
 .wbtn::before{content:"";position:absolute;left:17%;top:9%;width:58%;height:36%;border-radius:50%;
@@ -85,7 +75,7 @@ pre{font-size:11px;line-height:1.1;color:#8be9ff}
 /* Status pill under the HUD: suit warning / wall hint / loadout. */
 #status{position:absolute;top:36px;left:50%;transform:translateX(-50%);z-index:5;
  padding:3px 12px;border:1.5px solid rgba(139,233,255,.55);border-radius:999px;
- background:rgba(10,5,48,.82);
+ background:rgba(10,5,48,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
  font-size:clamp(10px,2.6cqw,13px);white-space:nowrap;max-width:97%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 2px #000}
 #status.warn{border-color:rgba(255,51,85,.95);border-width:2px;color:#ffd1ec;font-weight:700;animation:statusblink .55s steps(2) infinite}
 @keyframes statusblink{50%{background:rgba(120,10,40,.65)}}
@@ -330,51 +320,14 @@ pre{font-size:11px;line-height:1.1;color:#8be9ff}
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov'),stage=document.getElementById('stage');
 let W=900,H=500,DPR=1,state='menu';
 const OPT={sound:true,music:true,musicVol:0.7,shake:true,flash:true,autofire:false,radio:'synth'};
-/* Stable field size. On a phone in a browser tab (GitHub Pages,
-   Safari) the address/tool bar slides in and out while dragging,
-   and every viewport change used to resize the stage, reallocate
-   the canvas and drop the sprite cache — the interface jumped
-   and steering stuttered. So the field size is measured once
-   from the SMALL viewport (100svw/100svh probe: the size with
-   the toolbar shown) and locked in px as --vw/--vh. It is only
-   re-measured on a real change: rotation, a width change, or a
-   large height change — never for toolbar show/hide. Desktop
-   (fine pointer) always follows the window. For a true
-   fullscreen with no toolbar at all, add the page to the Home
-   Screen: the apple-mobile-web-app metas launch it standalone. */
-const vpProbe=document.createElement('div');
-vpProbe.style.cssText='position:fixed;left:0;top:0;width:100vw;width:100svw;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
-document.body.appendChild(vpProbe);
-let lockW=0,lockH=0,fitTimer=0;
-function fitViewport(force){
- const w=vpProbe.clientWidth,h=vpProbe.clientHeight;
- if(w<10||h<10)return;
- const flipped=lockW>0&&((lockW>lockH)!==(w>h));
- const widthChanged=Math.abs(w-lockW)>2;
- const bigHeight=lockH>0&&Math.abs(h-lockH)/lockH>0.18;
- const fine=matchMedia('(pointer:fine)').matches;
- if(force||!lockW||flipped||widthChanged||bigHeight||fine){
-  lockW=w;lockH=h;
-  document.documentElement.style.setProperty('--vw',w+'px');
-  document.documentElement.style.setProperty('--vh',h+'px')}
- rs()}
 function rs(){const cw=stage.clientWidth,ch=stage.clientHeight;if(cw<10||ch<10)return;
- /* Phones: cap the backing store at 1.5x — pixel art stays crisp
-    and the frame rate (hence steering) stops fighting the GPU. */
- const cap=matchMedia('(pointer:coarse)').matches?1.5:2;
- DPR=Math.min(cap,devicePixelRatio||1);
+ DPR=Math.min(2,devicePixelRatio||1);
  const w=Math.round(cw*DPR),h=Math.round(ch*DPR);
- if(Math.abs(cv.width-w)>2||Math.abs(cv.height-h)>2){
-  cv.width=w;cv.height=h;sprCache={}}
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;sprCache={}}
  W=cv.width;H=cv.height;}
-addEventListener('resize',()=>{clearTimeout(fitTimer);
- fitTimer=setTimeout(()=>fitViewport(false),80)});
-addEventListener('orientationchange',()=>{
- setTimeout(()=>fitViewport(true),250);
- setTimeout(()=>fitViewport(true),700)});
-/* Deliberately NO visualViewport listener: toolbar animation
-   must not touch the canvas. ResizeObserver only fires when
-   the locked stage size itself changes. */
+addEventListener('resize',()=>setTimeout(rs,60));
+addEventListener('orientationchange',()=>setTimeout(rs,250));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(rs,60));
 if(window.ResizeObserver)new ResizeObserver(rs).observe(stage);
 
 /* ===== Hand-drawn animated sprites, inspired by Vladimir's references =====
@@ -2043,7 +1996,7 @@ function menu(){state='menu';loc=null;warp=null;interT=0;interNext=null;ov.style
  </div>
  <button class="recordslink" onclick="recordsScreen()">РЕКОРДЫ · ТОП-10</button>
  <button class="levelslink" onclick="levelsScreen()">УРОВНИ · 9</button>
- <div class="hint">📱 На телефоне играй горизонтально. Чтобы не было адресной строки и интерфейс не прыгал: открой ссылку в Safari → «Поделиться» → «На экран Домой» — оттуда игра запускается на весь экран. Веди палец по полю — байк летит за ним, кнопки оружия справа (Q — переключить ствол). Глюкоза: попадания и убийства снижают сахар (−1 и −2), пропущенные враги и удары повышают (+8), инсулин −55. На 3-й волне каждого уровня — носитель оружия с иконкой над головой: сбей его и забери именной ствол. Астероиды толкай выстрелами во врагов. Перед уровнем — брифинг пса-оператора Мико, перед боссом — плакат «РАЗЫСКИВАЕТСЯ» с наградой. Ящик снабжения каждые 3 волны и после босса; монеты — в гараж на капсулы HEALTH / ATTACK / SPEED / FIRERATE. Радиостанции справа вверху, в игре — кнопка 📻 или клавиша R. Музыка стартует после первого касания экрана. ● ${coins} монет · капсулы ${upTotal()}/${upMax()}${levelsDone?' · пройдено уровней '+levelsDone+'/9':''}${best?' · лучший счёт '+best:''}. ${saveOK?'Прогресс, позывной и рекорды сохраняются на этом устройстве.':'⚠ Сохранение недоступно в этой среде.'}</div>
+ <div class="hint">Веди палец по полю — байк летит за ним, кнопки оружия справа (Q — переключить ствол). Глюкоза: попадания и убийства снижают сахар (−1 и −2), пропущенные враги и удары повышают (+8), инсулин −55. На 3-й волне каждого уровня — носитель оружия с иконкой над головой: сбей его и забери именной ствол. Астероиды толкай выстрелами во врагов. Перед уровнем — брифинг пса-оператора Мико, перед боссом — плакат «РАЗЫСКИВАЕТСЯ» с наградой. Ящик снабжения каждые 3 волны и после босса; монеты — в гараж на капсулы HEALTH / ATTACK / SPEED / FIRERATE. Радиостанции справа вверху, в игре — кнопка 📻 или клавиша R. Музыка стартует после первого касания экрана. ● ${coins} монет · капсулы ${upTotal()}/${upMax()}${levelsDone?' · пройдено уровней '+levelsDone+'/9':''}${best?' · лучший счёт '+best:''}. ${saveOK?'Прогресс, позывной и рекорды сохраняются на этом устройстве.':'⚠ Сохранение недоступно в этой среде.'}</div>
  </div>`}
 function levelsScreen(){ov.className='';ov.innerHTML=`<div class="card"><h2>САХАРНАЯ ВСЕЛЕННАЯ — 9 УРОВНЕЙ</h2>
 <p>Кампания идёт по порядку; можно и прыгнуть сразу на уровень — снаряжение подберётся под него.${levelsDone?'<br>Пройдено уровней: '+levelsDone+'/9 · лучший счёт: '+best:''}</p>
@@ -2475,8 +2428,7 @@ function stagePos(e){const r=stage.getBoundingClientRect();
    where Lisa actually is, so the new mode starts from her position
    with full up/down/left/right authority and no leftover offset. */
 function resetSteering(){if(drag&&P)pointer={x:P.x,y:P.y}}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
- if(state==='play'&&e.pointerType!=='mouse')e.preventDefault();audio();
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;audio();
  if(state==='warp'&&warp){warp.t=warp.dur;return}
  const pos=stagePos(e);
  if(e.pointerType==='mouse'){pointer=pos;return}
@@ -2485,19 +2437,13 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
  drag={id:e.pointerId,x:pos.x,y:pos.y};
  if(P)pointer={x:P.x,y:P.y};
  try{stage.setPointerCapture(e.pointerId)}catch(_){}});
-stage.addEventListener('pointermove',e=>{
- if(state==='play'&&e.pointerType!=='mouse')e.preventDefault();
- /* Apply every coalesced sub-move: on phones pointermove is
-    batched per frame, and using only the last point made the
-    bike trail behind the finger in visible steps. */
- const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[e];
- for(const ev of evs){const pos=stagePos(ev);
-  if(drag&&ev.pointerId===drag.id&&P){
-   if(!pointer)pointer={x:P.x,y:P.y};
-   pointer={x:Math.max(0.05,Math.min(0.55,pointer.x+(pos.x-drag.x)*1.5)),
-    y:Math.max(0.08,Math.min(0.92,pointer.y+(pos.y-drag.y)*1.5))};
-   drag.x=pos.x;drag.y=pos.y}
-  else if(ev.pointerType==='mouse')pointer=pos}});
+stage.addEventListener('pointermove',e=>{const pos=stagePos(e);
+ if(drag&&e.pointerId===drag.id&&P){
+  if(!pointer)pointer={x:P.x,y:P.y};
+  pointer={x:Math.max(0.05,Math.min(0.55,pointer.x+(pos.x-drag.x)*1.3)),
+   y:Math.max(0.08,Math.min(0.92,pointer.y+(pos.y-drag.y)*1.3))};
+  drag.x=pos.x;drag.y=pos.y}
+ else if(e.pointerType==='mouse')pointer=pos;});
 const dragEnd=e=>{if(drag&&e.pointerId===drag.id){drag=null;pointer=null}};
 stage.addEventListener('pointerup',dragEnd);
 stage.addEventListener('pointercancel',dragEnd);
@@ -2847,13 +2793,9 @@ function update(dt){
  const prevX=P.x,prevY=P.y;
  let mx=((keys.arrowright||keys.d)?1:0)-((keys.arrowleft||keys.a)?1:0);
  let my=((keys.arrowdown||keys.s)?1:0)-((keys.arrowup||keys.w)?1:0);
- /* Follow stiffness: 15/s on the bike (~65ms to close most of
-    the gap) instead of the old 9/s, which felt like steering
-    through honey; the suit stays a touch softer at 9.5/s.
-    Exponential form keeps the feel identical at any frame rate. */
- const follow=P.suit?9.5*(P.suitControl||1):15*(P.followMul||1);
- if(pointer&&!mx&&!my){const kf=1-Math.exp(-dt*follow);
-  P.x+=(pointer.x-P.x)*kf;P.y+=(pointer.y-P.y)*kf}
+ const follow=P.suit?5.2*(P.suitControl||1):9*(P.followMul||1);
+ if(pointer&&!mx&&!my){
+  P.x+=(pointer.x-P.x)*Math.min(1,dt*follow);P.y+=(pointer.y-P.y)*Math.min(1,dt*follow)}
  if(mx&&my){mx*=0.707;my*=0.707}
  const spdNow=P.speed*(P.suit?0.62*(P.suitControl||1):1);
  P.x+=mx*spdNow*dt;P.y+=my*spdNow*dt;
@@ -3863,5 +3805,5 @@ function loop(ts){const now=performance.now();
  const stEl=document.getElementById('status');
  if(stEl&&state!=='play'&&stEl.style.display!=='none')stEl.style.display='none';
  update(dt);draw(ts/1000);requestAnimationFrame(loop)}
-fitViewport(true);menu();requestAnimationFrame(loop);
+rs();menu();requestAnimationFrame(loop);
 </script></body></html>
