@@ -1641,9 +1641,18 @@ function emperorTaunt(text){return{sprite:'bosscookie',name:'ИМПЕРАТОР'
  sub:'сигнал из Сердца вселенной',accent:BOSS_ACCENT.heart,
  pitch:BOSS_PITCH.heart,text:text,dur:4.4}}
 function showTaunt(spec){if(!spec)return;
+ /* Reading time scales with the line: the typewriter pace
+    below, then a hold with the full text up — about 3s for a
+    short bark, over 5s for a long story beat. The old fixed
+    durations (3.0–4.4s, most of them spent inside the portal
+    jump) vanished before the line could be read. */
+ const len=spec.text.length;
+ const speed=Math.max(34,Math.min(64,len/1.35));
+ const hold=Math.max(3.0,Math.min(5.4,1.9+len*0.036));
  taunt={sprite:spec.sprite,name:spec.name,sub:spec.sub,
   accent:spec.accent,pitch:spec.pitch,text:spec.text,
-  t:0,dur:spec.dur,chars:0,blip:0}}
+  t:0,dur:Math.max(spec.dur||0,len/speed+hold),speed:speed,
+  chars:0,blip:0}}
 /* The transmission for the jump into wave w: a scripted story
    beat on its threshold wave, otherwise the warden's bark. */
 function tauntForWave(w){
@@ -1657,11 +1666,13 @@ function tauntForWave(w){
   .replace('{n}',left).replace('{w}',wavesWord(left));
  return{spec:bossTaunt(bark,3.0),beat:false}}
 function updateTaunt(dt){
- if(!taunt||state==='pause')return;
- /* behind a card (crate, diary, wanted poster) the transmission
-    signs off quickly instead of mumbling under the overlay */
- taunt.t+=dt*((state==='warp'||state==='play')?1:3);
- const speed=Math.max(40,taunt.text.length/1.15);
+ if(!taunt)return;
+ /* behind a card (diary, planet choice, level-complete) the
+    transmission waits instead of expiring unseen under the
+    overlay; it resumes on the fly-in after the card */
+ if(state!=='warp'&&state!=='play')return;
+ taunt.t+=dt;
+ const speed=taunt.speed||40;
  const want=Math.min(taunt.text.length,Math.floor(taunt.t*speed));
  if(want>taunt.chars){taunt.chars=want;
   if(taunt.chars-taunt.blip>=4&&taunt.chars<taunt.text.length){
@@ -2355,9 +2366,10 @@ function options(){ov.className='';ov.innerHTML=`<div class="card"><h2>OPTIONS</
 function start(){audio();ensureControls();reset(1,false);storyPending=null;showBriefing();rs()}
 function startAt(n){audio();ensureControls();reset(n,true);storyPending=null;showBriefing();rs()}
 function beginPlay(){state='play';ov.style.display='none';clearInput();rs();
- if(taunt)taunt.dur=Math.min(taunt.dur,taunt.t+1.4);
+ /* the villain transmission keeps its full reading time into
+    play — it used to be cut to 1.4s here, mid-sentence */
  if(banner)banner.t=Math.max(banner.t,1.15);
- if(locBanner&&loc){banner={txt:loc.name,t:1.9};locBanner=false}}
+ if(locBanner&&loc){banner={txt:loc.name,t:2.2};locBanner=false}}
 /* ===== Portal jumps between waves and places =====
    Every transition is a hyperspace jump, old-arcade style: a
    portal ring opens ahead of Lisa, she throttles up and dives
@@ -2375,7 +2387,11 @@ function flyOut(mid,opts){
  state='warp';ov.style.display='none';clearInput();
  eb=[];bullets=[];rockets=[];droneBeams=[];crossFx=[];shocks=[];
  if(P)P.laserActive=false;
- warp={phase:'out',t:0,dur:opts.long?1.3:0.85,long:!!opts.long,
+ /* a jump that ends on a card (diary, planet choice, the
+    Emperor over the level-complete card) stretches both legs
+    so the transmission can actually be read before the card */
+ warp={phase:'out',t:0,cardBound:!!opts.cardBound,
+  dur:opts.long?(opts.cardBound?2.0:1.3):0.85,long:!!opts.long,
   fromX:P?P.x:0.14,fromY:P?P.y:0.5,mid:mid,caption:'',sub:'',done:null,
   heroScale:1,heroAlpha:1};
  if(opts.taunt)showTaunt(opts.taunt);
@@ -2384,11 +2400,15 @@ function flyOut(mid,opts){
 function flyIn(caption,sub,done,inDur,opts){
  opts=opts||{};
  state='warp';ov.style.display='none';clearInput();
- if(P){P.x=-0.14;P.y=0.5;P.lean=0;P.press=0;P.laserActive=false}
+ /* Lisa starts inside the exit portal, small and clipped by
+    its ring (see portalClip), and bursts out of it — she used
+    to slide in from off-screen past a fading ring, reading as
+    arriving from outside the portal, not out of it */
+ if(P){P.x=0.02;P.y=0.5;P.lean=0;P.press=0;P.laserActive=false}
  warp={phase:'in',t:0,dur:inDur||1.75,long:!!opts.long,
-  fromX:-0.14,fromY:0.5,mid:null,
+  fromX:0.02,fromY:0.5,mid:null,
   caption:caption||'',sub:sub||'',done:done||beginPlay,
-  heroScale:0.72,heroAlpha:1};
+  heroScale:0.55,heroAlpha:1};
  if(opts.taunt)showTaunt(opts.taunt);
  noise(0.4,0.05);beep(1500,420,0.55,0.035,'sawtooth')} /* exit whoosh */
 /* What happens right after nextWave() has set the scene up:
@@ -2400,7 +2420,7 @@ function routeAfterWave(){
   const boss=currentBoss;
   return{caption:loc.name,
    sub:boss?(LEVELS[level-1].bossName.replace('⚠ ','').replace(' ⚠','')+'. '+loc.sub):loc.sub,
-   inDur:2.05,
+   inDur:2.55,
    done:boss?()=>showWanted():beginPlay}}
  return{done:beginPlay,inDur:0.95}}
 /* Advance to the next wave: always a portal jump now, with the
@@ -2416,12 +2436,13 @@ function advanceWave(){
  const locChanged=!loc||loc.key!==peek.key;
  const tr=tauntForWave(w);
  flyOut(()=>{nextWave();return routeAfterWave()},
-  {taunt:tr.spec,long:locChanged||planetNext||tr.beat})}
+  {taunt:tr.spec,long:locChanged||planetNext||tr.beat,
+   cardBound:storyPending==='intro'||storyPending==='planet'})}
 function showStory(){state='story';locBanner=false;ov.className='';ov.style.display='flex';
  ov.innerHTML=`<div class="card"><small>ДНЕВНИК COSMIC GIRL · УРОВЕНЬ ${level}/9 — ${LEVELS[level-1].name}</small>
  <h2 style="font-size:22px;margin:8px 0">${loc?loc.name:''}</h2>
  <p style="font-size:17px;line-height:1.55">${STORY[level-1].intro}</p>
- <button onclick="flyIn(loc?loc.name:'',loc?loc.sub:'',beginPlay,1.85)">ЛЕТЕТЬ ДАЛЬШЕ ▶</button></div>`}
+ <button onclick="flyIn(loc?loc.name:'',loc?loc.sub:'',beginPlay,2.3)">ЛЕТЕТЬ ДАЛЬШЕ ▶</button></div>`}
 function showPlanet(){state='story';ov.className='';ov.style.display='flex';const st=STORY[level-1];
  ov.innerHTML=`<div class="card"><small>ДНЕВНИК COSMIC GIRL · ${st.planet.toUpperCase()}</small>
  <p style="font-size:17px;line-height:1.55">${st.mid}</p>
@@ -2432,10 +2453,10 @@ function planetChoice(approach){audio();
   spawnPack(0.62,0.5,wallPackType()==='bike'?'health':wallPackType(),{force:true});
   flyIn('ОРБИТА · '+STORY[level-1].planet.toUpperCase(),
    'Лиса снижается к планете за контейнером. Сладкая пыль поднимает глюкозу, впереди — стена астероидов.',
-   beginPlay,1.85)}
+   beginPlay,2.3)}
  else{P.hp=Math.min(P.suit?P.suitMax:P.maxhp,P.hp+18);glucose=Math.max(80,glucose-30);
   flyIn('ОТКРЫТЫЙ КОСМОС',STORY[level-1].planet+' остаётся позади. Лиса набирает скорость и уходит дальше.',
-   beginPlay,1.85)}}
+   beginPlay,2.3)}}
 /* Between waves there is no instant popup. The wave is cleared,
    Lisa is left alone in space for a beat (she can still collect
    drops), and then: every third wave — and after a boss — a
@@ -2450,14 +2471,14 @@ const UP_ICONS={guns:'✦✦',rate:'»»',health:'✚',speed:'≫',burst:'◎',a
 function waveCleared(){
  eb=[];
  const boss=currentBoss;
- banner={txt:boss?'БОСС ПОВЕРЖЕН!':'ВОЛНА '+wave+' ЗАЧИЩЕНА',t:1.6};
+ banner={txt:boss?'БОСС ПОВЕРЖЕН!':'ВОЛНА '+wave+' ЗАЧИЩЕНА',t:boss?2.6:2.2};
  const reward=Math.round((boss?60:12+wave*2+level*4)*(P.coinMul||1));
  coins+=reward;saveProgress();
  popup(P.x,P.y-0.1,'+● '+reward,'#ffd23f');
  beep(523,784,0.18,0.04,'triangle');
  if(boss&&level>=9){interT=1.5;
   interNext=()=>flyOut(()=>({card:victory}),
-   {taunt:emperorTaunt(EMPEROR_LINES[8]),long:true});return}
+   {taunt:emperorTaunt(EMPEROR_LINES[8]),long:true,cardBound:true});return}
  const crateDue=boss||wave%3===0;
  interT=boss?1.35:0.75;
  interNext=crateDue?chooseCrate:advanceWave}
@@ -2519,7 +2540,7 @@ function take(i){audio();ensureControls();clearTimeout(crateTimer);crateSeq++;cr
  if(pendingLevel){pendingLevel=false;
   /* the fallen warden's master cuts in during the jump */
   flyOut(()=>({card:levelComplete}),
-   {taunt:emperorTaunt(EMPEROR_LINES[level-1]),long:true})}
+   {taunt:emperorTaunt(EMPEROR_LINES[level-1]),long:true,cardBound:true})}
  else advanceWave()}
 function fmtTime(sec){sec=Math.max(0,Math.round(sec));
  return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
@@ -2655,7 +2676,7 @@ function showBriefing(){state='story';locBanner=false;ov.className='';ov.style.d
 /* Out of the briefing straight into the sector — and the warden
    cuts in at the bottom of the screen for the first time. */
 function briefingFly(){audio();
- flyIn(loc?loc.name:'',loc?loc.sub:'',beginPlay,2.1,
+ flyIn(loc?loc.name:'',loc?loc.sub:'',beginPlay,2.4,
   {taunt:bossTaunt(BOSS_INTRO[level-1],4.0),long:true})}
 /* Wanted poster before the boss gate. */
 function showWanted(){state='story';ov.className='';ov.style.display='flex';
@@ -3205,12 +3226,12 @@ function update(dt){
    P.y=warp.fromY+(0.5-warp.fromY)*(mp*mp);
    P.lean*=0.9;P.press*=0.9;
    const sq=Math.max(0,Math.min(1,(mp-0.72)/0.28));
-   warp.heroScale=1-0.58*sq*sq;
-   warp.heroAlpha=mp>0.94?Math.max(0,(1-mp)/0.06):1;
+   warp.heroScale=1-0.5*sq*sq;
+   warp.heroAlpha=mp>0.90?Math.max(0,(1-mp)/0.10):1;
    for(const pk of packs)pk.x-=dt*(0.3+2.4*p);
    for(const r of rocks)r.x-=dt*(0.3+2.4*p);
    if(p>=1){warp.phase='hyper';warp.t=0;
-    warp.dur=warp.long?0.95:0.62;
+    warp.dur=warp.long?(warp.cardBound?1.5:0.95):0.62;
     P.x=0.5;P.y=0.5;warp.heroScale=0.84;warp.heroAlpha=1;
     noise(0.55,0.07);beep(240,1800,0.7,0.04,'sawtooth')}}
   else if(warp.phase==='hyper'){
@@ -3225,13 +3246,16 @@ function update(dt){
     else flyIn(r&&r.caption,r&&r.sub,r&&r.done,
      Math.max((r&&r.inDur)||0.95,wasLong&&!(r&&r.caption)?1.35:0),
      {long:wasLong})}}
-  else{ /* bursting out of the exit portal at full speed,
-    decelerating into the new place under its caption */
-   const mp=Math.max(0,Math.min(1,(p-0.10)/0.90));
+  else{ /* bursting out of the exit portal: she starts small
+    inside the ring, clipped by it, shoots out with a little
+    overshoot and settles at her play position under the
+    caption of the new place */
+   const mp=Math.max(0,Math.min(1,(p-0.06)/0.94));
    const e=1-Math.pow(1-mp,3);
-   P.x=-0.14+0.28*e;P.y=0.5-Math.sin(mp*Math.PI)*0.015;
+   P.x=0.02+0.12*e+Math.sin(mp*Math.PI)*0.045;
+   P.y=0.5-Math.sin(mp*Math.PI)*0.015;
    P.lean=Math.sin(mp*Math.PI)*-0.25;
-   warp.heroScale=0.72+0.28*e;warp.heroAlpha=1;
+   warp.heroScale=0.55+0.45*e;warp.heroAlpha=1;
    if(p>=1){const done=warp.done;warp=null;P.x=0.14;P.y=0.5;P.lean=0;
     if(done)done();else beginPlay()}}
   hud();return}
@@ -4098,6 +4122,9 @@ function draw(t){
    ctx.fillStyle='#ff3355';ctx.fillRect(1.8*u,-u,1.5*u,2*u);
    ctx.fillRect(3.1*u,-0.45*u,0.9*u,0.9*u);
    ctx.restore()}
+  /* Lisa and her drones cross the portal ring clipped by it
+     (a no-op outside the jump) */
+  ctx.save();portalClip();
   if(P.drones>0){ctx.globalAlpha=P.suit?0.4:1;
    /* faint orbit ring: its size is the orbit upgrade, made visible */
    ctx.strokeStyle=P.combos.shield?'rgba(198,168,255,.55)':'rgba(139,233,255,.28)';
@@ -4123,8 +4150,11 @@ function draw(t){
    ctx.globalAlpha=inWarp?warp.heroAlpha:1;
    drawHero(P.x*W,P.y*H,t,inWarp?warp.heroScale:1,P.lean,P.press,P.recoil,P.suit);
    ctx.globalAlpha=1}
+  ctx.restore();
   if(P.inv>0&&state==='play'){ctx.strokeStyle='rgba(139,233,255,.7)';ctx.lineWidth=2*DPR;
    ctx.beginPath();ctx.arc(P.x*W,P.y*H,0.025*W,0,7);ctx.stroke()}}
+ /* exhaust crosses the gate with her, clipped the same way */
+ ctx.save();portalClip();
  for(const p of parts){
   if(p.kind==='rockshard'||p.kind==='rockhalf'){
    const fade=Math.min(1,p.l/0.45),cx=p.x*W,cy=p.y*H,s=p.size*W;
@@ -4210,7 +4240,13 @@ function draw(t){
    ctx.font='bold '+Math.round(15*DPR)+'px ui-monospace,monospace';ctx.textAlign='center';
    ctx.fillText(p.txt,p.x*W,p.y*H);ctx.globalAlpha=1}}
  ctx.restore();
- if(banner&&state==='play'){const a=Math.min(1,banner.t);
+ ctx.restore();
+ drawWarpFront(t); /* ring rim over Lisa, she is through it */
+ /* the wave-cleared banner stays up through the jump out and
+    the tunnel, not just the beat before it (the fly-in has
+    its own caption, so it rests there) */
+ if(banner&&(state==='play'||(state==='warp'&&warp&&warp.phase!=='in'))){
+  const a=Math.min(1,banner.t);
   ctx.globalAlpha=a;ctx.fillStyle='#ffd23f';ctx.textAlign='center';
   let fs=Math.min(44,W*0.05);
   ctx.font='bold '+Math.round(fs)+'px ui-monospace,monospace';
@@ -4273,37 +4309,78 @@ function drawDanger(t){
    ctx.fillText('БАЙК',pk.x*W,pk.y*H-0.055*H);
    ctx.shadowBlur=0}}}
 /* Portal ring: a vertical gate of swirling arcs with a dark
-   core and sparks spiralling in. open 0..1 grows the ring. */
-function drawPortal(cx,cy,r,open,t,alpha){
+   core and sparks spiralling in. open 0..1 grows the ring.
+   Drawn in two layers around Lisa: the back (glow, dark core,
+   inner sparks) before her, the front rim arcs after her, so
+   she passes through the ring plane instead of sliding over a
+   flat disc. portalGeom is the single source for where the
+   ring is this frame — drawing and clipping both read it, so
+   the cut always matches the ring exactly. */
+function portalGeom(){
+ if(state!=='warp'||!warp||warp.phase==='hyper')return null;
+ const p=Math.min(1,warp.t/warp.dur);
+ if(warp.phase==='out'){
+  const open=Math.min(1,p/0.36);
+  return{cx:W*0.79,cy:H*0.5,r:H*0.34,
+   open:open*open*(3-2*open),alpha:1,dir:-1}}
+ /* exit portal: fully open while Lisa bursts out of it, then
+    collapses behind her once she is clear of the ring */
+ const cp=Math.max(0,Math.min(1,(p-0.55)/0.42));
+ return{cx:W*0.10,cy:H*0.5,r:H*0.30,
+  open:1-(cp*cp*(3-2*cp))*0.97,
+  alpha:1-Math.max(0,Math.min(1,(p-0.60)/0.40)),dir:1}}
+/* Clip whatever is crossing the gate (Lisa, her drones, the
+   exhaust) to the visible side of the portal plus the ring's
+   interior: diving in, the part of her past the ring plane
+   shows only inside the ellipse; bursting out, she is hidden
+   until she is inside the ring, then emerges through it.
+   Without this cut she read as arriving from outside the
+   portal, in front of it. */
+function portalClip(){
+ const g=portalGeom();if(!g)return;
+ const rx=Math.max(0.1,g.r*0.44*Math.min(1,g.open*1.5));
+ const ry=Math.max(0.1,g.r*g.open);
+ ctx.beginPath();
+ if(g.dir<0)ctx.rect(-W*0.2,-H*0.2,g.cx+W*0.2,H*1.4);
+ else ctx.rect(g.cx,-H*0.2,W*1.2-g.cx,H*1.4);
+ ctx.ellipse(g.cx,g.cy,rx,ry,0,0,7);
+ ctx.clip()}
+function drawPortal(cx,cy,r,open,t,alpha,front){
  if(open<=0.01||alpha<=0.01)return;
  const rx=r*0.44*Math.min(1,open*1.5),ry=r*open;
  ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';
- let g=ctx.createRadialGradient(cx,cy,1,cx,cy,ry*1.55);
- g.addColorStop(0,'rgba(139,233,255,.34)');
- g.addColorStop(0.55,'rgba(139,123,255,.20)');
- g.addColorStop(1,'rgba(139,123,255,0)');
- ctx.fillStyle=g;ctx.beginPath();
- ctx.ellipse(cx,cy,rx*1.75,ry*1.42,0,0,7);ctx.fill();
- g=ctx.createRadialGradient(cx,cy,1,cx,cy,ry);
- g.addColorStop(0,'rgba(3,0,24,.96)');
- g.addColorStop(0.75,'rgba(13,6,48,.92)');
- g.addColorStop(1,'rgba(53,182,255,.35)');
- ctx.fillStyle=g;ctx.beginPath();
- ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.fill();
- for(let i=0;i<26;i++){const a=t*3.4+i*2.399,q=(i%9)/9;
-  ctx.globalAlpha=alpha*(0.25+0.65*q);
-  ctx.fillStyle=i%3?'#8be9ff':'#ffffff';
-  const sx=cx+Math.cos(a)*rx*q,sy=cy+Math.sin(a)*ry*q;
-  ctx.fillRect(sx-1.6*DPR,sy-1.6*DPR,3.2*DPR,3.2*DPR)}
- const cols=['#8be9ff','#ff4fa3','#ffd23f'];
- for(let i=0;i<3;i++){const k=1-i*0.17;
-  ctx.globalAlpha=alpha*(0.95-i*0.22);
-  ctx.strokeStyle=cols[i];ctx.lineWidth=(4.6-i*1.1)*DPR;
-  const a0=t*(2.6-i*0.7)*(i%2?-1:1)+i*2.1;
-  ctx.beginPath();ctx.ellipse(cx,cy,rx*k,ry*k,0,a0,a0+4.5);ctx.stroke();
-  ctx.beginPath();ctx.ellipse(cx,cy,rx*k,ry*k,0,a0+Math.PI,a0+Math.PI+1.1);
-  ctx.stroke()}
+ if(!front){
+  let g=ctx.createRadialGradient(cx,cy,1,cx,cy,ry*1.55);
+  g.addColorStop(0,'rgba(139,233,255,.34)');
+  g.addColorStop(0.55,'rgba(139,123,255,.20)');
+  g.addColorStop(1,'rgba(139,123,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();
+  ctx.ellipse(cx,cy,rx*1.75,ry*1.42,0,0,7);ctx.fill();
+  g=ctx.createRadialGradient(cx,cy,1,cx,cy,ry);
+  g.addColorStop(0,'rgba(3,0,24,.96)');
+  g.addColorStop(0.75,'rgba(13,6,48,.92)');
+  g.addColorStop(1,'rgba(53,182,255,.35)');
+  ctx.fillStyle=g;ctx.beginPath();
+  ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.fill();
+  for(let i=0;i<26;i++){const a=t*3.4+i*2.399,q=(i%9)/9;
+   ctx.globalAlpha=alpha*(0.25+0.65*q);
+   ctx.fillStyle=i%3?'#8be9ff':'#ffffff';
+   const sx=cx+Math.cos(a)*rx*q,sy=cy+Math.sin(a)*ry*q;
+   ctx.fillRect(sx-1.6*DPR,sy-1.6*DPR,3.2*DPR,3.2*DPR)}}
+ else{
+  const cols=['#8be9ff','#ff4fa3','#ffd23f'];
+  for(let i=0;i<3;i++){const k=1-i*0.17;
+   ctx.globalAlpha=alpha*(0.95-i*0.22);
+   ctx.strokeStyle=cols[i];ctx.lineWidth=(4.6-i*1.1)*DPR;
+   const a0=t*(2.6-i*0.7)*(i%2?-1:1)+i*2.1;
+   ctx.beginPath();ctx.ellipse(cx,cy,rx*k,ry*k,0,a0,a0+4.5);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(cx,cy,rx*k,ry*k,0,a0+Math.PI,a0+Math.PI+1.1);
+   ctx.stroke()}}
  ctx.restore()}
+/* The ring's front rim, over Lisa, after she is drawn. */
+function drawWarpFront(t){
+ const g=portalGeom();if(!g)return;
+ drawPortal(g.cx,g.cy,g.r,g.open,t,g.alpha,true)}
 function drawSpeedLines(t,alpha,lenMul){
  if(alpha<=0.01)return;
  ctx.save();ctx.lineCap='round';
@@ -4323,8 +4400,8 @@ function drawWarpFx(t){
  if(state!=='warp'||!warp)return;
  const p=Math.min(1,warp.t/warp.dur);
  if(warp.phase==='out'){
-  const open=Math.min(1,p/0.36),oe=open*open*(3-2*open);
-  drawPortal(W*0.79,H*0.5,H*0.34,oe,t,1);
+  const g=portalGeom();
+  if(g)drawPortal(g.cx,g.cy,g.r,g.open,t,g.alpha,false);
   drawSpeedLines(t,0.12+0.5*p*p,0.5+p)}
  else if(warp.phase==='hyper'){
   ctx.fillStyle='rgba(3,0,24,'+(0.45+0.35*Math.sin(p*Math.PI))+')';
@@ -4355,10 +4432,11 @@ function drawWarpFx(t){
   ctx.restore();
   drawSpeedLines(t,0.35,1.7)}
  else{ /* in */
-  drawPortal(W*0.10,H*0.5,H*0.30,Math.max(0,1-p*0.88),t,Math.max(0,1-p*0.75));
+  const g=portalGeom();
+  if(g)drawPortal(g.cx,g.cy,g.r,g.open,t,g.alpha,false);
   drawSpeedLines(t,0.65*(1-p)*(1-p),1.5*(1-p)+0.3);
   if(warp.caption){
-   const a=Math.max(0,Math.min(1,(p-0.28)*3.2,(1-p)*3.2+0.15));
+   const a=Math.max(0,Math.min(1,(p-0.14)*3.4,(1-p)*3.4+0.2));
    ctx.globalAlpha=a;ctx.textAlign='center';
    ctx.fillStyle='#ffd23f';
    ctx.font='bold '+Math.round(Math.min(46,W*0.052))+'px ui-monospace,monospace';
