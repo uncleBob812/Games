@@ -251,12 +251,47 @@
 
       /* finance strip: selected banking/fintech/crypto cases (2026-12-25,
          local build, not published). Compact, no section number. */
+
+      /* finance slider: four banking cases above SEC.01 */
+      section.block.fin-slider{padding:84px 0 76px}
+      .fin-slider .fin-head{padding:0 6vw}
+      .fin-slider .fs-head{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.22em;color:var(--ink);margin:0 0 10px}
+      .fin-slider h2{font-size:clamp(34px,4.6vw,58px);font-weight:800;letter-spacing:-.02em;line-height:1.02;margin:0 0 8px}
+      .fin-slider .fin-sub{color:var(--muted);font-size:15px;margin:0 0 30px;max-width:640px}
+      .fin-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 6vw 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+      .fin-track::-webkit-scrollbar{display:none}
+      .fin-card{flex:0 0 min(72%,980px);scroll-snap-align:start;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);display:block}
+      .fin-card figure.case-fig{margin:0}
+      .fin-card picture,.fin-card img{display:block;width:100%}
+      .fin-card img{aspect-ratio:16/9;object-fit:cover;background:#111}
+      .fin-meta{display:flex;align-items:baseline;gap:16px;padding:18px 20px 20px;border-top:1px solid var(--line)}
+      .fin-meta .fin-idx{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--faint)}
+      .fin-meta h3{margin:0;font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:-.02em}
+      .fin-meta p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+      .fin-meta .fin-go{margin-left:auto;font-size:22px;color:var(--faint);flex:none}
+      .fin-card:hover .fin-go{color:var(--ink)}
+      .fin-ctl{display:flex;align-items:center;gap:18px;padding:14px 6vw 0}
+      .fin-btn{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 16px;cursor:pointer;min-height:44px}
+      .fin-btn:hover{background:var(--panel)}
+      .fin-dots{display:flex;gap:8px;margin-left:auto}
+      .fin-dots button{width:26px;height:4px;border:0;padding:0;background:var(--line);cursor:pointer}
+      .fin-dots button.on{background:var(--accent-deep)}
+      .fin-count{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);letter-spacing:.18em}
+      @media (max-width:720px){
+        section.block.fin-slider{padding:56px 0 52px}
+        .fin-slider .fin-head{padding:0 20px}
+        .fin-track{gap:12px;padding:4px 20px 8px}
+        .fin-card{flex-basis:85vw}
+        .fin-card img{aspect-ratio:4/5}
+        .fin-ctl{padding:10px 20px 0}
+      }
+
       section.block.finance-strip{padding:54px 6vw 58px}
       .finance-strip .fs-head{
         font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;
         letter-spacing:.2em;color:var(--ink);margin:0 0 22px;
       }
-      .fs-list{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+      .fs-list{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}
       .fs-list a{
         display:flex;align-items:center;gap:14px;min-height:56px;
         padding:16px 18px;text-decoration:none;color:var(--muted);
@@ -888,18 +923,18 @@
             <p class="eyebrow">CHAPTER 02 → 03 · ROLL LEFT</p>
             <h2>Work,<br/>indexed.</h2>
             <div class="mini-index">
-              <div><span>01</span><a href="#/case/teamstorm">TEAMSTORM — PRODUCT ↗</a></div>
-              <div><span>02</span><a href="#/case/wandra">WANDRA — UX/UI &amp; MARKETING ↗</a></div>
-              <div><span>03</span><a href="#/case/wowspace">WOWSPACE — FASTWEB CLOUD ↗</a></div>
-              <div><span>04</span><a href="#/case/grandi-aziende">GRANDI AZIENDE — FASTWEB B2B ↗</a></div>
-              <div><span>05</span><a href="#/case/gagarin-city">GAGARIN CITY — APARTHOTEL SITE ↗</a></div>
-              <div><span>06</span><a href="#/case/software-cats">SOFTWARE CATS — WEB, TILDA &amp; 3D ↗</a></div>
-              <div><span>07</span><a href="#/case/time-square">TIME SQUARE — RESIDENTIAL WEBSITE ↗</a></div>
-              <div><span>08</span><a href="#/case/loopreel">LOOPREEL — UX/UI &amp; BRAND ↗</a></div>
-              <div><span>09</span><a href="#/case/agos">AGOS LOANS — BANKING APP ↗</a></div>
-              <div><span>10</span><a href="#/case/vetrina">LA VETRINA — BANKING APP ↗</a></div>
-              <div><span>11</span><a href="#/case/glinda">GLINDA PAY — CRYPTO WALLET &amp; CARD ↗</a></div>
-              <div><span>12</span><a href="#/case/wally">WALLY — UNICREDIT APPATHON ↗</a></div>
+              <div><span>01</span><a href="#/case/vetrina">LA VETRINA — BANKING APP ↗</a></div>
+              <div><span>02</span><a href="#/case/agos">YOUAPP LOANS — BANCO BPM ↗</a></div>
+              <div><span>03</span><a href="#/case/glinda">GLINDA PAY — CRYPTO WALLET &amp; CARD ↗</a></div>
+              <div><span>04</span><a href="#/case/wally">WALLY — UNICREDIT APPATHON ↗</a></div>
+              <div><span>05</span><a href="#/case/teamstorm">TEAMSTORM — PRODUCT ↗</a></div>
+              <div><span>06</span><a href="#/case/wandra">WANDRA — UX/UI &amp; MARKETING ↗</a></div>
+              <div><span>07</span><a href="#/case/wowspace">WOWSPACE — FASTWEB CLOUD ↗</a></div>
+              <div><span>08</span><a href="#/case/grandi-aziende">GRANDI AZIENDE — FASTWEB B2B ↗</a></div>
+              <div><span>09</span><a href="#/case/gagarin-city">GAGARIN CITY — APARTHOTEL SITE ↗</a></div>
+              <div><span>10</span><a href="#/case/software-cats">SOFTWARE CATS — WEB, TILDA &amp; 3D ↗</a></div>
+              <div><span>11</span><a href="#/case/time-square">TIME SQUARE — RESIDENTIAL WEBSITE ↗</a></div>
+              <div><span>12</span><a href="#/case/loopreel">LOOPREEL — UX/UI &amp; BRAND ↗</a></div>
             </div>
             <p class="lead beat-note" style="font-size:15px">Full index below — keep scrolling, the cube comes home.</p>
           </div>
@@ -937,6 +972,41 @@
         </div>
       </section>
 
+
+
+      <!-- ===== finance slider: four main banking cases ===== -->
+      <section class="block fin-slider" id="finance-slider" aria-label="Selected banking, fintech and crypto cases">
+        <div class="sec-tag" aria-hidden="true">SELECTED / FINANCE<br/><span class="sec-tag-sub">04 CASES — OPEN</span></div>
+        <div class="fin-head">
+          <p class="fs-head">&gt; BANKING · FINTECH · CRYPTO — SELECTED CASES</p>
+          <h2>Banking first.</h2>
+          <p class="fin-sub">Four finance cases up front — a banking showcase, consumer loans, a crypto wallet and a pocket-money app for UniCredit.</p>
+        </div>
+        <div class="fin-track" id="finTrack" tabindex="0" aria-label="Banking cases slider">
+          <a class="fin-card" href="#/case/vetrina" aria-label="La Vetrina case">
+            <figure class="case-fig"><picture><source media="(max-width:720px)" data-srcset="assets/cases/vetrina-01-mobile.jpg" width="1080" height="1350" /><img data-src="assets/cases/vetrina-01-desktop.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="La Vetrina cover" /></picture></figure>
+            <div class="fin-meta"><span class="fin-idx">/01</span><div><h3>La Vetrina</h3><p>Banking app — a shop window for banking products</p></div><span class="fin-go" aria-hidden="true">↗</span></div>
+          </a>
+          <a class="fin-card" href="#/case/agos" aria-label="YouApp loans case">
+            <figure class="case-fig"><picture><source media="(max-width:720px)" data-srcset="assets/cases/agos-01-mobile.jpg" width="1080" height="1350" /><img data-src="assets/cases/agos-01-desktop.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="YouApp loans cover" /></picture></figure>
+            <div class="fin-meta"><span class="fin-idx">/02</span><div><h3>YouApp loans</h3><p>Consumer loans in Banco BPM YouApp</p></div><span class="fin-go" aria-hidden="true">↗</span></div>
+          </a>
+          <a class="fin-card" href="#/case/glinda" aria-label="Glinda Pay case">
+            <figure class="case-fig"><picture><source media="(max-width:720px)" data-srcset="assets/cases/glinda-01-mobile.jpg" width="1080" height="1350" /><img data-src="assets/cases/glinda-01-desktop.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Glinda Pay cover" /></picture></figure>
+            <div class="fin-meta"><span class="fin-idx">/03</span><div><h3>Glinda Pay</h3><p>Crypto wallet &amp; payment card</p></div><span class="fin-go" aria-hidden="true">↗</span></div>
+          </a>
+          <a class="fin-card" href="#/case/wally" aria-label="Wally case">
+            <figure class="case-fig"><picture><source media="(max-width:720px)" data-srcset="assets/cases/wally-01-mobile.jpg" width="1080" height="1350" /><img data-src="assets/cases/wally-01-desktop.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Wally cover" /></picture></figure>
+            <div class="fin-meta"><span class="fin-idx">/04</span><div><h3>Wally</h3><p>Pocket-money app — UniCredit Appathon 2015</p></div><span class="fin-go" aria-hidden="true">↗</span></div>
+          </a>
+        </div>
+        <div class="fin-ctl">
+          <button type="button" class="fin-btn" id="finPrev" aria-label="Previous case">← PREV</button>
+          <button type="button" class="fin-btn" id="finNext" aria-label="Next case">NEXT →</button>
+          <span class="fin-count" id="finCount">01 / 04</span>
+          <div class="fin-dots" id="finDots" role="group" aria-label="Choose case"></div>
+        </div>
+      </section>
 
       <!-- ===== skills: one cube, four crafts (2026) ===== -->
       <section class="block" id="skills">
@@ -979,12 +1049,13 @@
 
       <!-- ===== finance strip: selected banking / fintech / crypto cases ===== -->
       <section class="block finance-strip" id="finance-strip" aria-label="Selected banking, fintech and crypto cases">
-        <div class="sec-tag" aria-hidden="true">SELECTED / FINANCE<br/><span class="sec-tag-sub">03 CASES — OPEN</span></div>
+        <div class="sec-tag" aria-hidden="true">SELECTED / FINANCE<br/><span class="sec-tag-sub">04 CASES — OPEN</span></div>
         <p class="fs-head">&gt; BANKING · FINTECH · CRYPTO — SELECTED CASES</p>
         <nav class="fs-list" aria-label="Banking, fintech and crypto cases">
-          <a href="#/case/agos"><span class="fs-idx">/09</span><span>AGOS LOANS — BANKING APP</span><span class="fs-go" aria-hidden="true">↗</span></a>
-          <a href="#/case/vetrina"><span class="fs-idx">/10</span><span>LA VETRINA — BANKING APP</span><span class="fs-go" aria-hidden="true">↗</span></a>
-          <a href="#/case/glinda"><span class="fs-idx">/11</span><span>GLINDA PAY — CRYPTO WALLET &amp; CARD</span><span class="fs-go" aria-hidden="true">↗</span></a>
+          <a href="#/case/vetrina"><span class="fs-idx">/01</span><span>LA VETRINA — BANKING APP</span><span class="fs-go" aria-hidden="true">↗</span></a>
+          <a href="#/case/agos"><span class="fs-idx">/02</span><span>YOUAPP LOANS — BANCO BPM</span><span class="fs-go" aria-hidden="true">↗</span></a>
+          <a href="#/case/glinda"><span class="fs-idx">/03</span><span>GLINDA PAY — CRYPTO WALLET &amp; CARD</span><span class="fs-go" aria-hidden="true">↗</span></a>
+          <a href="#/case/wally"><span class="fs-idx">/04</span><span>WALLY — UNICREDIT APPATHON</span><span class="fs-go" aria-hidden="true">↗</span></a>
         </nav>
       </section>
 
@@ -992,7 +1063,7 @@
       <section class="block" id="work">
         <div class="sec-tag" aria-hidden="true">SEC.02 / INDEX<br/><span class="sec-tag-sub">GRID 12COL · WCAG AA</span></div>
         <div class="sec-head"><span class="no">02 /</span><h2>Work, indexed.</h2></div>
-        <p class="sec-sub">Seventeen years across crypto, fintech and banks — product design, design systems and AI automation. TeamStorm, Wandra, WowSpace, Grandi Aziende, Gagarin City, Software Cats, Time Square, Loopreel, Agos loans and Wally open in full; the rest on request. Multidisciplinary work on its own page, second plane.</p>
+        <p class="sec-sub">Seventeen years across crypto, fintech and banks — product design, design systems and AI automation. TeamStorm, Wandra, WowSpace, Grandi Aziende, Gagarin City, Software Cats, Time Square, Loopreel, YouApp loans and Wally open in full; the rest on request. Multidisciplinary work on its own page, second plane.</p>
 
         <div class="stats">
           <div><b>17<i>+</i></b><span>YEARS IN DESIGN</span></div>
@@ -1009,64 +1080,64 @@
         </div>
 
         <div id="workList">
-          <a class="work-row" data-cat="platforms" href="#/case/teamstorm">
-            <span class="idx">/01</span>
-            <h3>TeamStorm<small>SaaS work management — Lead UI/UX Designer, 2025 · open case</small><span class="outcome">OUTCOME — LEAD UI/UX, 8 WKS · TARGET +25–40% DEMO-REQUEST CONVERSION (PILOT TARGET, NOT AUDIT)</span></h3>
-            <span class="tag">PLATFORM</span><span class="go">↗</span>
-          </a>
-          <a class="work-row" data-cat="platforms" href="#/case/wandra">
-            <span class="idx">/02</span>
-            <h3>Wandra<small>Digital-nomad platform — UX/UI consultant &amp; marketing, 2024 · open case</small><span class="outcome">OUTCOME — UX/UI + MARKETING, 1 YR · 100+ VISA GUIDES / 50+ COUNTRIES AT LAUNCH · TARGET +20–35% GUIDE → ACCOUNT</span></h3>
-            <span class="tag">PLATFORM</span><span class="go">↗</span>
-          </a>
-          <a class="work-row" data-cat="platforms" href="#/case/wowspace">
-            <span class="idx">/03</span>
-            <h3>WowSpace<small>Fastweb cloud storage &amp; file sharing — UX/UI, prototyping, design system, 2019 · open case</small><span class="outcome">OUTCOME — UX/UI + DESIGN SYSTEM · TARGET +20–35% SHARE-LINK COMPLETION (PILOT TARGET, NOT AUDIT)</span></h3>
-            <span class="tag">PLATFORM</span><span class="go">↗</span>
-          </a>
-          <a class="work-row" data-cat="websites" href="#/case/grandi-aziende">
-            <span class="idx">/04</span>
-            <h3>Fastweb Grandi Aziende<small>Enterprise cloud site — art direction, UX/UI, 3D, 2016 · open case</small><span class="outcome">OUTCOME — IA + PRODUCT PAGES · TARGET +20–35% QUALIFIED LEAD REQUESTS (PILOT TARGET, NOT AUDIT)</span></h3>
-            <span class="tag">WEBSITE</span><span class="go">↗</span>
-          </a>
-          <a class="work-row" data-cat="websites" href="#/case/gagarin-city">
-            <span class="idx">/05</span>
-            <h3>Gagarin City<small>Aparthotel website — UX/UI, Tilda build, presentation · open case</small><span class="outcome">SCOPE — UX/UI + TILDA BUILD · 15-SLIDE PRESENTATION</span></h3>
-            <span class="tag">WEBSITE</span><span class="go">↗</span>
-          </a>
-          <a class="work-row" data-cat="websites" href="#/case/software-cats">
-            <span class="idx">/06</span>
-            <h3>Software Cats<small>IT company website and visual language — UX/UI, Tilda, illustration, 3D, 2023–2025 · open case</small><span class="outcome">OUTCOME — SITE DESIGNED + BUILT ON TILDA · DECK · WELCOME BOOK · 12 ZOOM BACKGROUNDS</span></h3>
-            <span class="tag">WEBSITE</span><span class="go">↗</span>
-          </a>
-          <a class="work-row" data-cat="websites" href="#/case/time-square">
-            <span class="idx">/07</span>
-            <h3>Time Square<small>Residential complex website — UX/UI design &amp; Tilda build, 2023 · open case</small><span class="outcome">SCOPE — UX/UI + TILDA BUILD · 16 HOMEPAGE VARIANTS · 11 FINAL LAYOUTS</span></h3>
-            <span class="tag">WEBSITE</span><span class="go">↗</span>
-          </a>
-          <a class="work-row" data-cat="platforms" href="#/case/loopreel">
-            <span class="idx">/08</span>
-            <h3>Loopreel<small>Image &amp; short-video platform — UX/UI, design system, social, banners, 2021 · open case</small><span class="outcome">SCOPE — UX/UI + DESIGN SYSTEM · SOCIAL · PRESENTATIONS · BANNERS</span></h3>
-            <span class="tag">PLATFORM</span><span class="go">↗</span>
-          </a>
-          <a class="work-row" data-cat="platforms" href="#/case/agos">
-            <span class="idx">/09</span>
-            <h3>Agos loans<small>Consumer loans in the Banco BPM app — UX design, user flows, design system, 2023 · open case</small><span class="outcome">OUTCOME — ~86% OF APPLICATIONS ORIGINATE IN-APP · VOLUME ~×3 IN FIVE MONTHS</span></h3>
-            <span class="tag">PLATFORM</span><span class="go">↗</span>
-          </a>
           <a class="work-row" data-cat="platforms" href="#/case/vetrina">
-            <span class="idx">/10</span>
+            <span class="idx">/01</span>
             <h3>La Vetrina<small>A shop window for banking products in the Banco BPM app — UX design, research, wireframes, 2024 · open case</small><span class="outcome">OUTCOME — SHOWCASE MAU ~+100% VS PREVIOUS VERSION · ~52% OF APP USERS REACHED</span></h3>
             <span class="tag">PLATFORM</span><span class="go">↗</span>
           </a>
+          <a class="work-row" data-cat="platforms" href="#/case/agos">
+            <span class="idx">/02</span>
+            <h3>YouApp loans<small>Consumer loans in Banco BPM YouApp — UX design, user flows, design system, 2023 · open case</small><span class="outcome">OUTCOME — ~86% OF APPLICATIONS ORIGINATE IN-APP · VOLUME ~×3 IN FIVE MONTHS</span></h3>
+            <span class="tag">PLATFORM</span><span class="go">↗</span>
+          </a>
           <a class="work-row" data-cat="platforms" href="#/case/glinda">
-            <span class="idx">/11</span>
+            <span class="idx">/03</span>
             <h3>Glinda Pay<small>Crypto wallet with a payment card — brand, UX, UI and design system, 360° · open case</small><span class="outcome">SCOPE — BRAND · RESEARCH · UX · UI · DESIGN SYSTEM · STORE ASSETS</span></h3>
             <span class="tag">PLATFORM</span><span class="go">↗</span>
           </a>
           <a class="work-row" data-cat="platforms" href="#/case/wally">
-            <span class="idx">/12</span>
+            <span class="idx">/04</span>
             <h3>Wally<small>Pocket-money app for teenagers — UniCredit Appathon 2015 · logo, app design, UX · open case</small><span class="outcome">SCOPE — LOGO · APP DESIGN · UX</span></h3>
+            <span class="tag">PLATFORM</span><span class="go">↗</span>
+          </a>
+          <a class="work-row" data-cat="platforms" href="#/case/teamstorm">
+            <span class="idx">/05</span>
+            <h3>TeamStorm<small>SaaS work management — Lead UI/UX Designer, 2025 · open case</small><span class="outcome">OUTCOME — LEAD UI/UX, 8 WKS · TARGET +25–40% DEMO-REQUEST CONVERSION (PILOT TARGET, NOT AUDIT)</span></h3>
+            <span class="tag">PLATFORM</span><span class="go">↗</span>
+          </a>
+          <a class="work-row" data-cat="platforms" href="#/case/wandra">
+            <span class="idx">/06</span>
+            <h3>Wandra<small>Digital-nomad platform — UX/UI consultant &amp; marketing, 2024 · open case</small><span class="outcome">OUTCOME — UX/UI + MARKETING, 1 YR · 100+ VISA GUIDES / 50+ COUNTRIES AT LAUNCH · TARGET +20–35% GUIDE → ACCOUNT</span></h3>
+            <span class="tag">PLATFORM</span><span class="go">↗</span>
+          </a>
+          <a class="work-row" data-cat="platforms" href="#/case/wowspace">
+            <span class="idx">/07</span>
+            <h3>WowSpace<small>Fastweb cloud storage &amp; file sharing — UX/UI, prototyping, design system, 2019 · open case</small><span class="outcome">OUTCOME — UX/UI + DESIGN SYSTEM · TARGET +20–35% SHARE-LINK COMPLETION (PILOT TARGET, NOT AUDIT)</span></h3>
+            <span class="tag">PLATFORM</span><span class="go">↗</span>
+          </a>
+          <a class="work-row" data-cat="websites" href="#/case/grandi-aziende">
+            <span class="idx">/08</span>
+            <h3>Fastweb Grandi Aziende<small>Enterprise cloud site — art direction, UX/UI, 3D, 2016 · open case</small><span class="outcome">OUTCOME — IA + PRODUCT PAGES · TARGET +20–35% QUALIFIED LEAD REQUESTS (PILOT TARGET, NOT AUDIT)</span></h3>
+            <span class="tag">WEBSITE</span><span class="go">↗</span>
+          </a>
+          <a class="work-row" data-cat="websites" href="#/case/gagarin-city">
+            <span class="idx">/09</span>
+            <h3>Gagarin City<small>Aparthotel website — UX/UI, Tilda build, presentation · open case</small><span class="outcome">SCOPE — UX/UI + TILDA BUILD · 15-SLIDE PRESENTATION</span></h3>
+            <span class="tag">WEBSITE</span><span class="go">↗</span>
+          </a>
+          <a class="work-row" data-cat="websites" href="#/case/software-cats">
+            <span class="idx">/10</span>
+            <h3>Software Cats<small>IT company website and visual language — UX/UI, Tilda, illustration, 3D, 2023–2025 · open case</small><span class="outcome">OUTCOME — SITE DESIGNED + BUILT ON TILDA · DECK · WELCOME BOOK · 12 ZOOM BACKGROUNDS</span></h3>
+            <span class="tag">WEBSITE</span><span class="go">↗</span>
+          </a>
+          <a class="work-row" data-cat="websites" href="#/case/time-square">
+            <span class="idx">/11</span>
+            <h3>Time Square<small>Residential complex website — UX/UI design &amp; Tilda build, 2023 · open case</small><span class="outcome">SCOPE — UX/UI + TILDA BUILD · 16 HOMEPAGE VARIANTS · 11 FINAL LAYOUTS</span></h3>
+            <span class="tag">WEBSITE</span><span class="go">↗</span>
+          </a>
+          <a class="work-row" data-cat="platforms" href="#/case/loopreel">
+            <span class="idx">/12</span>
+            <h3>Loopreel<small>Image &amp; short-video platform — UX/UI, design system, social, banners, 2021 · open case</small><span class="outcome">SCOPE — UX/UI + DESIGN SYSTEM · SOCIAL · PRESENTATIONS · BANNERS</span></h3>
             <span class="tag">PLATFORM</span><span class="go">↗</span>
           </a>
         </div>
@@ -1141,7 +1212,7 @@
       <!-- ===== internal case: TeamStorm ===== -->
       <section class="case-view" id="case-teamstorm" aria-label="TeamStorm case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /01 — TEAMSTORM · SAAS</p>
+        <p class="case-eyebrow">&gt; CASE /05 — TEAMSTORM · SAAS</p>
         <h1 tabindex="-1" data-type="TeamStorm."><span class="case-type" aria-hidden="true">TeamStorm.</span><span class="visually-hidden">TeamStorm.</span></h1>
         <p class="case-lead">A landing page for TeamStorm, a SaaS work-management platform. Eight weeks from research to prototype: one clear path from the first promise to a demo request, with my own illustrations and micro-animations.</p>
         <dl class="case-meta">
@@ -1265,7 +1336,7 @@
       <!-- ===== internal case: Wandra ===== -->
       <section class="case-view" id="case-wandra" aria-label="Wandra case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /02 — WANDRA · PAPERWORK, FOLDED</p>
+        <p class="case-eyebrow">&gt; CASE /06 — WANDRA · PAPERWORK, FOLDED</p>
         <h1 tabindex="-1" data-type="Wandra."><span class="case-type" aria-hidden="true">Wandra.</span><span class="visually-hidden">Wandra.</span></h1>
         <p class="case-lead">Wandra took visas and other moving hassles off digital nomads’ hands: visa guides, eSIM, country information and community in one service. I spent a year on it: UX/UI first, campaign style second.</p>
         <dl class="case-meta">
@@ -1384,7 +1455,7 @@
       <!-- ===== internal case: WowSpace ===== -->
       <section class="case-view" id="case-wowspace" aria-label="WowSpace case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /03 — WOWSPACE · FASTWEB CLOUD</p>
+        <p class="case-eyebrow">&gt; CASE /07 — WOWSPACE · FASTWEB CLOUD</p>
         <h1 tabindex="-1" data-type="WowSpace."><span class="case-type" aria-hidden="true">WowSpace.</span><span class="visually-hidden">WowSpace.</span></h1>
         <p class="case-lead">Fastweb's cloud storage and file-sharing service for clients who need unlimited space, performance and robust functionality — preserve, organise and share photos, videos and documents, synchronised across devices.</p>
         <dl class="case-meta">
@@ -1458,7 +1529,7 @@
       <!-- ===== internal case: Fastweb Grandi Aziende ===== -->
       <section class="case-view" id="case-grandi-aziende" aria-label="Fastweb Grandi Aziende case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /04 — FASTWEB · GRANDI AZIENDE</p>
+        <p class="case-eyebrow">&gt; CASE /08 — FASTWEB · GRANDI AZIENDE</p>
         <h1 tabindex="-1" data-type="Grandi Aziende."><span class="case-type" aria-hidden="true">Grandi Aziende.</span><span class="visually-hidden">Grandi Aziende.</span></h1>
         <p class="case-lead">A secondary Fastweb site for cloud products and services for large enterprises — an ecosystem of solutions with end-to-end integration and guaranteed QoS, made readable for enterprise buyers.</p>
         <dl class="case-meta">
@@ -1536,7 +1607,7 @@
       <!-- ===== internal case: Gagarin City ===== -->
       <section class="case-view" id="case-gagarin-city" aria-label="Gagarin City case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /05 — GAGARIN CITY · ONE ORBIT</p>
+        <p class="case-eyebrow">&gt; CASE /09 — GAGARIN CITY · ONE ORBIT</p>
         <h1 tabindex="-1" data-type="Gagarin City."><span class="case-type" aria-hidden="true">Gagarin City.</span><span class="visually-hidden">Gagarin City.</span></h1>
         <p class="case-lead">A website and a presentation for a business-class aparthotel in Novosibirsk: a 30-storey hotel tower and an 8-storey business centre. I designed the site and built it on Tilda.</p>
         <dl class="case-meta">
@@ -1633,7 +1704,7 @@
       <!-- ===== internal case: Software Cats ===== -->
       <section class="case-view" id="case-software-cats" aria-label="Software Cats case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /06 — SOFTWARE CATS · <span style="white-space:nowrap">TAIL -F</span></p>
+        <p class="case-eyebrow">&gt; CASE /10 — SOFTWARE CATS · <span style="white-space:nowrap">TAIL -F</span></p>
         <h1 tabindex="-1" data-type="Software Cats."><span class="case-type" aria-hidden="true">Software Cats.</span><span class="visually-hidden">Software Cats.</span></h1>
         <p class="case-lead">Software Cats is an IT company from Novosibirsk: DevOps and support, development, testing. Branding agency MART gave me the logo and the idea of a tail. I turned them into a website, built it on Tilda, and carried the same tail into presentations, a welcome book and 3D Zoom backgrounds.</p>
         <dl class="case-meta">
@@ -1741,7 +1812,7 @@
       <!-- ===== internal case: Time Square ===== -->
       <section class="case-view" id="case-time-square" aria-label="Time Square case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /07 — TIME SQUARE · ONE DAY IN THE SQUARE</p>
+        <p class="case-eyebrow">&gt; CASE /11 — TIME SQUARE · ONE DAY IN THE SQUARE</p>
         <h1 tabindex="-1" data-type="Time Square."><span class="case-type" aria-hidden="true">Time Square.</span><span class="visually-hidden">Time Square.</span></h1>
         <p class="case-lead">A website for a 25-storey residential complex in Novosibirsk, beside a city garden. In Russian “skver” means a small city garden, so the name is a play on words. I designed the UX and UI, then built the site on Tilda.</p>
         <dl class="case-meta">
@@ -1838,7 +1909,7 @@
       <!-- ===== internal case: Loopreel ===== -->
       <section class="case-view" id="case-loopreel" aria-label="Loopreel case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /08 — LOOPREEL · ONE LINE, ONE LOOP</p>
+        <p class="case-eyebrow">&gt; CASE /12 — LOOPREEL · ONE LINE, ONE LOOP</p>
         <h1 tabindex="-1" data-type="Loopreel."><span class="case-type" aria-hidden="true">Loopreel.</span><span class="visually-hidden">Loopreel.</span></h1>
         <p class="case-lead">A dark, quiet interface for sharing, finding and publishing images and short videos. I worked on the product from all sides: UX/UI, design system, social posts, presentations, illustrations, banners and a small site for creators.</p>
         <dl class="case-meta">
@@ -1932,10 +2003,10 @@
           <figcaption><b>21</b><span><strong>Back to the start.</strong> The line closes the loop, like a short video that plays again.</span></figcaption>
         </figure>
 
-        <a class="case-next" href="#/case/agos">
+        <a class="case-next" href="#/case/vetrina">
           <span class="lbl">NEXT CASE →</span>
-          <span class="ttl">Agos loans.</span>
-          <span class="sub">BANCO BPM APP · UX DESIGN · 2023</span>
+          <span class="ttl">La Vetrina.</span>
+          <span class="sub">BANCO BPM APP · UX DESIGN · 2024</span>
         </a>
         <div class="case-foot-links">
           <a class="chip" href="#work">← WORK INDEX</a>
@@ -1943,21 +2014,21 @@
           <a class="chip" href="#top">REPLAY THE LOOP ↑</a>
         </div>
       </section>
-      <!-- ===== internal case: Agos loans ===== -->
-      <section class="case-view" id="case-agos" aria-label="Agos loans case study">
+      <!-- ===== internal case: YouApp loans ===== -->
+      <section class="case-view" id="case-agos" aria-label="YouApp loans case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /09 — AGOS LOANS · ONE LOAN, ONE PATH</p>
-        <h1 tabindex="-1" data-type="Agos loans."><span class="case-type" aria-hidden="true">Agos loans.</span><span class="visually-hidden">Agos loans.</span></h1>
-        <p class="case-lead">A consumer-credit journey inside the Banco BPM mobile app: product, estimate, request, documents, signature and after-sale.</p>
+        <p class="case-eyebrow">&gt; CASE /02 — YOUAPP LOANS · BANCO BPM · ONE LOAN, ONE PATH</p>
+        <h1 tabindex="-1" data-type="YouApp loans."><span class="case-type" aria-hidden="true">YouApp loans.</span><span class="visually-hidden">YouApp loans.</span></h1>
+        <p class="case-lead">A consumer-credit journey inside YouApp, the Banco BPM mobile app: product, estimate, request, documents, signature and after-sale.</p>
         <dl class="case-meta">
-          <div><dt>CLIENT</dt><dd>Banco BPM · Agos</dd></div>
+          <div><dt>CLIENT</dt><dd>Banco BPM · YouApp</dd></div>
           <div><dt>ROLE</dt><dd>UX designer</dd></div>
           <div><dt>YEAR</dt><dd>2023</dd></div>
           <div><dt>TEAM</dt><dd>Developers · functional analysts</dd></div>
         </dl>
         <figure class="case-fig natural case-hero">
           <picture><source media="(max-width:720px)" data-srcset="assets/cases/agos-01-mobile.jpg" width="1080" height="1350" /><img data-src="assets/cases/agos-01-desktop.jpg" width="1600" height="900" fetchpriority="high" decoding="async" alt="Cover with three phones: the loan product card, the calculator with a ring chart and the request form" /></picture>
-          <figcaption><b>01</b><span><strong>One loan, one path.</strong> Agos consumer loans inside the Banco BPM mobile app, from the first estimate to the signature.</span></figcaption>
+          <figcaption><b>01</b><span><strong>One loan, one path.</strong> Consumer loans inside YouApp, the Banco BPM mobile app, from the first estimate to the signature.</span></figcaption>
         </figure>
         <div class="case-rationale">
           <h2>&gt; PRODUCT RATIONALE — PROBLEM / ROLE / DECISIONS</h2>
@@ -2031,10 +2102,10 @@
           <picture><source media="(max-width:720px)" data-srcset="assets/cases/agos-16-mobile.jpg" width="1080" height="1350" /><img data-src="assets/cases/agos-16-desktop.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Four things to measure next, and a thank you note" /></picture>
           <figcaption><b>16</b><span><strong>What I would measure.</strong> Questions for the next iteration. No measured results are shown.</span></figcaption>
         </figure>
-        <a class="case-next" href="#/case/vetrina">
+        <a class="case-next" href="#/case/glinda">
           <span class="lbl">NEXT CASE →</span>
-          <span class="ttl">La Vetrina.</span>
-          <span class="sub">BANCO BPM APP · UX DESIGN · 2024</span>
+          <span class="ttl">Glinda Pay.</span>
+          <span class="sub">CRYPTO WALLET &amp; CARD · 360° DESIGN</span>
         </a>
         <div class="case-foot-links">
           <a class="chip" href="#work">← WORK INDEX</a>
@@ -2043,7 +2114,7 @@
       </section>
       <section class="case-view" id="case-vetrina" aria-label="La Vetrina case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /10 — LA VETRINA · A SHOP WINDOW</p>
+        <p class="case-eyebrow">&gt; CASE /01 — LA VETRINA · A SHOP WINDOW</p>
         <h1 tabindex="-1" data-type="La Vetrina."><span class="case-type" aria-hidden="true">La Vetrina.</span><span class="visually-hidden">La Vetrina.</span></h1>
         <p class="case-lead">A shop window for banking products inside the Banco BPM mobile app: start from a need, a word or an offer.</p>
         <dl class="case-meta">
@@ -2136,10 +2207,10 @@
           <picture><source media="(max-width:720px)" data-srcset="assets/cases/vetrina-18-mobile.jpg" width="1080" height="1350" /><img data-src="assets/cases/vetrina-18-desktop.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Three questions next to three phones with results, the window and product management" /></picture>
           <figcaption><b>18</b><span><strong>What I would measure.</strong> Questions for the next iteration. No measured results are shown.</span></figcaption>
         </figure>
-        <a class="case-next" href="#/case/glinda">
+        <a class="case-next" href="#/case/agos">
           <span class="lbl">NEXT CASE →</span>
-          <span class="ttl">Glinda Pay.</span>
-          <span class="sub">CRYPTO WALLET &amp; CARD · 360° DESIGN</span>
+          <span class="ttl">YouApp loans.</span>
+          <span class="sub">BANCO BPM APP · UX DESIGN · 2023</span>
         </a>
         <div class="case-foot-links">
           <a class="chip" href="#work">← WORK INDEX</a>
@@ -2148,7 +2219,7 @@
       </section>
       <section class="case-view" id="case-glinda" aria-label="Glinda Pay case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /11 — GLINDA PAY · FROM WALLET TO KEY</p>
+        <p class="case-eyebrow">&gt; CASE /03 — GLINDA PAY · FROM WALLET TO KEY</p>
         <h1 tabindex="-1" data-type="Glinda Pay."><span class="case-type" aria-hidden="true">Glinda Pay.</span><span class="visually-hidden">Glinda Pay.</span></h1>
         <p class="case-lead">A crypto wallet with a payment card: deposits become a spending limit, and the same limit opens the door to events.</p>
         <dl class="case-meta">
@@ -2281,7 +2352,7 @@
       </section>
       <section class="case-view" id="case-wally" aria-label="Wally case study">
         <a class="case-back" href="#work">← BACK TO WORK INDEX</a>
-        <p class="case-eyebrow">&gt; CASE /12 — WALLY · UNICREDIT APPATHON 2015</p>
+        <p class="case-eyebrow">&gt; CASE /04 — WALLY · UNICREDIT APPATHON 2015</p>
         <h1 tabindex="-1" data-type="Wally."><span class="case-type" aria-hidden="true">Wally.</span><span class="visually-hidden">Wally.</span></h1>
         <p class="case-lead">Designed at the UniCredit Appathon 2015 in Milan: a pocket-money app and a real card that teach teenagers to save — one allowance, followed from the wallet to a granted wish.</p>
         <dl class="case-meta">
@@ -3627,7 +3698,7 @@
           "software-cats": "Software Cats — case · Mr Cubix",
           "time-square": "Time Square — case · Mr Cubix",
           loopreel: "Loopreel — case · Mr Cubix",
-          agos: "Agos loans — case · Mr Cubix",
+          agos: "YouApp loans — Banco BPM case · Mr Cubix",
           vetrina: "La Vetrina — case · Mr Cubix",
           glinda: "Glinda Pay — case · Mr Cubix",
           wally: "Wally — UniCredit Appathon case · Mr Cubix",
@@ -3770,6 +3841,60 @@
         Array.prototype.forEach.call(btns, function(b){
           b.addEventListener("click", function(){ select(b.getAttribute("data-skill")); });
         });
+      })();
+    </script>
+      <script>
+      /* finance slider controls */
+      (function(){
+        var track=document.getElementById("finTrack"); if(!track) return;
+        var cards=track.querySelectorAll(".fin-card");
+        var dots=document.getElementById("finDots"), count=document.getElementById("finCount");
+        var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        cards.forEach(function(c,i){
+          var b=document.createElement("button"); b.type="button";
+          b.setAttribute("aria-label","Go to case "+(i+1));
+          b.addEventListener("click",function(){ go(i); });
+          dots.appendChild(b);
+        });
+        function cur(){
+          var x=track.scrollLeft+track.clientWidth*0.4, best=0, bd=1e9;
+          cards.forEach(function(c,i){ var d=Math.abs(c.offsetLeft-track.offsetLeft-x+track.clientWidth*0.4); if(d<bd){bd=d;best=i;} });
+          return best;
+        }
+        function paint(){
+          var i=cur();
+          dots.querySelectorAll("button").forEach(function(b,j){ b.classList.toggle("on",j===i); });
+          count.textContent=("0"+(i+1))+" / 0"+cards.length;
+        }
+        function go(i){
+          i=Math.max(0,Math.min(cards.length-1,i));
+          track.scrollTo({left:cards[i].offsetLeft-track.offsetLeft-parseFloat(getComputedStyle(track).paddingLeft),behavior:reduce?"auto":"smooth"});
+        }
+        document.getElementById("finPrev").addEventListener("click",function(){ go(cur()-1); });
+        document.getElementById("finNext").addEventListener("click",function(){ go(cur()+1); });
+        /* preload all four covers once the slider nears the viewport,
+           so a fast swipe never lands on a blank card; works with the
+           published .b64 decoder and the local plain files alike */
+        function preload(){
+          var mobile=window.matchMedia("(max-width:720px)").matches;
+          track.querySelectorAll("[data-srcset]").forEach(function(el){
+            var p=el.getAttribute("data-srcset"); if(!mobile) return;
+            el.removeAttribute("data-srcset");
+            if(window.__b64url) window.__b64url(p+".b64","image/jpeg").then(function(u){el.srcset=u;}).catch(function(){});
+            else el.srcset=p;
+          });
+          track.querySelectorAll("img[data-src]").forEach(function(el){
+            var p=el.getAttribute("data-src"); el.removeAttribute("data-src");
+            if(window.__b64url) window.__b64url(p+".b64","image/jpeg").then(function(u){el.src=u;}).catch(function(){});
+            else el.src=p;
+          });
+        }
+        if("IntersectionObserver" in window){
+          var io=new IntersectionObserver(function(en){ if(en[0].isIntersecting){ preload(); io.disconnect(); } },{rootMargin:"800px 0px"});
+          io.observe(track);
+        } else preload();
+        var t; track.addEventListener("scroll",function(){ clearTimeout(t); t=setTimeout(paint,60); },{passive:true});
+        paint();
       })();
     </script>
   </body>
