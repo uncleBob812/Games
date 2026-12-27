@@ -60,7 +60,7 @@ pre{font-size:11px;line-height:1.1;color:#8be9ff}
 .wbtn.main .wlab{font-size:8px}
 .wbtn .wbadge{position:absolute;top:-5px;right:-5px;min-width:19px;padding:1px 4px;border-radius:99px;
  background:rgba(10,5,48,.88);border:1px solid rgba(255,255,255,.65);color:#fff;
- font-size:10px;line-height:1.25;text-align:center;pointer-events:none}
+ font-size:9.5px;line-height:1.25;text-align:center;pointer-events:none;white-space:nowrap}
 .wbtn[data-w="blaster"]{color:#ffd23f}.wbtn[data-w="laser"]{color:#8be9ff}
 .wbtn[data-w="rocket"]{color:#ff9a4d}.wbtn[data-w="cross"]{color:#39ff88}.wbtn[data-w="echo"]{color:#c6a8ff}
 .wbtn.sel{border-color:currentColor;border-width:2.5px;
@@ -1449,8 +1449,8 @@ function statShot(n){n=n||1;runShots+=n;if(lvlStats)lvlStats.shots+=n}
 function statHit(){runHits++;if(lvlStats)lvlStats.hits++}
 function carrierForLevel(){const order=['laser','rocket','cross'];
  for(let i=0;i<3;i++){const w=order[(level-1+i)%3];
-  if(w==='laser'&&P.laserLv<3)return w;
-  if(w==='rocket'&&P.rocketLv<3)return w;
+  if(w==='laser'&&P.laserLv<WPN_MAX)return w;
+  if(w==='rocket'&&P.rocketLv<WPN_MAX)return w;
   if(w==='cross'&&P.crossCharges<5)return w}
  return P.drones<4?'drone':null}
 let insulDropAt=-99,gluSeen={}; /* insulin pity timer + first-event glucose notes */
@@ -1495,9 +1495,42 @@ const MIKO_LINES=[
  'Крошки вместо звёзд — значит, финал близко. Кролика не трогай, он свидетель.',
  'Шторм по курсу. Держись, Лиса. Я держу частоту.',
  'Сердце вселенной прямо по курсу. Дом за ним. Лети до конца — я рядом.'];
-function addDrone(){if(P.drones<4)P.drones++;else if(P.droneLv<4)P.droneLv++;checkCombos()}
-const DRONE_MODES={bullets:{n:'ПУЛЬКИ',col:'#39ff88'},laser:{n:'ЛАЗЕР',col:'#8be9ff'},rockets:{n:'РАКЕТЫ',col:'#ff9a4d'}};
+/* ===== Weapon levels: Lisa and her drones upgrade the same way.
+   Every weapon has its own track to Lv5, shown on the crate card,
+   the pack popup, the weapon buttons and the status line:
+   blaster — 1, 2, 3, 4, 5 bullets in the volley, fanned out;
+   laser — energy level 50, 75, 120, 180, 260 (a bigger tank,
+   a thicker, harder beam); rockets — the blast radius grows
+   from "one enemy" to "the whole knot of the formation". */
+const WPN_MAX=5;
+const LASER_ENERGY=[0,50,75,120,180,260];
+const LASER_DMG=[0,0.85,1.25,1.75,2.4,3.2];      /* Lisa, per 0.14s tick */
+const D_LASER_DMG=[0,1,1.4,2,2.8,3.8];           /* one drone beam */
+const ROCKET_RAD=[0,0.075,0.095,0.12,0.15,0.185];/* Lisa's blast radius */
+const ROCKET_DMG=[0,4,6,8,11,15];
+const D_ROCKET_RAD=[0,0.03,0.05,0.075,0.105,0.14];/* drone mini-rockets */
+const D_ROCKET_DMG=[0,2,2.6,3.4,4.4,5.6];
+const D_BULLET_DMG=[0,1,1,1.2,1.45,1.7];         /* per drone bullet */
+const D_BULLET_COL=['#39ff88','#39ff88','#baffd9','#ffd23f','#ff9a4d','#ff4fa3'];
+function laserCap(lv){return LASER_ENERGY[Math.max(0,Math.min(WPN_MAX,lv))]}
+function blastR(rad){return Math.round(rad*100)} /* radius, in display units */
+function droneLvOf(mode){return mode==='laser'?P.dLaserLv:
+ mode==='rockets'?P.dRocketLv:P.dBulletLv}
+function droneStat(mode){const lv=droneLvOf(mode);
+ return mode==='laser'?'энергия '+LASER_ENERGY[lv]:
+  mode==='rockets'?'взрыв R'+blastR(D_ROCKET_RAD[lv]):
+  lv+(lv===1?' пуля':' пули')+' с дрона'}
 function setDroneMode(m){if(P.drones===0)P.drones=1;P.droneMode=m;checkCombos()}
+/* A drone weapon card/pack both switches the drones to that
+   weapon and raises its own level by one (to Lv5). */
+function upgradeDroneWeapon(mode){
+ if(mode==='laser')P.dLaserLv=Math.min(WPN_MAX,P.dLaserLv+1);
+ else if(mode==='rockets')P.dRocketLv=Math.min(WPN_MAX,P.dRocketLv+1);
+ else P.dBulletLv=Math.min(WPN_MAX,P.dBulletLv+1);
+ setDroneMode(mode);return droneLvOf(mode)}
+function addDrone(){if(P.drones<4)P.drones++;
+ else upgradeDroneWeapon(P.droneMode);checkCombos()}
+const DRONE_MODES={bullets:{n:'БЛАСТЕР',col:'#39ff88'},laser:{n:'ЛАЗЕР',col:'#8be9ff'},rockets:{n:'РАКЕТЫ',col:'#ff9a4d'}};
 /* Paired power-ups unlock a combo effect (inspired by Black
    Paradox's secret power-up combos), adapted to Lisa's kit. */
 const COMBOS=[
@@ -1513,20 +1546,53 @@ function checkCombos(){if(!P||!P.combos)return;
   sparks(P.x,P.y,'#ffd23f',26);beep(660,1320,0.3,0.06,'triangle');
   setTimeout(()=>beep(880,1760,0.35,0.05,'triangle'),140)}}
 const UPS=[
- {id:'guns',n:'INSULIN BLASTER +1',d:'+1 пуля в залпе (максимум 4 ствола)',w:0.85,ok:()=>P.guns<4,f:()=>P.guns++},
+ {id:'guns',n:()=>'БЛАСТЕР ЛИСЫ Lv'+(P.guns+1),
+  d:()=>P.guns+' → '+(P.guns+1)+' пули в залпе веером — шире стена огня',
+  w:0.9,ok:()=>P.guns<WPN_MAX,f:()=>P.guns++},
  {id:'rate',n:'FIRERATE +14%',d:'стреляет чаще',ok:()=>P.rate>118,f:()=>P.rate=Math.max(112,P.rate*0.88)},
  {id:'health',n:'HEALTH +20',d:'+20 к максимуму HP и лечение +35',f:()=>{P.maxhp+=20;P.hp=Math.min(P.suit?P.suitMax:P.maxhp,P.hp+35)}},
  {id:'speed',n:'SPEED +12%',d:'байк быстрее',ok:()=>P.speed<1.3,f:()=>P.speed*=1.12},
  {id:'burst',n:'GLUCAGON BURST',d:'шок-волна через весь экран каждые 9 сек',w:0.7,ok:()=>!P.burst,f:()=>P.burst=true},
  {id:'attack',n:'ATTACK +0.5',d:'пули бьют сильнее на 0.5',w:0.9,ok:()=>P.dmg<2.6,f:()=>P.dmg+=0.5},
- {id:'laser',n:'ЛАЗЕР «СКАЛЬПЕЛЬ» +1',d:'именной пробивающий луч Лисы: толще и сильнее (+энергия), кнопка справа',w:0.8,ok:()=>P.laserLv<3,f:()=>{const first=P.laserLv===0;P.laserLv++;P.laserEnergy=Math.min(100+25*P.laserLv,P.laserEnergy+70);if(first)selectWeapon('laser',true);checkCombos()}},
- {id:'rockets',n:'РАКЕТЫ «СЛАДКИЙ ГНЕВ» +1',d:'именные самонаводящиеся ракеты с меткой захвата: больше и сильнее (+7 ракет)',w:0.8,ok:()=>P.rocketLv<3,f:()=>{const first=P.rocketLv===0;P.rocketLv++;P.rocketAmmo=Math.min(24,P.rocketAmmo+7);if(first)selectWeapon('rocket',true);checkCombos()}},
+ {id:'laser',n:()=>'ЛАЗЕР «СКАЛЬПЕЛЬ» Lv'+(P.laserLv+1),
+  d:()=>P.laserLv===0?'пробивающий луч Лисы: энергия 50, кнопка справа':
+   'энергия '+LASER_ENERGY[P.laserLv]+' → '+LASER_ENERGY[P.laserLv+1]+
+   ': бак больше, луч толще и сильнее, бак полный',
+  w:0.85,ok:()=>P.laserLv<WPN_MAX,
+  f:()=>{const first=P.laserLv===0;P.laserLv++;
+   P.laserEnergy=laserCap(P.laserLv);
+   if(first)selectWeapon('laser',true);checkCombos()}},
+ {id:'rockets',n:()=>'РАКЕТЫ «СЛАДКИЙ ГНЕВ» Lv'+(P.rocketLv+1),
+  d:()=>P.rocketLv===0?'самонаводящиеся ракеты: взрыв R'+blastR(ROCKET_RAD[1])+
+    ' — в основном по одному врагу (+7 ракет)':
+   'радиус взрыва R'+blastR(ROCKET_RAD[P.rocketLv])+' → R'+
+   blastR(ROCKET_RAD[P.rocketLv+1])+
+   ': взрыв захватывает нескольких врагов (+7 ракет)',
+  w:0.85,ok:()=>P.rocketLv<WPN_MAX,
+  f:()=>{const first=P.rocketLv===0;P.rocketLv++;
+   P.rocketAmmo=Math.min(24,P.rocketAmmo+7);
+   if(first)selectWeapon('rocket',true);checkCombos()}},
  /* +1 drone is deliberately rare now: collecting all four is a
     long road, upgrading the ones you have is the main progress */
  {id:'drone',n:'DRONE +1',d:'редкий гость: ещё один дрон-спутник на орбите (максимум 4)',w:0.25,ok:()=>P.drones<4,f:()=>addDrone()},
- {id:'dbullets',n:'ДРОНЫ: ПУЛЬКИ +1',d:'дроны переключаются на пульки: урон и скорострельность растут, цвет выстрелов меняется',w:1,ok:()=>P.drones>0&&P.droneLv<4,f:()=>{P.droneLv++;setDroneMode('bullets')}},
- {id:'dlaser',n:'ДРОНЫ: ЛАЗЕР',d:'дроны стреляют пробивающими лучами по врагам на линии',w:1,ok:()=>P.drones>0&&P.droneMode!=='laser',f:()=>setDroneMode('laser')},
- {id:'drockets',n:'ДРОНЫ: РАКЕТЫ',d:'дроны запускают самонаводящиеся мини-ракеты с меткой захвата и взрывом по площади',w:1,ok:()=>P.drones>0&&P.droneMode!=='rockets',f:()=>setDroneMode('rockets')},
+ {id:'dbullets',n:()=>'ДРОНЫ: БЛАСТЕР Lv'+(P.dBulletLv+1),
+  d:()=>P.dBulletLv+' → '+(P.dBulletLv+1)+
+   ' пули веером с каждого дрона'+(P.droneMode!=='bullets'?' (дроны переключатся на бластер)':''),
+  w:1,ok:()=>P.drones>0&&P.dBulletLv<WPN_MAX,f:()=>upgradeDroneWeapon('bullets')},
+ {id:'dlaser',n:()=>'ДРОНЫ: ЛАЗЕР Lv'+(P.dLaserLv+1),
+  d:()=>(P.dLaserLv===0?'дроны переключатся на лазер: энергия 50, пробивающие лучи':
+   'энергия '+LASER_ENERGY[P.dLaserLv]+' → '+LASER_ENERGY[P.dLaserLv+1]+
+   ': лучи дронов толще и сильнее'+
+   (P.droneMode!=='laser'?' (дроны переключатся на лазер)':'')),
+  w:1,ok:()=>P.drones>0&&P.dLaserLv<WPN_MAX,f:()=>upgradeDroneWeapon('laser')},
+ {id:'drockets',n:()=>'ДРОНЫ: РАКЕТЫ Lv'+(P.dRocketLv+1),
+  d:()=>(P.dRocketLv===0?'дроны переключатся на мини-ракеты: взрыв R'+
+    blastR(D_ROCKET_RAD[1])+' — по одному врагу':
+   'радиус взрыва R'+blastR(D_ROCKET_RAD[P.dRocketLv])+' → R'+
+   blastR(D_ROCKET_RAD[P.dRocketLv+1])+
+   ': мини-ракеты накрывают нескольких'+
+   (P.droneMode!=='rockets'?' (дроны переключатся на ракеты)':'')),
+  w:1,ok:()=>P.drones>0&&P.dRocketLv<WPN_MAX,f:()=>upgradeDroneWeapon('rockets')},
  {id:'dorbit',n:'ДРОНЫ: ОРБИТА +',d:'радиус облёта дронов вокруг Лисы увеличивается — шире поле огня',w:0.95,ok:()=>P.drones>0&&P.droneOrbit<3,f:()=>{P.droneOrbit++;checkCombos()}},
  {id:'dspeed',n:'ДРОНЫ: СКОРОСТЬ ОБЛЁТА +',d:'дроны быстрее кружат вокруг Лисы и чаще выходят на цель',w:0.95,ok:()=>P.drones>0&&P.droneSpeed<3,f:()=>{P.droneSpeed++;checkCombos()}},
  {id:'cross',n:'✚ КРЕСТ «РАССВЕТ» +2',d:'редкий зелёный импульс: крест лучей через весь экран, сканирует и уничтожает',w:0.4,ok:()=>P.crossCharges<4,f:()=>{const first=P.crossLv===0;P.crossLv=1;P.crossCharges=Math.min(5,P.crossCharges+2);if(first)selectWeapon('cross',true)}}] ;
@@ -1555,7 +1621,7 @@ function reset(startLevel,grant){
  P={x:0.14,y:0.5,vx:0,vy:0,lean:0,press:0,recoil:0,hp:100,maxhp:100,speed:0.85,rate:190,guns:1,dmg:1,
   burst:false,burstT:0,fireT:0,rearT:0,inv:0,suit:false,bikePackT:0,
   weapon:'blaster',laserLv:0,laserEnergy:0,laserT:0,laserActive:false,rocketLv:0,rocketAmmo:0,rocketT:0,crossLv:0,crossCharges:0,crossT:0,
-  drones:0,droneLv:1,droneT:0,droneMode:'bullets',droneOrbit:0,droneSpeed:0,
+  drones:0,dBulletLv:1,dLaserLv:0,dRocketLv:0,droneT:0,droneMode:'bullets',droneOrbit:0,droneSpeed:0,
   echo:0,echoT:0,echoWeapon:'blaster',echoFireT:0,echoX:0.14,echoY:0.35,combos:{},
   /* garage capsules + legacy passive slots, filled by applyGarage() */
   suitMax:35,armorMul:1,suitControl:1,regen:0,secondWind:false,
@@ -1565,13 +1631,17 @@ function reset(startLevel,grant){
   echoMul:1,echoDur:8,echoDmgMul:1,rocketMul:1};
  glucose=120;
  if(grant&&level>1){ /* jumping straight to a later level: kit to match */
-  P.guns=Math.min(4,1+Math.floor((level-1)/2));P.dmg=Math.min(2.5,1+Math.floor((level-1)/3));
+  P.guns=Math.min(WPN_MAX,1+Math.floor(level/2));
+  P.dmg=Math.min(2.5,1+Math.floor((level-1)/3));
   P.maxhp=100+(level-1)*16;P.hp=P.maxhp;P.rate=Math.max(125,190-(level-1)*8);
-  if(level>=3){P.laserLv=Math.min(3,Math.floor((level-1)/2));P.laserEnergy=100}
-  if(level>=4){P.rocketLv=Math.min(3,Math.floor((level-2)/2));P.rocketAmmo=10}
+  if(level>=3){P.laserLv=Math.min(WPN_MAX,Math.floor(level/2));
+   P.laserEnergy=laserCap(P.laserLv)}
+  if(level>=4){P.rocketLv=Math.min(WPN_MAX,Math.floor((level-1)/2));
+   P.rocketAmmo=10}
   P.drones=Math.min(3,Math.floor((level-1)/3));P.burst=level>=5;
-  if(level>=5){P.droneMode='laser';P.droneOrbit=1}
-  if(level>=8){P.droneMode='rockets';P.droneSpeed=1;P.droneLv=2}
+  P.dBulletLv=Math.min(WPN_MAX,1+Math.floor((level-1)/3));
+  if(level>=5){P.droneMode='laser';P.droneOrbit=1;P.dLaserLv=2}
+  if(level>=8){P.droneMode='rockets';P.droneSpeed=1;P.dRocketLv=2;P.dLaserLv=3}
   if(level>=7){P.crossLv=1;P.crossCharges=2}}
  applyGarage();
  enemies=[];bullets=[];eb=[];parts=[];rocks=[];packs=[];formations=[];spawnPlan=[];shocks=[];rockets=[];
@@ -1608,7 +1678,8 @@ function nextWave(){wave++;totalWaves++;rocks=[];formations=[];spawnPlan=[];shoc
  loc=newLoc;
  storyPending=wave===1?'intro':(wave===Math.ceil(L.waves/2)?'planet':(locChanged?'loc':null));
  if(currentBoss){spawnLeft=0;
-  const power=P.guns*P.dmg*1000/Math.max(70,P.rate)+P.drones*4+P.laserLv*3+P.rocketLv*3;
+  const power=P.guns*P.dmg*1000/Math.max(70,P.rate)+
+   P.drones*(2+droneLvOf(P.droneMode)*1.6)+P.laserLv*3+P.rocketLv*3;
   const bhp=Math.round((110+60*level)*(1+Math.min(1.5,power/100)));
   const b=mkEnemy(L.boss,1.14,0.5,0,'boss');b.hp=b.maxhp=bhp;b.radialT=3.2;b.escortStage=0;
   enemies.push(b);
@@ -1770,9 +1841,9 @@ function wallPackType(){
  if(P.laserLv===0)pool.push(['laser',18]);else pool.push(['laser',7]);
  if(P.rocketLv===0||P.rocketAmmo<4)pool.push(['rocket',16]);else pool.push(['rocket',6]);
  if(P.drones<4)pool.push(['drone',3]); /* rare: a new drone is an event */
- if(P.drones>0){pool.push(['dbullets',3]);
-  if(P.droneMode!=='laser')pool.push(['dlaser',3]);
-  if(P.droneMode!=='rockets')pool.push(['drockets',3]);
+ if(P.drones>0){if(P.dBulletLv<WPN_MAX)pool.push(['dbullets',3]);
+  if(P.dLaserLv<WPN_MAX)pool.push(['dlaser',3]);
+  if(P.dRocketLv<WPN_MAX)pool.push(['drockets',3]);
   if(P.droneOrbit<3)pool.push(['dorbit',2.5]);
   if(P.droneSpeed<3)pool.push(['dspeed',2.5])}
  pool.push(['health',P.hp<P.maxhp-20?26:8]);
@@ -1839,9 +1910,9 @@ function pickPackType(){
  let pool=[['health',30],['insulin',30],['glucose',16],['glucoseL',9],
   ['laser',P&&P.laserLv===0?12:5],['rocket',P&&(P.rocketLv===0||P.rocketAmmo<4)?10:4],
   ['drone',P&&P.drones<4?2:0],['cross',0.7]]; /* drone +1 and cross: very rare */
- if(P&&P.drones>0){pool.push(['dbullets',2.5]);
-  if(P.droneMode!=='laser')pool.push(['dlaser',2.5]);
-  if(P.droneMode!=='rockets')pool.push(['drockets',2.5]);
+ if(P&&P.drones>0){if(P.dBulletLv<WPN_MAX)pool.push(['dbullets',2.5]);
+  if(P.dLaserLv<WPN_MAX)pool.push(['dlaser',2.5]);
+  if(P.dRocketLv<WPN_MAX)pool.push(['drockets',2.5]);
   if(P.droneOrbit<3)pool.push(['dorbit',2]);
   if(P.droneSpeed<3)pool.push(['dspeed',2])}
  if(P&&P.hp>P.maxhp-10)pool[0][1]=6;
@@ -1878,22 +1949,41 @@ function applyPack(pk){if(lvlStats)lvlStats.packs++;runPacks++;
  if(pk.type==='health'){P.hp=Math.min(P.suit?P.suitMax:P.maxhp,P.hp+22);txt='+22 HP'}
  else if(pk.type==='insulin'){const cut=55+(P.insulinBonus||0);glucose=Math.max(80,glucose-cut);txt='INSULIN −'+cut}
  else if(pk.type==='glucose'){glucose=Math.min(320,glucose+18);score+=120;txt='GLUCOSE +18 · SCORE +120'}
- else if(pk.type==='laser'){const first=P.laserLv===0;if(first)P.laserLv=1;
-  P.laserEnergy=Math.min(100+25*P.laserLv,P.laserEnergy+55);txt='ЛАЗЕР «СКАЛЬПЕЛЬ» Lv'+P.laserLv+' +ЭНЕРГИЯ';
-  if(first)selectWeapon('laser',true)}
- else if(pk.type==='rocket'){const first=P.rocketLv===0;if(first)P.rocketLv=1;
-  P.rocketAmmo=Math.min(24,P.rocketAmmo+5);txt='РАКЕТЫ «СЛАДКИЙ ГНЕВ» +5';
-  if(first)selectWeapon('rocket',true)}
+ else if(pk.type==='laser'){const first=P.laserLv===0;
+  /* a pack refills the tank; picked up with a nearly full tank
+     it instead raises the laser a level (50 → 75 → 120 → …) */
+  if(first){P.laserLv=1;P.laserEnergy=laserCap(1);
+   txt='ЛАЗЕР «СКАЛЬПЕЛЬ» Lv1 · энергия 50';selectWeapon('laser',true)}
+  else if(P.laserLv<WPN_MAX&&P.laserEnergy>=laserCap(P.laserLv)*0.85){
+   P.laserLv++;P.laserEnergy=laserCap(P.laserLv);
+   txt='ЛАЗЕР Lv'+P.laserLv+' · энергия '+laserCap(P.laserLv)+'!';checkCombos()}
+  else{P.laserEnergy=Math.min(laserCap(P.laserLv),P.laserEnergy+40);
+   txt='ЛАЗЕР Lv'+P.laserLv+' ⚡'+Math.round(P.laserEnergy)+'/'+laserCap(P.laserLv)}}
+ else if(pk.type==='rocket'){const first=P.rocketLv===0;
+  if(first){P.rocketLv=1;P.rocketAmmo=Math.min(24,P.rocketAmmo+7);
+   txt='РАКЕТЫ Lv1 · взрыв R'+blastR(ROCKET_RAD[1])+' · +7';
+   selectWeapon('rocket',true)}
+  else if(P.rocketLv<WPN_MAX&&P.rocketAmmo>=18){P.rocketLv++;
+   P.rocketAmmo=Math.min(24,P.rocketAmmo+5);
+   txt='РАКЕТЫ Lv'+P.rocketLv+' · взрыв R'+blastR(ROCKET_RAD[P.rocketLv])+'!';
+   checkCombos()}
+  else{P.rocketAmmo=Math.min(24,P.rocketAmmo+5);
+   txt='РАКЕТЫ Lv'+P.rocketLv+' +5 · взрыв R'+blastR(ROCKET_RAD[P.rocketLv])}}
  else if(pk.type==='cross'){const first=P.crossLv===0;P.crossLv=1;
   P.crossCharges=Math.min(5,P.crossCharges+2);txt='✚ КРЕСТ «РАССВЕТ» ×'+P.crossCharges;
   selectWeapon('cross',true);
   banner={txt:'✚ КРЕСТ «РАССВЕТ» — ТВОЙ!',t:2};beep(520,1560,0.35,0.06,'sawtooth')}
  else if(pk.type==='drone'){addDrone();txt='DRONE ×'+P.drones+' — РЕДКАЯ НАХОДКА!'}
- else if(pk.type==='dbullets'){if(P.droneLv<4)P.droneLv++;setDroneMode('bullets');txt='ДРОНЫ: ПУЛЬКИ Lv'+P.droneLv}
- else if(pk.type==='dlaser'){setDroneMode('laser');txt='ДРОНЫ: ЛАЗЕР!'}
- else if(pk.type==='drockets'){setDroneMode('rockets');txt='ДРОНЫ: РАКЕТЫ!'}
- else if(pk.type==='dorbit'){P.droneOrbit++;checkCombos();txt='ДРОНЫ: ОРБИТА +'+P.droneOrbit}
- else if(pk.type==='dspeed'){P.droneSpeed++;checkCombos();txt='ДРОНЫ: СКОРОСТЬ +'+P.droneSpeed}
+ else if(pk.type==='dbullets'){const lv=upgradeDroneWeapon('bullets');
+  txt='ДРОНЫ: БЛАСТЕР Lv'+lv+' · '+droneStat('bullets')}
+ else if(pk.type==='dlaser'){const lv=upgradeDroneWeapon('laser');
+  txt='ДРОНЫ: ЛАЗЕР Lv'+lv+' · '+droneStat('laser')}
+ else if(pk.type==='drockets'){const lv=upgradeDroneWeapon('rockets');
+  txt='ДРОНЫ: РАКЕТЫ Lv'+lv+' · '+droneStat('rockets')}
+ else if(pk.type==='dorbit'){P.droneOrbit=Math.min(3,P.droneOrbit+1);
+  checkCombos();txt='ДРОНЫ: ОРБИТА +'+P.droneOrbit}
+ else if(pk.type==='dspeed'){P.droneSpeed=Math.min(3,P.droneSpeed+1);
+  checkCombos();txt='ДРОНЫ: СКОРОСТЬ +'+P.droneSpeed}
  else if(pk.type==='bike'){restoreBike();txt='БАЙК СНОВА ТВОЙ!'}
  else{glucose=Math.min(320,glucose+38);score+=300;txt='GLUCOSE +38 · SCORE +300'}
  addEcho(1); /* pickups feed the echo clone */
@@ -2221,7 +2311,7 @@ function openCrate(){
   <p>Выбери одно улучшение — оно действует до конца забега. Счёт ${score} · +● ${crateReward} уже в гараже.</p></div>
   <div class="crate-cards">`+
  cratePool.map(u=>`<button class="upcard" onclick="take(${UPS.indexOf(u)})">
-   <span class="uicon">${UP_ICONS[u.id]||'✦'}</span><b>${u.n}</b><small>${u.d}</small>${hint(u)}</button>`).join('')+
+   <span class="uicon">${UP_ICONS[u.id]||'✦'}</span><b>${typeof u.n==='function'?u.n():u.n}</b><small>${typeof u.d==='function'?u.d():u.d}</small>${hint(u)}</button>`).join('')+
  `</div></div></div>`}
 function take(i){audio();ensureControls();clearTimeout(crateTimer);crateSeq++;cratePool=[];UPS[i].f();
  if(pendingLevel){pendingLevel=false;flyOut(()=>({card:levelComplete}))}
@@ -2322,10 +2412,20 @@ const MIKO_SVG=`<svg viewBox="0 0 160 160" role="img" aria-label="Пёс-опе�
    Protocol / Objectives / Instructions before every level. */
 function showBriefing(){state='story';locBanner=false;ov.className='';ov.style.display='flex';
  const L=LEVELS[level-1],info=BOSS_INFO[level-1],cw=carrierForLevel();
+ const wpnLv={blaster:'Lv'+P.guns+' · '+P.guns+' пули веером',
+  laser:'Lv'+P.laserLv+' · энергия '+laserCap(P.laserLv),
+  rocket:'Lv'+P.rocketLv+' · взрыв R'+blastR(ROCKET_RAD[Math.max(1,P.rocketLv)]),
+  cross:'×'+P.crossCharges+' зарядов'};
  const loadout=['blaster','laser','rocket','cross'].map(w=>{
   const un=weaponUnlocked(w);
-  return (un?'▸ ':'▹ ')+'<b style="color:'+WEAPON_INFO[w].col+'">'+WEAPON_INFO[w].name+'</b> — '+
-   (un?WEAPON_INFO[w].desc:'ещё не найден')}).join('<br>');
+  return (un?'▸ ':'▹ ')+'<b style="color:'+WEAPON_INFO[w].col+'">'+
+   WEAPON_INFO[w].name+(un?' '+wpnLv[w]:'')+'</b> — '+
+   (un?WEAPON_INFO[w].desc:'ещё не найден')}).join('<br>')+
+  (P.drones>0?'<br>▸ <b style="color:#39ff88">ДРОНЫ ×'+P.drones+'</b> — '+
+   DRONE_MODES[P.droneMode].n+' Lv'+droneLvOf(P.droneMode)+' · '+
+   droneStat(P.droneMode)+
+   ' (бластер Lv'+P.dBulletLv+', лазер Lv'+P.dLaserLv+
+   ', ракеты Lv'+P.dRocketLv+')':'');
  ov.innerHTML=`<div class="card briefcard"><div class="brief">
  <div class="miko">${MIKO_SVG}<b>МИКО</b><small>оператор на связи</small></div>
  <div class="bmain">
@@ -2465,9 +2565,9 @@ let fireHeld=false,firePointers=new Set(),mouseHeld=false,fireTapUntil=0;
    name and a character. The name pops up on pickup and on every
    switch, sits in the status pill and in Miko's briefing. */
 const WEAPON_INFO={
- blaster:{name:'ИНСУЛИН-БЛАСТЕР',desc:'верный ствол: каждое попадание снижает сахар',col:'#ffd23f'},
- laser:{name:'ЛАЗЕР «СКАЛЬПЕЛЬ»',desc:'пробивающий луч, режет формации насквозь',col:'#8be9ff'},
- rocket:{name:'РАКЕТЫ «СЛАДКИЙ ГНЕВ»',desc:'самонаводящиеся, с взрывом по площади',col:'#ff9a4d'},
+ blaster:{name:'ИНСУЛИН-БЛАСТЕР',desc:'верный ствол: Lv1–5 — от 1 до 5 пуль веером, каждое попадание снижает сахар',col:'#ffd23f'},
+ laser:{name:'ЛАЗЕР «СКАЛЬПЕЛЬ»',desc:'пробивающий луч: энергия 50 → 75 → 120 → 180 → 260, режет формации и раскалывает астероиды',col:'#8be9ff'},
+ rocket:{name:'РАКЕТЫ «СЛАДКИЙ ГНЕВ»',desc:'самонаводящиеся: радиус взрыва растёт с уровнем — от одного врага до всей формации',col:'#ff9a4d'},
  cross:{name:'КРЕСТ «РАССВЕТ»',desc:'редкий импульс: крест лучей через весь экран',col:'#39ff88'},
  echo:{name:'ЭХО-ЛИСА',desc:'клон из соседней реальности на 8 секунд',col:'#c6a8ff'},
  drone:{name:'ДРОН-СПУТНИК',desc:'орбитальный помощник на твоей частоте',col:'#39ff88'}};
@@ -2491,7 +2591,7 @@ function selectWeapon(w,announce){
 let weaponsSig='';
 function syncWeapons(){
  const box=document.getElementById('weapons');if(!box||!P)return;
- const sig=[P.weapon,P.laserLv,Math.round(P.laserEnergy),P.rocketLv,P.rocketAmmo,
+ const sig=[P.weapon,P.guns,P.laserLv,Math.round(P.laserEnergy),P.rocketLv,P.rocketAmmo,
   P.crossLv,P.crossCharges,P.suit?1:0,Math.round(P.echo),P.echoT>0?Math.ceil(P.echoT):0].join('|');
  if(sig===weaponsSig)return;weaponsSig=sig;
  box.querySelectorAll('.wbtn').forEach(b=>{
@@ -2502,8 +2602,9 @@ function syncWeapons(){
   b.classList.toggle('suitdim',!!P.suit&&w!=='blaster');
   const badge=b.querySelector('.wbadge');
   let txt='';
-  if(w==='laser')txt='⚡'+Math.round(P.laserEnergy);
-  else if(w==='rocket')txt='×'+P.rocketAmmo;
+  if(w==='blaster')txt='Lv'+P.guns+' ×'+P.guns;
+  else if(w==='laser')txt='Lv'+P.laserLv+' ⚡'+Math.round(P.laserEnergy);
+  else if(w==='rocket')txt='Lv'+P.rocketLv+' ×'+P.rocketAmmo;
   else if(w==='cross')txt='×'+P.crossCharges;
   else if(w==='echo')txt=P.echoT>0?Math.ceil(P.echoT)+'с':Math.round(P.echo)+'%';
   badge.textContent=txt;badge.style.display=txt?'':'none';
@@ -2562,6 +2663,88 @@ function explode(x,y,type,big){
 function sparks(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=0.1+Math.random()*0.3;
  parts.push({kind:'chunk',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0.3,max:0.3,c,s:2.4})}}
 function popup(x,y,txt,c){parts.push({kind:'text',x,y,vy:-0.09,l:0.85,max:0.85,txt,c:c||'#ffd23f'})}
+/* ===== Asteroid debris, by weapon =====
+   Blaster bullets chip little pieces off the surface; the laser
+   heats the rock until it glows and then splits it into two
+   halves along the beam; a rocket shatters it into many small
+   shards thrown outward by the blast. Debris is visual only
+   (balance untouched): each piece has velocity, spin and drag,
+   bounces off the top/bottom of the field and off other
+   asteroids, and cools as it flies. Counts are capped so a
+   phone never chokes on particles. */
+const ROCK_COLS=['#c97a4a','#b5663a','#d98d55','#8a4a26','#e0a458'];
+function rockDebrisCount(){let n=0;
+ for(const p of parts)if(p.kind==='rockshard'||p.kind==='rockhalf')n++;
+ return n}
+function spawnRockPiece(kind,x,y,vx,vy,size,heat,life){
+ if(rockDebrisCount()>110)return;
+ const nv=kind==='rockhalf'?7:5+Math.floor(Math.random()*3),pts=[];
+ for(let i=0;i<nv;i++){const a=i/nv*Math.PI*2;
+  pts.push([Math.cos(a),Math.sin(a),0.68+Math.random()*0.42])}
+ parts.push({kind,x,y,vx,vy,size,pts,heat:heat||0,
+  c:ROCK_COLS[Math.floor(Math.random()*ROCK_COLS.length)],
+  rot:Math.random()*Math.PI*2,vr:(Math.random()-0.5)*(kind==='rockhalf'?3.2:9),
+  l:life,max:life})}
+/* little chips knocked off an impact point, flying back and aside */
+function chipRock(r,x,y,dirx,diry,n,power,heat){
+ if(parts.length>430)return;
+ for(let i=0;i<n;i++){
+  const a=Math.atan2(diry,dirx)+(Math.random()-0.5)*1.9;
+  const v=(0.05+Math.random()*0.16)*(power||1);
+  spawnRockPiece('rockshard',x,y,
+   Math.cos(a)*v+(r.vx||0)*0.5,Math.sin(a)*v*0.72+(r.vy||0)*0.5,
+   0.006+Math.random()*0.009,heat||0,0.8+Math.random()*0.7)}}
+/* the laser cooks the rock: heat builds while the beam holds,
+   glows in the draw, and decides how hot the halves fly apart */
+function heatRock(r,amount,beamAng){
+ r.heat=Math.min(1,(r.heat||0)+amount);r.heatT=0.45;
+ r.lastHit='laser';r.beamAng=beamAng||0;
+ if(Math.random()<0.5) /* a molten droplet drips off the cut */
+  spawnRockPiece('rockshard',r.x-r.r*0.7,r.y+(Math.random()-0.5)*r.r,
+   -0.03-Math.random()*0.05,(Math.random()-0.5)*0.08,
+   0.004+Math.random()*0.005,1,0.55+Math.random()*0.4)}
+function breakRock(r){
+ const src=r.lastHit||'blaster',big=(r.scale||1)>1.15;
+ const baseVx=(r.vx||0)*0.7,baseVy=(r.vy||0)*0.7;
+ if(src==='laser'){
+  /* split in two along the beam: the halves part perpendicular
+     to it, cut faces glowing, slow spin, a few embers */
+  const a=r.beamAng||0,px=-Math.sin(a),py=Math.cos(a)*0.72;
+  for(const s of[-1,1])
+   spawnRockPiece('rockhalf',r.x+px*s*r.r*0.34,r.y+py*s*r.r*0.34,
+    baseVx+px*s*0.075,baseVy+py*s*0.11,
+    r.r*(big?1.02:0.95),Math.max(0.75,r.heat||0),2.1);
+  for(let i=0;i<7;i++){const t=(Math.random()-0.5)*2;
+   spawnRockPiece('rockshard',r.x+Math.cos(a)*t*r.r,r.y+Math.sin(a)*t*r.r*0.72,
+    baseVx+px*(Math.random()-0.5)*0.22,baseVy+py*(Math.random()-0.5)*0.3,
+    0.005+Math.random()*0.008,1,0.7+Math.random()*0.6)}
+  parts.push({kind:'flash',x:r.x,y:r.y,l:0.18,max:0.18,r:r.r*1.5,c:'#ffb03d'});
+  sparks(r.x,r.y,'#ffb03d',12);noise(0.3,0.07);
+  beep(880,220,0.32,0.045,'sawtooth')}
+ else if(src==='rocket'){
+  /* shattered: many small shards, fast, thrown away from the
+     blast centre, some still glowing from the explosion */
+  const n=big?22:15,bx=r.boomX!==undefined?r.boomX:r.x-0.05,
+   by=r.boomY!==undefined?r.boomY:r.y;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2;
+   const away=Math.atan2((r.y-by)*1.4,r.x-bx);
+   const dir=a*0.45+away*0.55,v=0.14+Math.random()*0.38;
+   spawnRockPiece('rockshard',r.x+(Math.random()-0.5)*r.r,
+    r.y+(Math.random()-0.5)*r.r*0.8,
+    Math.cos(dir)*v+baseVx,Math.sin(dir)*v*0.72+baseVy,
+    0.005+Math.random()*0.011,Math.random()<0.45?0.9:0.25,
+    1+Math.random()*0.9)}
+  sparks(r.x,r.y,'#e0a458',10)}
+ else{
+  /* blaster / cross / burst / collision: honest chunks */
+  const n=src==='blaster'?(big?9:7):11;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,
+   v=0.06+Math.random()*0.22;
+   spawnRockPiece('rockshard',r.x,r.y,
+    Math.cos(a)*v+baseVx,Math.sin(a)*v*0.72+baseVy,
+    0.008+Math.random()*0.013,src==='cross'?0.35:0,1.1+Math.random()*0.8)}
+  explode(r.x,r.y,'asteroid',big)}
+ parts.push({kind:'flash',x:r.x,y:r.y,l:0.2,max:0.2,r:0.075})}
 /* Glucose balance, Vladimir's logic: Lisa destroys sugar, so hits
    and kills lower glucose; enemies let through and hits taken
    raise it; cubes pay score at sugar's price. The first time each
@@ -2660,9 +2843,13 @@ function acquireTarget(x,y){
  return tgt}
 function rocketBoom(r){
  const mini=!!r.mini;
- let rad=mini?0.058:0.098+P.rocketLv*0.016;
- if(mini&&P.combos.swarm)rad*=1.45;
- const dmg=(mini?(r.dmg||2):(3+P.rocketLv*2)*(P.rocketMul||1))*(P.weaponMul||1);
+ /* blast radius and damage come from the rocket's own level:
+    Lisa's R8 → R19, the drones' mini R3 → R14 */
+ let rad=r.rad||(mini?D_ROCKET_RAD[Math.max(1,P.dRocketLv)]
+  :ROCKET_RAD[Math.max(1,P.rocketLv)]);
+ if(r.drone&&P.combos.swarm)rad*=1.45;
+ const dmg=(r.dmg||(mini?D_ROCKET_DMG[Math.max(1,P.dRocketLv)]
+  :ROCKET_DMG[Math.max(1,P.rocketLv)]*(P.rocketMul||1)))*(P.weaponMul||1);
  /* A proper rocket explosion, in layers: white-hot core and a
     big fireball, a dozen radiating spikes, two shock rings, a
     wash of orange light over the whole screen, tumbling shards,
@@ -2703,9 +2890,15 @@ function rocketBoom(r){
   if(d<rad+e.r){e.hp-=d<rad*0.55?dmg:Math.ceil(dmg/2);e.flash=0.12;caught++;
    e.kx=Math.max(-0.04,Math.min(0.04,e.kx+(e.x>=r.x?0.016:-0.01)));
    sparks(e.x,e.y,'#ffd23f',6)}}
- if(caught){gluHit(Math.min(mini?1:3,caught*(mini?0.5:1)));if(!mini)statHit()}
+ if(caught){gluHit(Math.min(mini?1:3,caught*(mini?0.5:1)));if(!mini)statHit();
+  if(caught>=3)popup(r.x,Math.max(0.08,r.y-0.07),
+   'ВЗРЫВ ×'+caught+'!','#ff9a4d')}
  for(const rk of rocks){const d=Math.hypot(rk.x-r.x,(rk.y-r.y)*1.4);
-  if(d<rad+rk.r){rk.hp-=d<rad*0.55?dmg:Math.ceil(dmg/2);rk.flash=0.12;rk.byEnemy=false;
+  if(d<rad+rk.r){rk.hp-=d<rad*0.55?dmg:Math.ceil(dmg/2);rk.flash=0.12;
+   rk.byEnemy=false;rk.lastHit='rocket';rk.boomX=r.x;rk.boomY=r.y;
+   /* even a surviving asteroid sheds shards to the blast */
+   chipRock(rk,rk.x-rk.r*0.5,rk.y,rk.x-r.x,(rk.y-r.y)*1.4,
+    mini?3:5,1.7,0.7);
    if(!rk.wall&&!rk.maze){ /* the blast throws asteroids outward */
     rk.vx=Math.max(-0.45,Math.min(0.45,rk.vx+(rk.x-r.x)*1.6));
     rk.vy=Math.max(-0.35,Math.min(0.35,rk.vy+(rk.y-r.y)*1.1));
@@ -2738,7 +2931,7 @@ function triggerCross(){
   sparks(e.x,fx.y,'#39ff88',8)}
  if(crossHits){gluHit(Math.min(4,crossHits));statHit()}
  for(const rk of rocks)if(Math.abs(rk.y-fx.y)<rk.r+0.038){
-  rk.hp-=7*(P.weaponMul||1);rk.flash=0.14;rk.byEnemy=false;sparks(rk.x,fx.y,'#39ff88',6)}
+  rk.hp-=7*(P.weaponMul||1);rk.flash=0.14;rk.byEnemy=false;rk.lastHit='cross';sparks(rk.x,fx.y,'#39ff88',6)}
  for(const b of eb)if(Math.abs(b.y-fx.y)<0.045)killEb(b,5)
  popup(P.x,P.y-0.095,'✚ КРЕСТ-ЛАЗЕР!','#39ff88');
  sparks(P.x,P.y,'#39ff88',24);
@@ -2756,6 +2949,23 @@ function update(dt){
  if(banner){banner.t-=dt;if(banner.t<=0)banner=null}
  trauma=Math.max(0,trauma-dt*1.7);dmgFlash=Math.max(0,dmgFlash-dt*1.9);
  for(const p of parts){p.l-=dt;
+  if(p.kind==='rockshard'||p.kind==='rockhalf'){
+   /* debris physics: drag, spin decay, cooling, bounce off the
+      field's top/bottom and off surviving asteroids */
+   const drag=Math.exp(-(p.kind==='rockhalf'?0.55:0.9)*dt);
+   p.vx*=drag;p.vy*=drag;p.vr*=Math.exp(-0.7*dt);
+   p.heat=Math.max(0,(p.heat||0)-dt*0.55);
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+   const m=p.size*0.7;
+   if(p.y<m){p.y=m;p.vy=Math.abs(p.vy)*0.55;p.vr+=(Math.random()-0.5)*2}
+   else if(p.y>1-m){p.y=1-m;p.vy=-Math.abs(p.vy)*0.55;p.vr+=(Math.random()-0.5)*2}
+   for(const r of rocks){
+    const dx=p.x-r.x,dy=(p.y-r.y)*1.4,d=Math.hypot(dx,dy),rr=r.r+m;
+    if(d>0.0001&&d<rr){const nx=dx/d,ny=dy/d;
+     p.x=r.x+nx*rr;p.y=r.y+ny*rr/1.4;
+     const vn=p.vx*nx+p.vy*1.4*ny;
+     if(vn<0){p.vx-=1.45*vn*nx;p.vy-=1.45*vn*ny/1.4;
+      p.vx*=0.72;p.vy*=0.72;p.vr+=(Math.random()-0.5)*3.5}}}}
   if(p.kind==='chunk'||p.kind==='shard'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=0.35*dt;p.vx*=0.985;
    if(p.rot!==undefined)p.rot+=p.vr*dt}
   if(p.kind==='exhaust'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.94;p.vy*=0.96}
@@ -2833,9 +3043,10 @@ function update(dt){
  const firing=OPT.autofire||fireHeld||keys[' ']||mouseHeld||performance.now()<fireTapUntil;
  const effWeapon=P.suit?'blaster':P.weapon;
  if(firing&&effWeapon==='blaster'&&P.fireT<=0){P.fireT=P.suit?240:P.rate;P.recoil=1;
-  const gunsNow=P.suit?1:P.guns;
-  for(let i=0;i<gunsNow;i++){const off=(i-(gunsNow-1)/2)*0.022;
-   bullets.push({x:P.x+(P.suit?0.031:0.037),y:P.y+0.004+off,vx:0.92,vy:off*1.2,dmg:P.suit?1:P.dmg})}
+  const gunsNow=P.suit?1:P.guns; /* blaster Lv = bullets in the fan */
+  for(let i=0;i<gunsNow;i++){const off=(i-(gunsNow-1)/2)*0.019;
+   bullets.push({x:P.x+(P.suit?0.031:0.037),y:P.y+0.004+off,vx:0.92,
+    vy:off*1.55,dmg:P.suit?1:P.dmg,s:1+(gunsNow-1)*0.09})}
   statShot(gunsNow);
   /* legacy proc slots (stay at zero) */
   if(!P.suit&&P.tripleChance&&Math.random()<P.tripleChance)
@@ -2854,26 +3065,31 @@ function update(dt){
   for(const e of enemies)if(e.x<P.x-0.02){const d=Math.hypot(P.x-e.x,(P.y-e.y)*1.4);if(d<bd){bd=d;tgt=e}}
   if(tgt){P.rearT=240/(P.rearMul||1);const dx=tgt.x-P.x,dy=tgt.y-P.y,d=Math.hypot(dx,dy)||1;
    bullets.push({x:P.x-0.017,y:P.y,vx:dx/d*0.92,vy:dy/d*0.92,dmg:(P.rearMul||1)})}}
- /* laser: continuous piercing beam while firing, drains energy */
+ /* laser: continuous piercing beam while firing; the energy
+    tank is the level — 50, 75, 120, 180, 260 — and a bigger
+    tank also means a thicker, harder beam */
  P.laserActive=false;
  if(P.laserLv>0&&!(firing&&effWeapon==='laser'))
-  P.laserEnergy=Math.min(100+25*P.laserLv,P.laserEnergy+dt*(P.combos.resonance?6:3));
+  P.laserEnergy=Math.min(laserCap(P.laserLv),
+   P.laserEnergy+dt*(P.combos.resonance?8:4));
  if(firing&&effWeapon==='laser'&&!P.suit&&P.laserLv>0&&P.laserEnergy>0){
   P.laserActive=true;
-  P.laserEnergy=Math.max(0,P.laserEnergy-dt*Math.max(5,10-P.laserLv));
+  P.laserEnergy=Math.max(0,P.laserEnergy-dt*(9+P.laserLv));
   P.laserT+=dt;
-  const beamY=P.y+0.004,half=0.012+P.laserLv*0.006;
+  const beamY=P.y+0.004,half=0.013+P.laserLv*0.005;
+  const ldmg=LASER_DMG[P.laserLv]*(P.weaponMul||1);
   while(P.laserT>=0.14){P.laserT-=0.14;statShot(1);
    let laserHit=false,laserAny=false;
    for(const e of enemies)if(e.x>P.x+0.02&&Math.abs(e.y-beamY)<e.r+half){
-    e.hp-=P.laserLv*0.85*(P.weaponMul||1)*(e.type==='ram'?0.45:1);e.flash=0.08;laserHit=true;laserAny=true;sparks(e.x,beamY,'#8be9ff',3)}
+    e.hp-=ldmg*(e.type==='ram'?0.45:1);e.flash=0.08;laserHit=true;laserAny=true;sparks(e.x,beamY,'#8be9ff',3)}
    if(laserHit)gluHit(1);
    for(const rk of rocks)if(rk.x>P.x+0.02&&Math.abs(rk.y-beamY)<rk.r+half){
-    rk.hp-=P.laserLv*0.85*(P.weaponMul||1);rk.flash=0.08;rk.byEnemy=false;laserAny=true;
+    rk.hp-=ldmg;rk.flash=0.08;rk.byEnemy=false;laserAny=true;
+    heatRock(rk,0.16+P.laserLv*0.05,0); /* the rock cooks, then splits */
     if(!rk.wall&&!rk.maze){rk.vx=Math.min(0.35,rk.vx+0.014);rk.pushT=Math.max(rk.pushT||0,1.6)}
-    sparks(rk.x,beamY,'#8be9ff',3)}
+    sparks(rk.x-rk.r*0.6,beamY,'#ffb03d',3)}
    for(const b of eb)if(b.x>P.x+0.02&&Math.abs(b.y-beamY)<half+0.02){
-    b.hp=ebHp(b)-P.laserLv*0.85*(P.weaponMul||1);laserAny=true;
+    b.hp=ebHp(b)-ldmg;laserAny=true;
     if(b.hp<=0)killEb(b,10);else sparks(b.x,beamY,'#8be9ff',4)}
    if(laserAny)statHit()}
   if(P.laserEnergy<=0){popup(P.x,P.y-0.085,'ЛАЗЕР: ЭНЕРГИЯ КОНЧИЛАСЬ','#8be9ff');
@@ -2882,12 +3098,16 @@ function update(dt){
  /* rockets: homing, splash damage, ammo from packs */
  P.rocketT-=dt;
  if(firing&&effWeapon==='rocket'&&!P.suit&&P.rocketLv>0&&P.rocketAmmo>0&&P.rocketT<=0){
-  P.rocketT=Math.max(0.4,0.8-P.rocketLv*0.08);P.rocketAmmo--;statShot(1);
+  P.rocketT=Math.max(0.38,0.78-P.rocketLv*0.07);P.rocketAmmo--;statShot(1);
   rockets.push({x:P.x+0.032,y:P.y-0.012,vx:0.35,vy:-0.12,t:0,
+   rad:ROCKET_RAD[P.rocketLv],dmg:ROCKET_DMG[P.rocketLv]*(P.rocketMul||1),
+   size:0.85+P.rocketLv*0.16,
    tgt:acquireTarget(P.x+0.032,P.y-0.012)});
-  if(P.combos.swarm&&Math.random()<0.5)
+  if(P.combos.swarm&&Math.random()<0.5){
+   const dl=Math.max(1,P.dRocketLv);
    rockets.push({x:P.x+0.032,y:P.y+0.03,vx:0.3,vy:0.14,t:0,mini:true,
-    dmg:2+Math.floor(P.droneLv/2),tgt:acquireTarget(P.x,P.y+0.03)});
+    drone:true,rad:D_ROCKET_RAD[dl]*1.15,dmg:D_ROCKET_DMG[dl],
+    size:0.8+dl*0.14,tgt:acquireTarget(P.x,P.y+0.03)})}
   beep(300,900,0.18,0.03,'sawtooth');
   if(P.rocketAmmo<=0){popup(P.x,P.y-0.085,'РАКЕТЫ КОНЧИЛИСЬ','#ff9a4d');
    selectWeapon('blaster',false)}}
@@ -2906,7 +3126,7 @@ function update(dt){
     sparks(e.x,e.y,'#39ff88',7)}}
   for(const rk of rocks){
    if((rk.x>fx.prevR&&rk.x<=frontR)||(rk.x<fx.prevL&&rk.x>=frontL)){
-    rk.hp-=7*(P.weaponMul||1);rk.flash=0.14;rk.byEnemy=false;sparks(rk.x,rk.y,'#39ff88',5)}}
+    rk.hp-=7*(P.weaponMul||1);rk.flash=0.14;rk.byEnemy=false;rk.lastHit='cross';sparks(rk.x,rk.y,'#39ff88',5)}}
   for(const b of eb)
    if((b.x>fx.prevR&&b.x<=frontR)||(b.x<fx.prevL&&b.x>=frontL))killEb(b,5)
   fx.prevR=frontR;fx.prevL=frontL;fx.frontR=frontR;fx.frontL=frontL}
@@ -2928,32 +3148,41 @@ function update(dt){
   if(!boom)for(const rk of rocks)if(Math.hypot(rk.x-r.x,(rk.y-r.y)*1.4)<rk.r){boom=true;break}
   if(boom){r.dead=true;rocketBoom(r)}}
  rockets=rockets.filter(r=>!r.dead);
- /* drones orbit and fight on their own (disabled in the suit):
-    bullets / piercing laser beams / homing mini-rockets */
+ /* drones orbit and fight on their own (disabled in the suit).
+    Each drone weapon has its own level, like Lisa's: blaster
+    1–5 bullets fanned from every drone, laser energy
+    50–260 (thicker, harder beams), mini-rockets whose blast
+    grows from one enemy to the whole knot. */
  P.droneT-=dt;
  if(!P.suit&&P.drones>0&&P.droneT<=0){
-  const tt=performance.now()/1000;
-  P.droneT=P.droneMode==='rockets'?1.7:P.droneMode==='laser'?0.5:
-   Math.max(0.26,0.55-(P.droneLv-1)*0.06);
+  const tt=performance.now()/1000,dlv=droneLvOf(P.droneMode);
+  P.droneT=P.droneMode==='rockets'?1.85-dlv*0.14:
+   P.droneMode==='laser'?0.55-dlv*0.035:0.5+dlv*0.045;
   for(let i=0;i<P.drones;i++){const dp=dronePos(i,tt);
    let tgt=null,bd=0.72;
    for(const e of enemies){const d=Math.hypot(e.x-dp.x,(e.y-dp.y)*1.4);if(d<bd){bd=d;tgt=e}}
    if(!tgt)continue;
    if(P.droneMode==='laser'){
-    const dmg=1+Math.floor(P.droneLv/2)+(P.combos.resonance?1:0);
-    droneBeams.push({x1:dp.x,y1:dp.y,x2:tgt.x,y2:tgt.y,t:0.17,max:0.17});
-    for(const e of enemies)if(segDist(e.x,e.y,dp.x,dp.y,tgt.x,tgt.y)<e.r+0.012){
+    const dmg=D_LASER_DMG[dlv]+(P.combos.resonance?0.8:0);
+    const beamAng=Math.atan2((tgt.y-dp.y)*1.4,tgt.x-dp.x);
+    droneBeams.push({x1:dp.x,y1:dp.y,x2:tgt.x,y2:tgt.y,t:0.17,max:0.17,
+     w:2+dlv*1.7});
+    for(const e of enemies)if(segDist(e.x,e.y,dp.x,dp.y,tgt.x,tgt.y)<e.r+0.006+dlv*0.004){
      e.hp-=dmg;e.flash=0.1;gluHit(0.5);sparks(e.x,e.y,'#8be9ff',4)}
     for(const rk of rocks)if(segDist(rk.x,rk.y,dp.x,dp.y,tgt.x,tgt.y)<rk.r){
-     rk.hp-=dmg;rk.flash=0.1}
+     rk.hp-=dmg;rk.flash=0.1;rk.byEnemy=false;
+     heatRock(rk,0.14+dlv*0.05,beamAng)}
     beep(1250,700,0.07,0.012)}
    else if(P.droneMode==='rockets'){
     rockets.push({x:dp.x,y:dp.y,vx:0.3,vy:(i%2?0.12:-0.12),t:0,mini:true,
-     dmg:2+Math.floor(P.droneLv/2),tgt});
+     drone:true,rad:D_ROCKET_RAD[dlv],dmg:D_ROCKET_DMG[dlv],
+     size:0.8+dlv*0.14,tgt});
     beep(360,880,0.14,0.02,'sawtooth')}
-   else{const dx=tgt.x-dp.x,dy=tgt.y-dp.y,d=Math.hypot(dx,dy)||1;
-    bullets.push({x:dp.x,y:dp.y,vx:dx/d*0.95,vy:dy/d*0.95,dmg:P.droneLv,
-     col:['#39ff88','#baffd9','#ffd23f','#ff9a4d'][Math.min(3,P.droneLv-1)]})}}}
+   else{const base=Math.atan2(tgt.y-dp.y,tgt.x-dp.x);
+    for(let j=0;j<dlv;j++){
+     const a=base+(j-(dlv-1)/2)*0.085;
+     bullets.push({x:dp.x,y:dp.y,vx:Math.cos(a)*0.95,vy:Math.sin(a)*0.95,
+      dmg:D_BULLET_DMG[dlv],col:D_BULLET_COL[dlv],s:0.9+dlv*0.1})}}}}
  for(const bm of droneBeams)bm.t-=dt;
  droneBeams=droneBeams.filter(bm=>bm.t>0);
  /* orbital shield combo: drones knock enemy shots out of the air */
@@ -2969,16 +3198,26 @@ function update(dt){
   P.echoFireT-=dt;
   if(P.echoFireT<=0){
    if(P.echoWeapon==='laser'){P.echoFireT=0.5;
-    droneBeams.push({x1:P.echoX+0.035,y1:P.echoY,x2:1.05,y2:P.echoY,t:0.18,max:0.18,echo:true});
-    for(const e of enemies)if(e.x>P.echoX&&Math.abs(e.y-P.echoY)<e.r+0.02){
-     e.hp-=2*(P.echoDmgMul||1);e.flash=0.1;gluHit(0.5);sparks(e.x,P.echoY,'#c6a8ff',4)}
+    const elv=Math.max(1,P.laserLv);
+    droneBeams.push({x1:P.echoX+0.035,y1:P.echoY,x2:1.05,y2:P.echoY,
+     t:0.18,max:0.18,echo:true,w:2+elv*1.7});
+    for(const e of enemies)if(e.x>P.echoX&&Math.abs(e.y-P.echoY)<e.r+0.014+elv*0.004){
+     e.hp-=LASER_DMG[elv]*1.6*(P.echoDmgMul||1);e.flash=0.1;gluHit(0.5);
+     sparks(e.x,P.echoY,'#c6a8ff',4)}
+    for(const rk of rocks)if(rk.x>P.echoX&&Math.abs(rk.y-P.echoY)<rk.r+0.02){
+     rk.hp-=LASER_DMG[elv]*1.6*(P.echoDmgMul||1);rk.flash=0.1;
+     rk.byEnemy=false;heatRock(rk,0.2,0)}
     beep(1100,600,0.09,0.02)}
    else if(P.echoWeapon==='rocket'){P.echoFireT=1.1;
+    const elv=Math.max(1,P.rocketLv);
     rockets.push({x:P.echoX+0.032,y:P.echoY,vx:0.35,vy:-0.08,t:0,mini:true,
-     dmg:3*(P.echoDmgMul||1),tgt:acquireTarget(P.echoX,P.echoY)})}
+     rad:ROCKET_RAD[elv]*0.72,dmg:ROCKET_DMG[elv]*0.55*(P.echoDmgMul||1),
+     size:0.8+elv*0.14,tgt:acquireTarget(P.echoX,P.echoY)})}
    else{P.echoFireT=0.24;
-    for(const off of[-0.014,0.014])
-     bullets.push({x:P.echoX+0.037,y:P.echoY+off,vx:0.92,vy:off*1.4,dmg:P.dmg*(P.echoDmgMul||1),col:'#c6a8ff'});
+    const n=Math.min(3,P.guns);
+    for(let j=0;j<n;j++){const off=(j-(n-1)/2)*0.02;
+     bullets.push({x:P.echoX+0.037,y:P.echoY+off,vx:0.92,vy:off*1.5,
+      dmg:P.dmg*(P.echoDmgMul||1),col:'#c6a8ff'})}
     beep(840,420,0.05,0.014)}}}
  /* guaranteed bike pack while in the suit */
  if(P.suit){P.bikePackT-=dt;
@@ -3006,7 +3245,7 @@ function update(dt){
     e.kx=Math.min(0.035,e.kx+0.018);sparks(e.x,e.y,'#39ff88',6)}}
   for(const r of rocks)if(r.burstHit!==s.id){
    const d=Math.hypot(r.x-s.x,(r.y-s.y)/1.78);
-   if(d<=front){r.burstHit=s.id;r.hp-=d<0.45?5:2;r.flash=0.12;r.byEnemy=false}}
+   if(d<=front){r.burstHit=s.id;r.hp-=d<0.45?5:2;r.flash=0.12;r.byEnemy=false;r.lastHit='burst'}}
   for(const b of eb)if(b.y<2&&Math.hypot(b.x-s.x,(b.y-s.y)/1.78)<=front)killEb(b,5)}
  shocks=shocks.filter(s=>s.t<s.dur);
  /* Next formation enters only once the previous one is cleared
@@ -3165,6 +3404,8 @@ function update(dt){
    else if(e.type==='bosscupcake')aimed(0.34);
    else aimed(0.30) /* donut spit */}}
  for(const r of rocks){r.t+=dt;r.flash-=dt;
+  if(r.heat>0){r.heatT=(r.heatT||0)-dt; /* laser heat cools off */
+   if(r.heatT<=0)r.heat=Math.max(0,r.heat-dt*0.4)}
   if(!r.wall&&!r.maze){ /* pushed asteroids keep their shove, then
      friction settles them back to the field drift */
    r.pushT=Math.max(0,(r.pushT||0)-dt);
@@ -3190,7 +3431,8 @@ function update(dt){
     shots chip the rock they hit instead of passing through */
  for(const b of eb)for(const r of rocks)
   if(!b.bomb&&b.y<2&&Math.abs(b.x-r.x)<r.r&&Math.abs(b.y-r.y)<r.r*0.85){
-   b.y=9;r.hp-=b.heavy?1.6:0.45;r.flash=0.09;r.byEnemy=true;
+   b.y=9;r.hp-=b.heavy?1.6:0.45;r.flash=0.09;r.byEnemy=true;r.lastHit='enemy';
+   chipRock(r,b.x,b.y,-b.vx,-b.vy,2,0.8,0);
    sparks(b.x,r.y,'#e0a458',3);break}
  /* and flying into a field asteroid hurts enemies too — they
     cannot just drift through the field unharmed */
@@ -3239,14 +3481,17 @@ function update(dt){
    sparks(b.x,e.y,'#ffd1ec',4);beep(1400,900,0.04,0.012);break}
   if(b.y<-1)continue;
   for(const r of rocks)if(Math.abs(b.x-r.x)<r.r&&Math.abs(b.y-r.y)<r.r*0.8){
-   r.hp-=(b.dmg||P.dmg);r.flash=0.09;r.byEnemy=false;b.y=-9;statHit();
+   r.hp-=(b.dmg||P.dmg);r.flash=0.09;r.byEnemy=false;r.lastHit='blaster';
+   const bx=b.x,by=b.y;b.y=-9;statHit();
+   /* blaster bullets chip little pieces off the surface */
+   chipRock(r,bx,by,-b.vx,-b.vy+(by-r.y)*2,3,1,0);
    if(!r.wall&&!r.maze){ /* shove the asteroid: a few hits send it
       rolling into the formation as a weapon of its own */
     const m=r.scale||1;
     r.vx=Math.min(0.42,r.vx+0.06*b.vx/m);
-    r.vy=Math.max(-0.3,Math.min(0.3,r.vy+(b.vy*0.05+(r.y-b.y)*0.5)/m));
-    r.vr=(r.vr||0)+(b.y-r.y)*3.4;r.pushT=2.4}
-   sparks(b.x,r.y,'#e0a458',5);break}}
+    r.vy=Math.max(-0.3,Math.min(0.3,r.vy+(b.vy*0.05+(r.y-by)*0.5)/m));
+    r.vr=(r.vr||0)+(by-r.y)*3.4;r.pushT=2.4}
+   sparks(bx,r.y,'#e0a458',5);break}}
  /* collisions with player (forgiving hitbox) */
  for(const e of enemies)if(Math.hypot(P.x-e.x,(P.y-e.y)*1.4)<e.r+0.014){
   const isBoss=e.type.indexOf('boss')===0;
@@ -3255,6 +3500,7 @@ function update(dt){
   if(!isBoss)e.hp-=3}
  for(const r of rocks)if(Math.hypot(P.x-r.x,(P.y-r.y)*1.4)<r.r+0.013){
   hurt(16,'столкновение с астероидом');r.hp-=4;r.byEnemy=false;
+  r.lastHit='collision';chipRock(r,r.x-r.r*0.6,r.y,-1,0,4,1.2,0);
   trauma=Math.min(1,trauma+0.3)}
  for(const b of eb)if(!b.bomb&&Math.hypot(P.x-b.x,(P.y-b.y)*1.4)<(b.heavy?0.027:0.019)){
   hurt(b.heavy?16:9,b.heavy?'тяжёлый снаряд маффина':'вражеский выстрел');b.y=9}
@@ -3283,12 +3529,7 @@ function update(dt){
     popup(r.x,r.y-0.07,'ПАК ВЫБИТ — ЗАБИРАЙ!','#39ff88');
     if(spawnPlan.length)spawnT=Math.min(spawnT,2.5);
     for(const w of rocks)if(w.wall)w.vx=-0.085}
-   explode(r.x,r.y,'asteroid',r.scale>1.2);
-   parts.push({kind:'flash',x:r.x,y:r.y,l:0.2,max:0.2,r:0.075});
-   for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,v=0.07+Math.random()*0.26;
-    parts.push({kind:'shard',x:r.x,y:r.y,vx:Math.cos(a)*v-0.04,vy:Math.sin(a)*v,
-     l:0.9,max:0.9,c:['#c97a4a','#8a4a26','#d98d55','#ffdf7a'][i%4],
-     s:5+Math.random()*5,rot:Math.random()*6.3,vr:(Math.random()-0.5)*9})}
+   breakRock(r); /* chips / laser halves / rocket shatter, by weapon */
    if(!r.byEnemy)popup(r.x,r.y-0.035,'+25','#e0a458');
    trauma=Math.min(1,trauma+0.18);return false}return true});
  for(const pk of packs){pk.t+=dt;pk.x+=(pk.vx||-0.035)*dt}
@@ -3343,12 +3584,18 @@ function hud(){if(!P)return;
  else if(eb.some(b=>b.bomb))st='ОБЛАЧНАЯ БОМБА: СБИВАЙ ИЛИ ОТЛЕТАЙ';
  else if(loc&&loc.kind==='inside')st='ВНУТРИ АСТЕРОИДА: ОГИБАЙ КАМЕННЫЙ ЛАБИРИНТ';
  else if(fieldT>0)st='АСТЕРОИДНОЕ ПОЛЕ: КАМНИ И ПАКИ';
- else{const parts2=['ОРУЖИЕ: '+WEAPON_INFO[P.suit?'blaster':P.weapon].name];
-  if(P.laserLv>0)parts2.push('ЛАЗЕР ⚡'+Math.round(P.laserEnergy));
-  if(P.rocketLv>0)parts2.push('РАКЕТЫ ×'+P.rocketAmmo);
+ else{const parts2=['БЛАСТЕР Lv'+P.guns+' ×'+P.guns];
+  if(P.laserLv>0)parts2.push('ЛАЗЕР Lv'+P.laserLv+' ⚡'+
+   Math.round(P.laserEnergy)+'/'+laserCap(P.laserLv));
+  if(P.rocketLv>0)parts2.push('РАКЕТЫ Lv'+P.rocketLv+' ×'+P.rocketAmmo+
+   ' R'+blastR(ROCKET_RAD[P.rocketLv]));
   if(P.crossLv>0)parts2.push('КРЕСТ ×'+P.crossCharges);
   if(P.shieldMax)parts2.push('ЩИТ '+'◆'.repeat(P.shield)+'◇'.repeat(P.shieldMax-P.shield));
-  if(P.drones>0)parts2.push('ДРОНЫ ×'+P.drones+' '+DRONE_MODES[P.droneMode].n);
+  if(P.drones>0){const dlv=droneLvOf(P.droneMode);
+   parts2.push('ДРОНЫ ×'+P.drones+' '+DRONE_MODES[P.droneMode].n+
+    ' Lv'+dlv+(P.droneMode==='laser'?' ⚡'+LASER_ENERGY[dlv]:
+     P.droneMode==='rockets'?' R'+blastR(D_ROCKET_RAD[dlv]):
+     ' ×'+dlv+' пули'))}
   const ncombo=Object.keys(P.combos).length;
   if(ncombo)parts2.push('★КОМБО ×'+ncombo);
   parts2.push(P.echoT>0?'ЭХО-ЛИСА '+Math.ceil(P.echoT)+'с':'ЭХО '+Math.round(P.echo)+'%');
@@ -3499,6 +3746,22 @@ function draw(t){
    else{ctx.save();ctx.translate(r.x*W,r.y*H);ctx.rotate(r.wall?0:(r.rot||0)+Math.sin(r.t*0.7)*0.14);
    drawSpr('asteroid',0,0,Math.floor(r.t*4)%4,OPT.flash&&r.flash>0,r.scale);
    ctx.restore()}
+   if(r.heat>0.03){ /* laser-cooked rock: glow + bright cracks */
+    const cx=r.x*W,cy=r.y*H,rad=r.r*W*1.25,h=r.heat;
+    const g=ctx.createRadialGradient(cx,cy,1,cx,cy,rad);
+    g.addColorStop(0,'rgba(255,190,70,'+(0.55*h)+')');
+    g.addColorStop(0.55,'rgba(255,110,25,'+(0.38*h)+')');
+    g.addColorStop(1,'rgba(255,60,15,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,rad,0,7);ctx.fill();
+    if(r.seed===undefined)r.seed=Math.random()*10;
+    ctx.strokeStyle='rgba(255,'+Math.round(140+100*h)+',50,'+(0.35+0.6*h)+')';
+    ctx.lineWidth=(1.2+2*h)*DPR;ctx.lineCap='round';
+    for(let i=0;i<4;i++){const a=r.seed+i*1.71;
+     ctx.beginPath();
+     ctx.moveTo(cx+Math.cos(a)*rad*0.12,cy+Math.sin(a)*rad*0.09);
+     ctx.lineTo(cx+Math.cos(a+0.35)*rad*0.45,cy+Math.sin(a+0.35)*rad*0.34);
+     ctx.lineTo(cx+Math.cos(a-0.2)*rad*0.78,cy+Math.sin(a-0.2)*rad*0.58);
+     ctx.stroke()}}
    if(r.wallPack){const pu=0.6+Math.sin(t*6)*0.4;
     ctx.globalAlpha=pu;ctx.strokeStyle=PACKS[r.wallPack].col;ctx.lineWidth=3*DPR;
     ctx.beginPath();ctx.arc(r.x*W,r.y*H,r.r*W*1.05,0,7);ctx.stroke();ctx.globalAlpha=1;
@@ -3525,8 +3788,10 @@ function draw(t){
     ctx.fillStyle='#ffd23f';ctx.textAlign='center';
     ctx.font='bold '+Math.round(14*DPR)+'px ui-monospace,monospace';
     ctx.fillText('!',ix+16*DPR,iy-9*DPR)}}
-  for(const b of bullets){ctx.fillStyle=b.col||'#35b6ff';ctx.fillRect(b.x*W-7*DPR,b.y*H-2.5*DPR,13*DPR,5*DPR);
-   ctx.fillStyle='#fff';ctx.fillRect(b.x*W-3*DPR,b.y*H-1.5*DPR,8*DPR,3*DPR)}
+  for(const b of bullets){const bs=(b.s||1)*DPR;
+   ctx.fillStyle=b.col||'#35b6ff';
+   ctx.fillRect(b.x*W-7*bs,b.y*H-2.5*bs,13*bs,5*bs);
+   ctx.fillStyle='#fff';ctx.fillRect(b.x*W-3*bs,b.y*H-1.5*bs,8*bs,3*bs)}
   for(const b of eb){
    if(b.bomb){const bx=b.x*W,by=b.y*H,u=DPR*(1+Math.sin(t*9+b.x*20)*0.12);
     ctx.fillStyle='#ffe9f4';
@@ -3544,7 +3809,7 @@ function draw(t){
     ctx.fillStyle='#ff4fa3';ctx.fillRect(b.x*W-4.6*DPR*pu,b.y*H-4.6*DPR*pu,9.2*DPR*pu,9.2*DPR*pu);
     ctx.fillStyle='#ffffff';ctx.fillRect(b.x*W-1.8*DPR,b.y*H-1.8*DPR,3.6*DPR,3.6*DPR)}}
   if(P.laserActive&&state==='play'&&!P.suit){
-   const by=(P.y+0.004)*H,bx=(P.x+0.038)*W,lw=(4+P.laserLv*3.2)*DPR;
+   const by=(P.y+0.004)*H,bx=(P.x+0.038)*W,lw=(3+P.laserLv*2.7)*DPR;
    ctx.globalAlpha=0.30;ctx.fillStyle='#35b6ff';
    ctx.fillRect(bx,by-lw*1.5,W-bx,lw*3);
    ctx.globalAlpha=0.75;ctx.fillStyle='#8be9ff';
@@ -3576,9 +3841,10 @@ function draw(t){
    ctx.globalAlpha=1}
   for(const bm of droneBeams){const a=Math.max(0,bm.t/bm.max);
    ctx.globalAlpha=0.35*a;ctx.strokeStyle=bm.echo?'#c6a8ff':'#35b6ff';
-   ctx.lineWidth=7*DPR;ctx.lineCap='round';
+   ctx.lineWidth=(bm.w||7)*DPR;ctx.lineCap='round';
    ctx.beginPath();ctx.moveTo(bm.x1*W,bm.y1*H);ctx.lineTo(bm.x2*W,bm.y2*H);ctx.stroke();
-   ctx.globalAlpha=0.95*a;ctx.strokeStyle='#ffffff';ctx.lineWidth=2.4*DPR;
+   ctx.globalAlpha=0.95*a;ctx.strokeStyle='#ffffff';
+   ctx.lineWidth=Math.max(1.6,(bm.w||7)*0.34)*DPR;
    ctx.beginPath();ctx.moveTo(bm.x1*W,bm.y1*H);ctx.lineTo(bm.x2*W,bm.y2*H);ctx.stroke();
    ctx.globalAlpha=1}
   /* Predator-style lock-on: three red dots in a triangle converge
@@ -3602,7 +3868,7 @@ function draw(t){
     ctx.beginPath();ctx.arc(q[0],q[1],1.8*DPR,0,7);ctx.fill()}}
   for(const r of rockets){ctx.save();ctx.translate(r.x*W,r.y*H);
    ctx.rotate(Math.atan2(r.vy*1.78,r.vx));
-   const u=(r.mini?2.5:3.6)*DPR,fl=0.8+0.45*Math.abs(Math.sin(t*34+r.x*40));
+   const u=(r.mini?2.5:3.6)*(r.size||1)*DPR,fl=0.8+0.45*Math.abs(Math.sin(t*34+r.x*40));
    ctx.fillStyle='rgba(255,122,26,.75)';
    ctx.beginPath();ctx.moveTo(-2.8*u,-1.1*u);ctx.lineTo(-(2.8+3.4*fl)*u,0);
    ctx.lineTo(-2.8*u,1.1*u);ctx.closePath();ctx.fill();
@@ -3624,7 +3890,7 @@ function draw(t){
     (0.078+P.droneOrbit*0.022)*H,0,0,7);ctx.stroke();ctx.setLineDash([]);
    for(let i=0;i<P.drones;i++){const dp=dronePos(i,t);
     ctx.fillStyle=DRONE_MODES[P.droneMode].col;ctx.globalAlpha=(P.suit?0.4:1)*0.30;
-    ctx.beginPath();ctx.arc(dp.x*W,dp.y*H,(11+P.droneLv*1.6)*DPR,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(dp.x*W,dp.y*H,(11+droneLvOf(P.droneMode)*1.6)*DPR,0,7);ctx.fill();
     ctx.globalAlpha=P.suit?0.4:1;
     drawSpr('packdrone',dp.x*W,dp.y*H,Math.floor(t*9+i)%2,false,0.72)}
    ctx.globalAlpha=1}
@@ -3641,7 +3907,31 @@ function draw(t){
   if(P.inv>0&&state==='play'){ctx.strokeStyle='rgba(139,233,255,.7)';ctx.lineWidth=2*DPR;
    ctx.beginPath();ctx.arc(P.x*W,P.y*H,0.025*W,0,7);ctx.stroke()}}
  for(const p of parts){
-  if(p.kind==='chunk'){ctx.globalAlpha=Math.min(1,p.l/p.max*1.6);ctx.fillStyle=p.c;
+  if(p.kind==='rockshard'||p.kind==='rockhalf'){
+   const fade=Math.min(1,p.l/0.45),cx=p.x*W,cy=p.y*H,s=p.size*W;
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(p.rot||0);
+   ctx.globalAlpha=fade;
+   if(p.heat>0.04){ /* hot piece: orange halo that cools with it */
+    const g=ctx.createRadialGradient(0,0,1,0,0,s*2.1);
+    g.addColorStop(0,'rgba(255,150,40,'+(0.5*p.heat)+')');
+    g.addColorStop(1,'rgba(255,80,20,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,s*2.1,0,7);ctx.fill()}
+   ctx.beginPath();
+   p.pts.forEach((q,i)=>{const px=q[0]*s*q[2],py=q[1]*s*q[2]*0.78;
+    i?ctx.lineTo(px,py):ctx.moveTo(px,py)});
+   ctx.closePath();
+   ctx.fillStyle=p.heat>0.55?'#a85a30':p.c;ctx.fill();
+   ctx.strokeStyle='rgba(38,18,58,.65)';ctx.lineWidth=1.4*DPR;ctx.stroke();
+   if(p.kind==='rockhalf'){
+    /* the flat cut face, still glowing from the laser */
+    ctx.strokeStyle='rgba(255,'+Math.round(120+110*p.heat)+',40,'+
+     (0.35+0.65*p.heat)+')';
+    ctx.lineWidth=(2.2+2.4*p.heat)*DPR;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-s*0.82,0);ctx.lineTo(s*0.82,0);ctx.stroke();
+    ctx.fillStyle='rgba(255,220,160,.35)';
+    ctx.beginPath();ctx.ellipse(-s*0.3,-s*0.34,s*0.34,s*0.16,-0.5,0,7);ctx.fill()}
+   ctx.restore();ctx.globalAlpha=1}
+  else if(p.kind==='chunk'){ctx.globalAlpha=Math.min(1,p.l/p.max*1.6);ctx.fillStyle=p.c;
    const s=p.s*DPR;ctx.fillRect(p.x*W-s/2,p.y*H-s/2,s,s);ctx.globalAlpha=1}
   else if(p.kind==='shard'){ctx.globalAlpha=Math.min(1,p.l/p.max*1.6);
    ctx.save();ctx.translate(p.x*W,p.y*H);ctx.rotate(p.rot||0);
