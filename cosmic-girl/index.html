@@ -1816,7 +1816,7 @@ const UPS=[
  {id:'burst',n:'GLUCAGON BURST',d:'шок-волна через весь экран каждые 9 сек',w:0.7,ok:()=>!P.burst,f:()=>P.burst=true},
  {id:'attack',n:'ATTACK +0.5',d:'пули бьют сильнее на 0.5',w:0.9,ok:()=>P.dmg<2.6,f:()=>P.dmg+=0.5},
  {id:'laser',n:()=>'ЛАЗЕР «СКАЛЬПЕЛЬ» Lv'+(P.laserLv+1),
-  d:()=>P.laserLv===0?'пробивающий луч Лисы: энергия 50, кнопка справа':
+  d:()=>P.laserLv===0?'луч Лисы: энергия 50, кнопка справа; астероид останавливает луч и раскалывается от нагрева':
    'энергия '+LASER_ENERGY[P.laserLv]+' → '+LASER_ENERGY[P.laserLv+1]+
    ': бак больше, луч толще и сильнее, бак полный',
   w:0.85,ok:()=>P.laserLv<WPN_MAX,
@@ -2387,8 +2387,9 @@ function menu(){state='menu';loc=null;warp=null;taunt=null;ship=null;dock=null;i
  говорит в туннеле — бой начинается без диалогов.
  После 5-й волны — потерянный корабль мятежников, после 8-й — станция
  на планетоиде: в каждой галактике свои, с журналами и артефактом.
- Пешком как в Contra: слева круглый джойстик — бег и прицел в 8 сторон,
- справа огонь и прыжок, держи прыжок — полёт на скафандре.
+ Пешком: слева круглый джойстик — неспешный бег и прицел, автоприцел
+ сам доводит бластер на врага в скобках (тап по врагу — захват цели),
+ справа огонь и прыжок, держи прыжок — полёт на двигателях скафандра.
  Ящик каждые 3 волны, монеты — в гараж, радио — 📻 / R.
  ● ${coins} монет · капсулы ${upTotal()}/${upMax()}${levelsDone?' · уровней пройдено '+levelsDone+'/9':''}${best?' · лучший счёт '+best:''}.
  ${saveOK?'Прогресс сохраняется на этом устройстве.':'⚠ Сохранение недоступно в этой среде.'}</div>
@@ -2793,7 +2794,7 @@ function showBriefing(){state='story';locBanner=false;ov.className='';ov.style.d
  ${cw?'<li>Волна 3: носитель с оружием <b>'+WEAPON_INFO[cw].name+'</b> (иконка над головой) — охота за ним по твоему выбору.</li>':''}
  <li>Глюкозу держать ниже 300: убийства −2, инсулин −55.</li></ul>
  <h3>INSTRUCTIONS</h3>
- <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком управление как в Contra: слева круглый джойстик бежит и целится (вверх — по турели под потолком), справа огонь и прыжок, держи прыжок — полёт на скафандре. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
+ <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком: слева круглый джойстик — неспешный бег и прицел, автоприцел доводит бластер на врага в скобках (тап по врагу — захват цели, вверх — по турели под потолком), справа огонь и прыжок, держи прыжок — полёт на двигателях скафандра. Астероиды — укрытие для обеих сторон: вражеские выстрелы тоже разбиваются о камни. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
  <h3>АРСЕНАЛ ЛИСЫ</h3>
  <p class="loadout">${loadout}</p>
  <p class="diary">${STORY[level-1].intro}</p>
@@ -2904,6 +2905,7 @@ stage.addEventListener('pointerdown',e=>{
      joystick at the left does the same under the thumb */
   if(shipStick&&!e.isPrimary)return;
   const pos=stagePos(e);
+  shipTap={id:e.pointerId,x:pos.x,y:pos.y,t:performance.now()};
   shipStick={id:e.pointerId,mode:'float',ax:pos.x,ay:pos.y,dx:0,dy:0};
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
   return}
@@ -2935,6 +2937,26 @@ stage.addEventListener('pointermove',e=>{const pos=stagePos(e);
   drag.x=pos.x;drag.y=pos.y}
  else if(e.pointerType==='mouse')pointer=pos;});
 const dragEnd=e=>{if(drag&&e.pointerId===drag.id){drag=null;pointer=null}
+ /* a quick tap on an enemy locks the blaster onto it; a tap
+    on empty deck drops the manual lock. A drag is movement,
+    never a tap, so steering is untouched. */
+ if(state==='ship'&&ship&&shipTap&&e.pointerId===shipTap.id&&
+  e.type==='pointerup'){
+  const pos=stagePos(e),aspect=W/Math.max(1,H);
+  if(performance.now()-shipTap.t<300&&
+   Math.hypot((pos.x-shipTap.x)*aspect,pos.y-shipTap.y)<0.045){
+   const wx=ship.cam+pos.x*aspect,wy=pos.y;
+   let hit=null;
+   for(const en of ship.enemies)if(en.hp>0&&
+    wx>en.x-0.045&&wx<en.x+en.w+0.045&&
+    wy>en.y-0.045&&wy<en.y+en.h+0.045)hit=en;
+   if(hit){ship.manualLock=hit;ship.manualT=5;ship.lock=hit;
+    if(Math.abs(hit.x+hit.w/2-(ship.p.x+ship.p.w/2))>0.06)
+     ship.p.face=hit.x+hit.w/2>ship.p.x+ship.p.w/2?1:-1;
+    shipPopup(hit.x+hit.w/2,hit.y-0.045,'🎯 ЦЕЛЬ ЗАХВАЧЕНА','#ffd23f');
+    beep(880,1320,0.10,0.03,'triangle')}
+   else if(ship.manualLock){ship.manualLock=null;ship.lock=null}}
+  shipTap=null}
  if(shipStick&&shipStick.mode==='float'&&e.pointerId===shipStick.id)
   shipStick=null};
 stage.addEventListener('pointerup',dragEnd);
@@ -2943,7 +2965,7 @@ stage.addEventListener('lostpointercapture',dragEnd);
 /* Never let input state wedge: losing focus mid-touch/keypress
    clears the drag, keys and fire so the next touch steers again. */
 function clearInput(){drag=null;pointer=null;keys={};fireHeld=false;mouseHeld=false;fireTapUntil=0;firePointers.clear();
- shipTouch.fire=shipTouch.jump=false;shipStick=null;
+ shipTouch.fire=shipTouch.jump=false;shipStick=null;shipTap=null;
  shipJumpQueued=false;shipInteractQueued=false;shipDropQueued=false;
  const knob=document.getElementById('shipknob');
  if(knob)knob.style.transform='';
@@ -2963,7 +2985,7 @@ let fireHeld=false,firePointers=new Set(),mouseHeld=false,fireTapUntil=0;
    switch, sits in the status pill and in Miko's briefing. */
 const WEAPON_INFO={
  blaster:{name:'ИНСУЛИН-БЛАСТЕР',desc:'верный ствол: Lv1–5 — от 1 до 5 пуль веером, каждое попадание снижает сахар',col:'#ffd23f'},
- laser:{name:'ЛАЗЕР «СКАЛЬПЕЛЬ»',desc:'пробивающий луч: энергия 50 → 75 → 120 → 180 → 260, режет формации и раскалывает астероиды',col:'#8be9ff'},
+ laser:{name:'ЛАЗЕР «СКАЛЬПЕЛЬ»',desc:'луч: энергия 50 → 75 → 120 → 180 → 260, режет формации, но останавливается на астероиде и раскалывает его нагревом',col:'#8be9ff'},
  rocket:{name:'РАКЕТЫ «СЛАДКИЙ ГНЕВ»',desc:'самонаводящиеся: радиус взрыва растёт с уровнем — от одного врага до всей формации',col:'#ff9a4d'},
  cross:{name:'КРЕСТ «РАССВЕТ»',desc:'редкий импульс: крест лучей через весь экран',col:'#39ff88'},
  echo:{name:'ЭХО-ЛИСА',desc:'клон из соседней реальности на 8 секунд',col:'#c6a8ff'},
@@ -3239,10 +3261,47 @@ function segDist(px,py,x1,y1,x2,y2){
  const dx=x2-x1,dy=(y2-y1)*1.4,L=dx*dx+dy*dy||1;
  let t=((px-x1)*dx+(py-y1)*1.4*dy)/L;t=Math.max(0,Math.min(1,t));
  return Math.hypot(px-(x1+dx*t),(py-(y1+(y2-y1)*t))*1.4)}
+/* Asteroids are cover for BOTH sides, with one shared hit
+   shape: an ellipse matching the drawn sprite (the old
+   point-in-a-small-box test let shots slip through the
+   rock's upper and lower lobes). Every projectile, beam
+   and blast checks the same ellipse, so Lisa must shoot
+   through a rock exactly like her enemies must. */
+function rockRX(r){return r.maze?0.038:r.r}
+function rockRY(r){
+ if(r.maze)return 0.049;
+ const aspect=W/Math.max(1,H);
+ return r.r*Math.min(1.55,aspect*0.81)}
+/* Segment vs rock ellipse: returns the hit parameter
+   0..1 along the segment, or -1 for a clean miss. */
+function segRockT(x1,y1,x2,y2,r,shrink){
+ const rx=rockRX(r)*(shrink||1),ry=rockRY(r)*(shrink||1);
+ const ox=(x1-r.x)/rx,oy=(y1-r.y)/ry;
+ const dx=(x2-x1)/rx,dy=(y2-y1)/ry;
+ const a=dx*dx+dy*dy,b=2*(ox*dx+oy*dy),c=ox*ox+oy*oy-1;
+ if(c<=0)return 0; /* started inside the rock */
+ if(a<1e-12)return -1;
+ const disc=b*b-4*a*c;
+ if(disc<0)return -1;
+ const t=(-b-Math.sqrt(disc))/(2*a);
+ return t>=0&&t<=1?t:-1}
+function rockBetween(x1,y1,x2,y2,exclude,shrink){
+ let best=null,bt=9;
+ for(const r of rocks){
+  if(r===exclude||r.hp<=0)continue;
+  const t=segRockT(x1,y1,x2,y2,r,shrink);
+  if(t>=0&&t<bt){bt=t;best=r}}
+ return best?{rock:best,t:bt}:null}
 function acquireTarget(x,y){
  let tgt=null,bd=9;
  for(const e of enemies){const d=Math.hypot(e.x-x,(e.y-y)*1.4);if(d<bd){bd=d;tgt=e}}
- if(!tgt)for(const rk of rocks)if(rk.wallPack){const d=Math.hypot(rk.x-x,(rk.y-y)*1.4);if(d<bd){bd=d;tgt=rk}}
+ if(tgt){
+  /* a rock on the line is the real target: the rocket
+     will meet it first, so lock onto the rock instead */
+  const block=rockBetween(x,y,tgt.x,tgt.y,null,0.92);
+  if(block)return block.rock;
+  return tgt}
+ for(const rk of rocks)if(rk.wallPack){const d=Math.hypot(rk.x-x,(rk.y-y)*1.4);if(d<bd){bd=d;tgt=rk}}
  return tgt}
 function rocketBoom(r){
  const mini=!!r.mini;
@@ -3290,7 +3349,12 @@ function rocketBoom(r){
  for(const b of eb)if(Math.hypot(b.x-r.x,(b.y-r.y)*1.4)<rad+0.02)killEb(b,10);
  let caught=0;
  for(const e of enemies){const d=Math.hypot(e.x-r.x,(e.y-r.y)*1.4);
-  if(d<rad+e.r){e.hp-=d<rad*0.55?dmg:Math.ceil(dmg/2);e.flash=0.12;caught++;
+  if(d<rad+e.r){
+   /* a rock between the blast and the enemy is cover:
+      only the wash of the explosion gets around it */
+   const shielded=rockBetween(r.x,r.y,e.x,e.y,null,0.85);
+   e.hp-=shielded?Math.ceil(dmg/3):(d<rad*0.55?dmg:Math.ceil(dmg/2));
+   e.flash=0.12;caught++;
    e.kx=Math.max(-0.04,Math.min(0.04,e.kx+(e.x>=r.x?0.016:-0.01)));
    sparks(e.x,e.y,'#ffd23f',6)}}
  if(caught){gluHit(Math.min(mini?1:3,caught*(mini?0.5:1)));if(!mini)statHit();
@@ -3329,13 +3393,16 @@ function triggerCross(){
  const fx={id:crossSeq,t:0,dur:0.95,x:P.x,y:P.y,prevR:P.x,prevL:P.x};
  crossFx.push(fx);
  let crossHits=0;
- for(const e of enemies)if(Math.abs(e.y-fx.y)<e.r+0.038){
+ for(const e of enemies)if(Math.abs(e.y-fx.y)<e.r+0.038&&
+  !rockBetween(fx.x,fx.y,e.x,fx.y,null,0.92)){
   e.hp-=7*(P.weaponMul||1);e.flash=0.14;e.kx=Math.min(0.03,e.kx+0.014);crossHits++;
   sparks(e.x,fx.y,'#39ff88',8)}
  if(crossHits){gluHit(Math.min(4,crossHits));statHit()}
- for(const rk of rocks)if(Math.abs(rk.y-fx.y)<rk.r+0.038){
+ for(const rk of rocks)if(Math.abs(rk.y-fx.y)<rockRY(rk)+0.038&&
+  !rockBetween(fx.x,fx.y,rk.x,fx.y,rk,0.92)){
   rk.hp-=7*(P.weaponMul||1);rk.flash=0.14;rk.byEnemy=false;rk.lastHit='cross';sparks(rk.x,fx.y,'#39ff88',6)}
- for(const b of eb)if(Math.abs(b.y-fx.y)<0.045)killEb(b,5)
+ for(const b of eb)if(Math.abs(b.y-fx.y)<0.045&&
+  !rockBetween(fx.x,fx.y,b.x,fx.y,null,0.92))killEb(b,5)
  popup(P.x,P.y-0.095,'✚ КРЕСТ-ЛАЗЕР!','#39ff88');
  sparks(P.x,P.y,'#39ff88',24);
  trauma=Math.min(1,trauma+0.35);
@@ -3545,17 +3612,25 @@ function update(dt){
   P.laserT+=dt;
   const beamY=P.y+0.004,half=0.013+P.laserLv*0.005;
   const ldmg=LASER_DMG[P.laserLv]*(P.weaponMul||1);
+  /* the beam stops at the first asteroid in its path:
+     the rock cooks and splits, everything behind it is
+     in cover until it breaks — same rule as enemy fire */
+  const block=rockBetween(P.x+0.038,beamY,1.06,beamY,null,1);
+  const beamEnd=block?P.x+0.038+(1.06-P.x-0.038)*block.t:1.06;
+  P.laserEndX=beamEnd;
   while(P.laserT>=0.14){P.laserT-=0.14;statShot(1);
    let laserHit=false,laserAny=false;
-   for(const e of enemies)if(e.x>P.x+0.02&&Math.abs(e.y-beamY)<e.r+half){
+   for(const e of enemies)if(e.x>P.x+0.02&&e.x<beamEnd+0.01&&
+    Math.abs(e.y-beamY)<e.r+half){
     e.hp-=ldmg*(e.type==='ram'?0.45:1);e.flash=0.08;laserHit=true;laserAny=true;sparks(e.x,beamY,'#8be9ff',3)}
    if(laserHit)gluHit(1);
-   for(const rk of rocks)if(rk.x>P.x+0.02&&Math.abs(rk.y-beamY)<rk.r+half){
+   if(block){const rk=block.rock;
     rk.hp-=ldmg;rk.flash=0.08;rk.byEnemy=false;laserAny=true;
     heatRock(rk,0.16+P.laserLv*0.05,0); /* the rock cooks, then splits */
     if(!rk.wall&&!rk.maze){rk.vx=Math.min(0.35,rk.vx+0.014);rk.pushT=Math.max(rk.pushT||0,1.6)}
-    sparks(rk.x-rk.r*0.6,beamY,'#ffb03d',3)}
-   for(const b of eb)if(b.x>P.x+0.02&&Math.abs(b.y-beamY)<half+0.02){
+    sparks(beamEnd,beamY,'#ffb03d',3)}
+   for(const b of eb)if(b.x>P.x+0.02&&b.x<beamEnd+0.01&&
+    Math.abs(b.y-beamY)<half+0.02){
     b.hp=ebHp(b)-ldmg;laserAny=true;
     if(b.hp<=0)killEb(b,10);else sparks(b.x,beamY,'#8be9ff',4)}
    if(laserAny)statHit()}
@@ -3588,14 +3663,17 @@ function update(dt){
   const pr=Math.min(1,fx.t/fx.dur),ease=1-Math.pow(1-pr,2);
   const frontR=fx.x+(1.09-fx.x)*ease,frontL=fx.x+(-0.09-fx.x)*ease;
   for(const e of enemies){
-   if((e.x>fx.prevR&&e.x<=frontR)||(e.x<fx.prevL&&e.x>=frontL)){
+   if(((e.x>fx.prevR&&e.x<=frontR)||(e.x<fx.prevL&&e.x>=frontL))&&
+    !rockBetween(fx.x,e.y,e.x,e.y,null,0.92)){
     e.hp-=7*(P.weaponMul||1);e.flash=0.14;e.kx=Math.min(0.03,e.kx+0.012);gluHit(0.5);
     sparks(e.x,e.y,'#39ff88',7)}}
   for(const rk of rocks){
-   if((rk.x>fx.prevR&&rk.x<=frontR)||(rk.x<fx.prevL&&rk.x>=frontL)){
+   if(((rk.x>fx.prevR&&rk.x<=frontR)||(rk.x<fx.prevL&&rk.x>=frontL))&&
+    !rockBetween(fx.x,rk.y,rk.x,rk.y,rk,0.92)){
     rk.hp-=7*(P.weaponMul||1);rk.flash=0.14;rk.byEnemy=false;rk.lastHit='cross';sparks(rk.x,rk.y,'#39ff88',5)}}
   for(const b of eb)
-   if((b.x>fx.prevR&&b.x<=frontR)||(b.x<fx.prevL&&b.x>=frontL))killEb(b,5)
+   if(((b.x>fx.prevR&&b.x<=frontR)||(b.x<fx.prevL&&b.x>=frontL))&&
+    !rockBetween(fx.x,b.y,b.x,b.y,null,0.92))killEb(b,5)
   fx.prevR=frontR;fx.prevL=frontL;fx.frontR=frontR;fx.frontL=frontL}
  crossFx=crossFx.filter(fx=>fx.t<fx.dur);
  for(const r of rockets){r.t+=dt;
@@ -3604,6 +3682,7 @@ function update(dt){
   if(tgt){const dx=tgt.x-r.x,dy=tgt.y-r.y,d=Math.hypot(dx,dy)||1,sp=r.mini?0.58:0.62;
    const turn=Math.min(1,dt*(r.mini?6.5:5.5));
    r.vx+=(dx/d*sp-r.vx)*turn;r.vy+=(dy/d*sp-r.vy)*turn}
+  const rox=r.x,roy=r.y;
   r.x+=r.vx*dt;r.y+=r.vy*dt;
   parts.push({kind:'exhaust',x:r.x,y:r.y,
    vx:-r.vx*0.25,vy:-r.vy*0.25,l:0.3,max:0.3,s:r.mini?1.7:2.5});
@@ -3612,7 +3691,8 @@ function update(dt){
    s:r.mini?0.016:0.024,c:'rgba(160,140,190,'});
   let boom=r.x>1.06||r.y<-0.05||r.y>1.05;
   if(!boom)for(const e of enemies)if(Math.hypot(e.x-r.x,(e.y-r.y)*1.4)<e.r+0.012){boom=true;break}
-  if(!boom)for(const rk of rocks)if(Math.hypot(rk.x-r.x,(rk.y-r.y)*1.4)<rk.r){boom=true;break}
+  if(!boom)for(const rk of rocks)
+   if(segRockT(rox,roy,r.x,r.y,rk,1.02)>=0){boom=true;break}
   if(boom){r.dead=true;rocketBoom(r)}}
  rockets=rockets.filter(r=>!r.dead);
  /* drones orbit and fight on their own (disabled in the suit).
@@ -3632,13 +3712,18 @@ function update(dt){
    if(P.droneMode==='laser'){
     const dmg=D_LASER_DMG[dlv]+(P.combos.resonance?0.8:0);
     const beamAng=Math.atan2((tgt.y-dp.y)*1.4,tgt.x-dp.x);
-    droneBeams.push({x1:dp.x,y1:dp.y,x2:tgt.x,y2:tgt.y,t:0.17,max:0.17,
+    /* drone beams stop at asteroids too */
+    const block=rockBetween(dp.x,dp.y,tgt.x,tgt.y,null,1);
+    const ex=block?dp.x+(tgt.x-dp.x)*block.t:tgt.x;
+    const ey=block?dp.y+(tgt.y-dp.y)*block.t:tgt.y;
+    droneBeams.push({x1:dp.x,y1:dp.y,x2:ex,y2:ey,t:0.17,max:0.17,
      w:2+dlv*1.7});
-    for(const e of enemies)if(segDist(e.x,e.y,dp.x,dp.y,tgt.x,tgt.y)<e.r+0.006+dlv*0.004){
+    for(const e of enemies)if(segDist(e.x,e.y,dp.x,dp.y,ex,ey)<e.r+0.006+dlv*0.004){
      e.hp-=dmg;e.flash=0.1;gluHit(0.5);sparks(e.x,e.y,'#8be9ff',4)}
-    for(const rk of rocks)if(segDist(rk.x,rk.y,dp.x,dp.y,tgt.x,tgt.y)<rk.r){
+    if(block){const rk=block.rock;
      rk.hp-=dmg;rk.flash=0.1;rk.byEnemy=false;
-     heatRock(rk,0.14+dlv*0.05,beamAng)}
+     heatRock(rk,0.14+dlv*0.05,beamAng);
+     sparks(ex,ey,'#ffb03d',4)}
     beep(1250,700,0.07,0.012)}
    else if(P.droneMode==='rockets'){
     rockets.push({x:dp.x,y:dp.y,vx:0.3,vy:(i%2?0.12:-0.12),t:0,mini:true,
@@ -3666,14 +3751,18 @@ function update(dt){
   if(P.echoFireT<=0){
    if(P.echoWeapon==='laser'){P.echoFireT=0.5;
     const elv=Math.max(1,P.laserLv);
-    droneBeams.push({x1:P.echoX+0.035,y1:P.echoY,x2:1.05,y2:P.echoY,
+    const block=rockBetween(P.echoX+0.035,P.echoY,1.05,P.echoY,null,1);
+    const beamEnd=block?P.echoX+0.035+(1.05-P.echoX-0.035)*block.t:1.05;
+    droneBeams.push({x1:P.echoX+0.035,y1:P.echoY,x2:beamEnd,y2:P.echoY,
      t:0.18,max:0.18,echo:true,w:2+elv*1.7});
-    for(const e of enemies)if(e.x>P.echoX&&Math.abs(e.y-P.echoY)<e.r+0.014+elv*0.004){
+    for(const e of enemies)if(e.x>P.echoX&&e.x<beamEnd+0.01&&
+     Math.abs(e.y-P.echoY)<e.r+0.014+elv*0.004){
      e.hp-=LASER_DMG[elv]*1.6*(P.echoDmgMul||1);e.flash=0.1;gluHit(0.5);
      sparks(e.x,P.echoY,'#c6a8ff',4)}
-    for(const rk of rocks)if(rk.x>P.echoX&&Math.abs(rk.y-P.echoY)<rk.r+0.02){
+    if(block){const rk=block.rock;
      rk.hp-=LASER_DMG[elv]*1.6*(P.echoDmgMul||1);rk.flash=0.1;
-     rk.byEnemy=false;heatRock(rk,0.2,0)}
+     rk.byEnemy=false;heatRock(rk,0.2,0);
+     sparks(beamEnd,P.echoY,'#ffb03d',4)}
     beep(1100,600,0.09,0.02)}
    else if(P.echoWeapon==='rocket'){P.echoFireT=1.1;
     const elv=Math.max(1,P.rocketLv);
@@ -3708,12 +3797,17 @@ function update(dt){
   const front=s.maxR*(1-Math.pow(1-pr,3));
   for(const e of enemies)if(e.burstHit!==s.id){
    const d=Math.hypot(e.x-s.x,(e.y-s.y)/1.78);
-   if(d<=front){e.burstHit=s.id;e.hp-=d<0.45?5:2;e.flash=0.12;gluHit(0.5);
-    e.kx=Math.min(0.035,e.kx+0.018);sparks(e.x,e.y,'#39ff88',6)}}
+   if(d<=front){e.burstHit=s.id;
+    if(!rockBetween(s.x,s.y,e.x,e.y,null,0.85)){
+     e.hp-=d<0.45?5:2;e.flash=0.12;gluHit(0.5);
+     e.kx=Math.min(0.035,e.kx+0.018);sparks(e.x,e.y,'#39ff88',6)}}}
   for(const r of rocks)if(r.burstHit!==s.id){
    const d=Math.hypot(r.x-s.x,(r.y-s.y)/1.78);
-   if(d<=front){r.burstHit=s.id;r.hp-=d<0.45?5:2;r.flash=0.12;r.byEnemy=false;r.lastHit='burst'}}
-  for(const b of eb)if(b.y<2&&Math.hypot(b.x-s.x,(b.y-s.y)/1.78)<=front)killEb(b,5)}
+   if(d<=front){r.burstHit=s.id;
+    if(!rockBetween(s.x,s.y,r.x,r.y,r,0.85)){
+     r.hp-=d<0.45?5:2;r.flash=0.12;r.byEnemy=false;r.lastHit='burst'}}}
+  for(const b of eb)if(b.y<2&&Math.hypot(b.x-s.x,(b.y-s.y)/1.78)<=front&&
+   !rockBetween(s.x,s.y,b.x,b.y,null,0.85))killEb(b,5)}
  shocks=shocks.filter(s=>s.t<s.dur);
  /* Next formation enters only once the previous one is cleared
     or has advanced far enough left that the two figures cannot
@@ -3735,7 +3829,7 @@ function update(dt){
  rockT-=dt;if(rockT<=0){rockT=fieldT>0?0.55+Math.random()*0.5:3.6+Math.random()*2.6;
   if(interT<=0&&!(loc&&loc.kind==='inside'&&fieldT>0)){
    spawnRock();if(totalWaves>=4&&Math.random()<0.5)spawnRock()}}
- for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt}
+ for(const b of bullets){b.px=b.x;b.py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt}
  bullets=bullets.filter(b=>b.x>-0.06&&b.x<1.08&&b.y>-0.06&&b.y<1.06);
  /* enemies: geometric formations move as one unit */
  formations=formations.filter(f=>enemies.some(e=>e.form===f));
@@ -3832,12 +3926,12 @@ function update(dt){
     popup(e.x,e.y-0.1,'ПОДКРЕПЛЕНИЕ!','#ff4fa3')}}
   e.armorMsgT-=dt;
   const canShoot=e.hp>0&&e.x<0.97&&e.x>0.04&&(!e.form||e.enterP>=1);
-  const aimed=(bs,spread)=>{let tx=P.x,ty=P.y,bd=9;
-   /* an asteroid between the enemy and Lisa is cover for her:
-      the enemy has to shoot the rock out of the way first,
-      exactly like Lisa does — no free flight through the field */
-   for(const r of rocks)if(r.x<e.x-0.03&&r.x>P.x&&Math.abs(r.y-e.y)<r.r+0.035){
-    const dd=e.x-r.x;if(dd<bd){bd=dd;tx=r.x;ty=r.y}}
+  const aimed=(bs,spread)=>{let tx=P.x,ty=P.y;
+   /* an asteroid on the line to Lisa is cover for her:
+      the enemy shoots the rock out of the way first,
+      exactly like Lisa must — same ellipse, same rule */
+   const block=rockBetween(e.x-e.r,e.y,P.x,P.y,null,0.95);
+   if(block){tx=block.rock.x;ty=block.rock.y}
    const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1;
    eb.push({x:e.x-e.r,y:e.y,vx:dx/d*bs,vy:dy/d*bs+(spread||0)})};
   if(canShoot&&e.burstLeft>0){ /* biscuit volley / croissant burst */
@@ -3853,10 +3947,10 @@ function update(dt){
      :(1-Math.min(0.22,(level-1)*0.025)));
    e.shotCount++;
    if(e.type==='muffin'){ /* heavy shell from the big blue gun;
-       a rock in the way eats the shell instead of Lisa */
-    let tx=P.x,ty=P.y,bd=9;
-    for(const r of rocks)if(r.x<e.x-0.03&&r.x>P.x&&Math.abs(r.y-e.y)<r.r+0.04){
-     const dd=e.x-r.x;if(dd<bd){bd=dd;tx=r.x;ty=r.y}}
+       a rock on the line eats the shell instead of Lisa */
+    let tx=P.x,ty=P.y;
+    const block=rockBetween(e.x-0.035,e.y+0.035,P.x,P.y,null,0.95);
+    if(block){tx=block.rock.x;ty=block.rock.y}
     const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1;
     eb.push({x:e.x-0.035,y:e.y+0.035,vx:dx/d*0.23,vy:dy/d*0.23,heavy:true});
     beep(150,70,0.22,0.045,'sawtooth')}
@@ -3886,30 +3980,42 @@ function update(dt){
   r.x+=r.vx*dt;r.y+=r.vy*dt;
   if(!r.wall&&(r.y<0.07||r.y>0.93))r.vy*=-1}
  rocks=rocks.filter(r=>r.x>-0.14);
- for(const b of eb){b.x+=b.vx*dt;b.y+=b.vy*dt;
+ for(const b of eb){b.px=b.x;b.py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.bomb){b.vy+=0.10*dt;b.fuse-=dt;b.t=(b.t||0)+dt;
-   for(const r of rocks)if(Math.hypot(b.x-r.x,(b.y-r.y)*1.4)<r.r+0.012){
+   for(const r of rocks)if(segRockT(b.px,b.py,b.x,b.y,r,1.05)>=0){
     b.fuse=0;r.hp-=1.5;r.flash=0.1;r.byEnemy=true;break}
    const near=Math.hypot(P.x-b.x,(P.y-b.y)*1.4)<0.075;
    if(b.fuse<=0||near||b.hp<=0){const by=b.y;b.y=9;
     parts.push({kind:'flash',x:b.x,y:by,l:0.16,max:0.16,r:0.07});
     sparks(b.x,by,'#ffd1ec',16);noise(0.25,0.06);
-    if(Math.hypot(P.x-b.x,(P.y-by)*1.4)<0.085)
+    /* a rock between the bomb and Lisa absorbs the blast */
+    if(Math.hypot(P.x-b.x,(P.y-by)*1.4)<0.085&&
+     !rockBetween(b.x,by,P.x,P.y,null,0.85))
      hurt(13,'облачная бомба капкейка')}}}
  eb=eb.filter(b=>b.x>-0.06&&b.y>-0.06&&b.y<1.06);
  /* the whole asteroid field is cover, for both sides: enemy
-    shots chip the rock they hit instead of passing through */
- for(const b of eb)for(const r of rocks)
-  if(!b.bomb&&b.y<2&&Math.abs(b.x-r.x)<r.r&&Math.abs(b.y-r.y)<r.r*0.85){
+    shots chip the rock they hit instead of passing through
+    its drawn lobes — swept segment vs the shared ellipse */
+ for(const b of eb){
+  if(b.bomb||b.y>2)continue;
+  const hit=rockBetween(b.px!==undefined?b.px:b.x,
+   b.py!==undefined?b.py:b.y,b.x,b.y,null,1);
+  if(hit){const r=hit.rock;
+   const hx=(b.px!==undefined?b.px:b.x)+
+    (b.x-(b.px!==undefined?b.px:b.x))*hit.t;
+   const hy=(b.py!==undefined?b.py:b.y)+
+    (b.y-(b.py!==undefined?b.py:b.y))*hit.t;
    b.y=9;r.hp-=b.heavy?1.6:0.45;r.flash=0.09;r.byEnemy=true;r.lastHit='enemy';
-   chipRock(r,b.x,b.y,-b.vx,-b.vy,2,0.8,0);
-   sparks(b.x,r.y,'#e0a458',3);break}
- /* and flying into a field asteroid hurts enemies too — they
-    cannot just drift through the field unharmed */
+   chipRock(r,hx,hy,-b.vx,-b.vy,2,0.8,0);
+   sparks(hx,hy,'#e0a458',3)}}
+ /* and flying into any asteroid hurts enemies too — field,
+    wall or maze rib, they cannot drift through rock
+    unharmed while Lisa crashes into the same stone */
  for(const e of enemies){e.rockT=(e.rockT||0)-dt;
   if(e.rockT>0||e.type.indexOf('boss')===0)continue;
-  for(const r of rocks)if(!r.wall&&!r.maze&&
-   Math.hypot(e.x-r.x,(e.y-r.y)*1.4)<e.r+r.r*0.82){
+  for(const r of rocks)if(
+   Math.abs(e.x-r.x)<e.r*0.7+rockRX(r)&&
+   Math.abs(e.y-r.y)<e.r*0.6+rockRY(r)*0.82){
    e.rockT=0.8;e.flash=0.12;r.flash=0.12;
    const spd=Math.hypot(r.vx,r.vy*1.4);
    if(r.pushT>0&&spd>0.09){ /* a shoved asteroid rams the enemy */
@@ -3921,9 +4027,28 @@ function update(dt){
    else{e.hp-=0.6;r.hp-=1.1;r.byEnemy=true;
     sparks((e.x+r.x)/2,e.y,'#e0a458',10);beep(240,120,0.12,0.03,'sawtooth')}
    break}}
- /* bullets vs enemy bullets first (intercept the shot flying
-    at Lisa), then enemies & asteroids */
+ /* Asteroids first: a bolt that meets rock dies on the
+    rock, whoever fired it — no hitting an enemy (or an
+    enemy shot) through stone. Then intercept enemy fire,
+    then enemies. Swept segment vs the shared ellipse. */
  for(const b of bullets){
+  const hit=rockBetween(b.px!==undefined?b.px:b.x,
+   b.py!==undefined?b.py:b.y,b.x,b.y,null,1);
+  if(hit){const r=hit.rock;
+   const hx=(b.px!==undefined?b.px:b.x)+
+    (b.x-(b.px!==undefined?b.px:b.x))*hit.t;
+   const hy=(b.py!==undefined?b.py:b.y)+
+    (b.y-(b.py!==undefined?b.py:b.y))*hit.t;
+   r.hp-=(b.dmg||P.dmg);r.flash=0.09;r.byEnemy=false;r.lastHit='blaster';
+   b.y=-9;statHit();
+   chipRock(r,hx,hy,-b.vx,-b.vy+(hy-r.y)*2,3,1,0);
+   if(!r.wall&&!r.maze){ /* shove the asteroid: a few hits send it
+      rolling into the formation as a weapon of its own */
+    const m=r.scale||1;
+    r.vx=Math.min(0.42,r.vx+0.06*b.vx/m);
+    r.vy=Math.max(-0.3,Math.min(0.3,r.vy+(b.vy*0.05+(r.y-hy)*0.5)/m));
+    r.vr=(r.vr||0)+(hy-r.y)*3.4;r.pushT=2.4}
+   sparks(hx,hy,'#e0a458',5);continue}
   for(const eb2 of eb){if(eb2.y>2)continue;
    const hx=eb2.bomb?0.028:eb2.heavy?0.024:0.019,
     hy=eb2.bomb?0.04:eb2.heavy?0.038:0.03;
@@ -3948,20 +4073,7 @@ function update(dt){
    e.kx=Math.min(0.02,e.kx+0.006*mass); /* capped, springs back to slot */
    b.y=-9;gluHit(1);
    gluNote('hit',e.x,Math.max(0.08,e.y-0.07),'−1 ГЛЮКОЗА · ПОПАДАНИЕ','#39ff88');
-   sparks(b.x,e.y,'#ffd1ec',4);beep(1400,900,0.04,0.012);break}
-  if(b.y<-1)continue;
-  for(const r of rocks)if(Math.abs(b.x-r.x)<r.r&&Math.abs(b.y-r.y)<r.r*0.8){
-   r.hp-=(b.dmg||P.dmg);r.flash=0.09;r.byEnemy=false;r.lastHit='blaster';
-   const bx=b.x,by=b.y;b.y=-9;statHit();
-   /* blaster bullets chip little pieces off the surface */
-   chipRock(r,bx,by,-b.vx,-b.vy+(by-r.y)*2,3,1,0);
-   if(!r.wall&&!r.maze){ /* shove the asteroid: a few hits send it
-      rolling into the formation as a weapon of its own */
-    const m=r.scale||1;
-    r.vx=Math.min(0.42,r.vx+0.06*b.vx/m);
-    r.vy=Math.max(-0.3,Math.min(0.3,r.vy+(b.vy*0.05+(r.y-by)*0.5)/m));
-    r.vr=(r.vr||0)+(by-r.y)*3.4;r.pushT=2.4}
-   sparks(bx,r.y,'#e0a458',5);break}}
+   sparks(b.x,e.y,'#ffd1ec',4);beep(1400,900,0.04,0.012);break}}
  /* collisions with player (forgiving hitbox) */
  for(const e of enemies)if(Math.hypot(P.x-e.x,(P.y-e.y)*1.4)<e.r+0.014){
   const isBoss=e.type.indexOf('boss')===0;
@@ -4121,18 +4233,25 @@ function hud(){if(!P)return;
 
    On foot she is a girl in a spacesuit (Lisa is her name —
    Alice — not a fox), smaller now, Contra/Metroid scale.
-   Left thumb: a round joystick that runs her and aims the
-   gun — forward, diagonal, straight up at a ceiling turret,
-   diagonal down, down. Right thumb: fire and jump; hold
-   jump and the suit jetpack lifts her. A drag anywhere else
-   is a floating joystick, so the old gestures still work.
-   Doors open on approach; logs are read with the stick
-   pushed up near a terminal (or E). */
+   Left thumb: a round joystick that runs her (analog and
+   deliberately unhurried) and points the gun — forward,
+   diagonal, straight up at a ceiling turret, diagonal down,
+   down. Like mobile run-and-guns, a soft lock-on does the
+   fine aiming: an enemy inside the aim cone (or tapped on
+   the field) is bracketed, the gun arm tracks it and the
+   volley is corrected onto it, so a ceiling turret no
+   longer needs pixel-perfect thumb work. Right thumb: fire
+   and jump; the suit's twin air thrusters flare on every
+   jump, and holding jump keeps them burning as a jetpack.
+   A drag anywhere else is a floating joystick, so the old
+   gestures still work. Doors open on approach; logs are
+   read with the stick pushed up near a terminal (or E). */
 let ship=null,dock=null,shipVisited=false,baseVisited=false;
 let shipArtifacts=0,baseArtifacts=0,pauseReturn='play';
 const shipTouch={fire:false,jump:false};
 let shipJumpQueued=false,shipInteractQueued=false,shipDropQueued=false;
 let shipStick=null; /* {id,mode:'fixed'|'float',ax,ay,dx,dy} */
+let shipTap=null; /* quick field tap = manual target lock */
 const SHIP_GRAV=2.9,SHIP_JUMP=1.04; /* jump rises ~0.19 */
 function exploreDef(kind){return (kind==='base'?BASE_DEFS:SHIP_DEFS)[level-1]}
 function currentExploreDef(){
@@ -4158,6 +4277,75 @@ function shipInput(){
  const dx=shipStick.dx,dy=shipStick.dy;
  return{dx:dx,dy:dy,mag:Math.hypot(dx,dy),
   up:dy<-0.55,down:dy>0.55}}
+/* Segment vs rectangle (slab test), for swept bullet hits and
+   line-of-sight: a fast bolt can no longer tunnel through a
+   turret or a bulkhead between frames. */
+function segRect(x1,y1,x2,y2,r,pad){
+ pad=pad||0;
+ const minX=r.x-pad,maxX=r.x+r.w+pad,minY=r.y-pad,maxY=r.y+r.h+pad;
+ let t0=0,t1=1;
+ const dx=x2-x1,dy=y2-y1;
+ if(Math.abs(dx)<1e-9){if(x1<minX||x1>maxX)return false}
+ else{let ta=(minX-x1)/dx,tb=(maxX-x1)/dx;
+  if(ta>tb){const q=ta;ta=tb;tb=q}
+  t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1)return false}
+ if(Math.abs(dy)<1e-9){if(y1<minY||y1>maxY)return false}
+ else{let ta=(minY-y1)/dy,tb=(maxY-y1)/dy;
+  if(ta>tb){const q=ta;ta=tb;tb=q}
+  t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1)return false}
+ return true}
+/* What blocks a shot on foot: decks, bulkheads, ceiling,
+   closed doors and crates. One-way walkways and pipes are
+   open grating — bolts pass through them both ways, so a
+   turret above a walkway can actually be shot. */
+function shipShotBlockers(){
+ const out=[];
+ for(const s of ship.solids)if(!shipOneWay(s))out.push(s);
+ for(const d of ship.doors)if(d.open<0.82)out.push(d);
+ for(const c of ship.crates)out.push(c);
+ return out}
+function shipLOS(x1,y1,x2,y2,blockers){
+ for(const s of blockers){
+  /* shrink the test a touch at both ends so standing next
+     to a wall, or a turret bolted to the ceiling, still
+     counts as visible */
+  const ax=x1+(x2-x1)*0.06,ay=y1+(y2-y1)*0.06;
+  const bx=x1+(x2-x1)*0.94,by=y1+(y2-y1)*0.94;
+  if(segRect(ax,ay,bx,by,s,0))return false}
+ return true}
+function angDiff(a,b){
+ let d=a-b;
+ while(d>Math.PI)d-=Math.PI*2;
+ while(d<-Math.PI)d+=Math.PI*2;
+ return d}
+/* Soft lock-on, the mobile-shooter answer to a small turret
+   and a big thumb: the stick only has to point roughly at
+   the enemy. A tapped enemy stays locked until it dies,
+   leaves range or breaks line of sight. */
+function shipAcquireLock(p,aimWorld,stickMag,firing){
+ const mx=p.x+p.w/2+p.face*0.010,my=p.y+p.h*0.34;
+ const blockers=shipShotBlockers();
+ const manual=ship.manualLock;
+ if(manual&&manual.hp>0&&ship.manualT>0){
+  const tx=manual.x+manual.w/2,ty=manual.y+manual.h/2;
+  if(Math.hypot(tx-mx,ty-my)<1.45&&shipLOS(mx,my,tx,ty,blockers))
+   return manual;
+  ship.manualLock=null}
+ if(!firing&&stickMag<0.38)return null;
+ const cone=firing&&stickMag<0.38?1.05:0.62;
+ let best=null,bestScore=9;
+ for(const e of ship.enemies){
+  if(e.hp<=0)continue;
+  const tx=e.x+e.w/2,ty=e.y+e.h/2;
+  const dx=tx-mx,dy=ty-my,dist=Math.hypot(dx,dy);
+  if(dist>1.30||dist<0.03)continue;
+  const diff=Math.abs(angDiff(Math.atan2(dy,dx),aimWorld));
+  if(diff>cone)continue;
+  if(!shipLOS(mx,my,tx,ty,blockers))continue;
+  let score=diff*1.5+dist*0.32-(e.kind==='turret'?0.10:0);
+  if(ship.lock===e)score-=0.20; /* hysteresis: no flicker */
+  if(score<bestScore){bestScore=score;best=e}}
+ return best}
 /* Layout shorthand in the defs below:
    floors [[x1,x2,topY]...], plats [[x,topY,w]...] (one-way,
    4th item 'pipe'), crates [[x,y]...] (0.10 boxes),
@@ -4654,10 +4842,12 @@ function offerExplore(){
  <p><b>${def.cls}</b> · ${def.faction}. ${def.intro}</p>
  <p>Алиса пройдёт ${base?'станцию':'корабль'} пешком в скафандре: двери, журналы,
  паки, охранные боты и артефакт — <b>${def.artifact}</b>.${def.grav<0.9?' Гравитация слабая: прыжки выше и медленнее.':''}</p>
- <p><small>Как в Contra: слева круглый джойстик — бег и прицел в 8 сторон
- (прямо вверх — по турели под потолком), справа ● огонь и ▲ прыжок;
- держи прыжок — полёт на ранце. Вниз + прыжок — спрыгнуть с платформы,
- журнал — джойстиком вверх. Клавиатура: A/D, W/S, пробел, X, E.</small></p>
+ <p><small>Слева круглый джойстик — неспешный бег и прицел (прямо вверх —
+ по турели под потолком), справа ● огонь и ▲ прыжок. Целиться точно не
+ надо: автоприцел сам доводит бластер на врага в скобках, а тап по врагу
+ захватывает цель. Двигатели скафандра вспыхивают при прыжке, держи
+ прыжок — полёт. Вниз + прыжок — спрыгнуть с платформы, журнал —
+ джойстиком вверх. Клавиатура: A/D, W/S, пробел, X, E.</small></p>
  <button onclick="dockToExplore()">${base?'ПРИЗЕМЛИТЬСЯ У КУПОЛА СТАНЦИИ':'ОТКЛИКНУТЬСЯ — ПРИСТЫКОВАТЬСЯ К ШЛЮЗУ'} ▶</button>
  <button onclick="skipExplore()">ЛЕТЕТЬ ДАЛЬШЕ — НЕ ОТВЕЧАТЬ НА СИГНАЛ</button></div>`;
  const ocv=document.getElementById('offerCv');
@@ -4701,7 +4891,8 @@ function beginExplore(){
   p:{x:0.30,y:deckY-0.135,w:0.042,h:0.135,vx:0,vy:0,face:1,ground:false,
      groundKind:'floor',coyote:0,jumpBuf:0,dropT:0,fastFall:0,
      fireT:0,inv:0,anim:0,aim:0,squash:0,pushing:0,pushContact:0,
-     fuel:1,jet:false,crouch:false,jumpT:9,upLatch:false},
+     fuel:1,jet:false,crouch:false,jumpT:9,upLatch:false,
+     thrustT:0,muzzleT:0,fireHeld:false},
   solids:solids,
   crates:def.crates.map(c=>({x:c[0],y:c[1],w:0.10,h:0.10,vx:0,vy:0,
    ground:true,homeX:c[0],homeY:c[1],pushT:0})),
@@ -4720,7 +4911,8 @@ function beginExplore(){
   key:{x:def.key[0],y:def.key[1],taken:false},
   artifact:{x:def.artifactPos[0],y:def.artifactPos[1],taken:false},
   hasKey:false,hasArtifact:false,logsRead:0,
-  bullets:[],shots:[],prompt:'',done:false};
+  bullets:[],shots:[],prompt:'',done:false,
+  lock:null,manualLock:null,manualT:0};
  dock=null;state='ship';ov.style.display='none';clearInput();
  banner={txt:def.name.toUpperCase()+' · АЛИСА '+
   (kind==='base'?'НА СТАНЦИИ':'НА БОРТУ'),t:2.3};
@@ -4899,34 +5091,62 @@ function updateShip(dt){
  p.jumpBuf=Math.max(0,p.jumpBuf-dt);p.dropT=Math.max(0,p.dropT-dt);
  p.fastFall=Math.max(0,p.fastFall-dt);
  p.pushing=Math.max(0,p.pushing-dt);p.pushContact=Math.max(0,p.pushContact-dt);
+ p.thrustT=Math.max(0,(p.thrustT||0)-dt);
+ p.muzzleT=Math.max(0,(p.muzzleT||0)-dt);
+ ship.manualT=Math.max(0,(ship.manualT||0)-dt);
  p.squash*=Math.exp(-9*dt);if(Math.abs(p.squash)<0.01)p.squash=0;
  glucose=Math.min(320,glucose+dt*0.22*(P.glucoseMul||1));
- /* --- Contra input: left stick runs + aims, right buttons
-    fire / jump (hold jump = suit jetpack). Keyboard mirrors
-    it: A/D run, W/S aim, Space fire, X jump/jetpack, E log. */
+ /* --- Left stick runs + aims, right buttons fire / jump
+    (hold jump = suit thrusters). Keyboard mirrors it:
+    A/D run, W/S aim, Space fire, X jump/thrusters, E log.
+    The run is analog and slower than before — a half tilt
+    walks — and aiming up/down or firing plants her feet,
+    so the gun stays where the thumb put it. */
  const g=shipInput();
  const keyX=((keys.arrowright||keys.d)?1:0)-((keys.arrowleft||keys.a)?1:0);
  const keyY=((keys.arrowdown||keys.s)?1:0)-((keys.arrowup||keys.w)?1:0);
  const stickX=keyX||g.dx,stickY=keyX||keyY?keyY:g.dy;
+ const stickMag=Math.hypot(stickX,stickY);
  const jumpHeld=shipTouch.jump||keys.x||keys.k||keys.shift;
  const downHeld=stickY>0.55;
  const fire=shipTouch.fire||keys[' ']||keys.z||keys.j;
+ p.fireHeld=!!fire;
  /* facing follows the stick's horizontal push; a pure up/down
     push keeps the facing and aims straight up / down */
  if(stickX>0.35&&p.pushContact<=0)p.face=1;
  else if(stickX<-0.35&&p.pushContact<=0)p.face=-1;
  p.crouch=p.ground&&stickY>0.55&&Math.abs(stickX)<0.42;
- let move=p.crouch?0:Math.max(-1,Math.min(1,stickX*1.25));
- if(Math.abs(move)<0.14)move=0;
- /* 8-way aim in facing space, quantized to 45 degrees like
-    Contra: forward, diagonal, straight up at the ceiling
-    turret, diagonal down, straight down in the air */
- let aimTarget=0;
- if(Math.hypot(stickX,stickY)>0.38){
-  const rel=Math.atan2(stickY,Math.abs(stickX));
-  aimTarget=Math.round(rel/(Math.PI/4))*(Math.PI/4);
+ let move=0;
+ if(!p.crouch&&Math.abs(stickX)>0.12)
+  move=Math.sign(stickX)*Math.min(1,(Math.abs(stickX)-0.12)/0.88);
+ /* aiming diagonally/up/down braces her: the more vertical
+    the stick, the less she drifts sideways under the gun */
+ if(Math.abs(stickY)>0.35)
+  move*=Math.max(0.22,1-(Math.abs(stickY)-0.35)*1.15);
+ if(fire)move*=0.74;
+ /* Continuous aim in facing space (the old 45-degree Contra
+    steps kept missing turrets between steps): forward,
+    diagonal, straight up, diagonal down, straight down.
+    Releasing the stick keeps the last aim while firing, so
+    she can hold a bead on a ceiling turret and shoot. */
+ let aimTarget=p.aim;
+ if(stickMag>0.38){
+  aimTarget=Math.atan2(stickY,Math.abs(stickX));
   if(p.crouch)aimTarget=Math.PI/5}
- p.aim+=(aimTarget-p.aim)*Math.min(1,dt*16);
+ else if(!fire)aimTarget=0;
+ /* soft lock-on: bracket the enemy nearest the aim cone
+    (or the tapped one) and let the gun arm track it */
+ const aimWorld0=p.face>0?aimTarget:Math.PI-aimTarget;
+ ship.lock=(p.pushing>0)?null:
+  shipAcquireLock(p,aimWorld0,stickMag,fire);
+ if(ship.lock){
+  const e=ship.lock;
+  const tx=e.x+e.w/2,ty=e.y+e.h/2;
+  const mx=p.x+p.w/2+p.face*0.010,my=p.y+p.h*0.34;
+  let wa=Math.atan2(ty-my,tx-mx);
+  aimTarget=p.face>0?wa:Math.PI-wa;
+  aimTarget=Math.max(-Math.PI/2,Math.min(Math.PI/2,aimTarget))}
+ p.aim+=(aimTarget-p.aim)*Math.min(1,dt*(ship.lock?22:14));
  if(Math.abs(aimTarget-p.aim)<0.01)p.aim=aimTarget;
  /* stick pushed up near a terminal reads the log (edge only,
     so holding up to shoot a turret does not reopen it) */
@@ -4951,7 +5171,16 @@ function updateShip(dt){
   p.jumpBuf=0;p.jumpT=0;
   p.vy=-SHIP_JUMP*Math.sqrt(gravMul);p.ground=false;p.coyote=0;
   p.squash=-0.55;
+  /* the suit's twin air thrusters kick her off the deck —
+     visible on every jump, not only in jetpack flight */
+  p.thrustT=0.32;
+  for(const off of[-0.020,-0.006]){
+   const q=shipScreen(p.x+p.w/2+p.face*off,p.y+p.h*0.72);
+   for(let i=0;i<4;i++)parts.push({kind:'exhaust',x:q[0],y:q[1],
+    vx:(Math.random()-0.5)*0.05,vy:0.34+Math.random()*0.16,
+    l:0.30+Math.random()*0.14,max:0.44,s:2.0+Math.random()*1.6})}
   shipSparks(p.x+p.w/2,p.y+p.h,'#8be9ff',6);
+  noise(0.10,0.018);
   beep(420,780,0.12,0.025,'triangle')}
  if(!jumpHeld&&p.vy<-0.42*Math.sqrt(gravMul)&&p.jumpT<0.22)
   p.vy=-0.42*Math.sqrt(gravMul); /* tap = short hop */
@@ -4965,22 +5194,23 @@ function updateShip(dt){
    p.vy-SHIP_GRAV*gravMul*2.05*dt);
   ship.jetT-=dt;
   if(ship.jetT<=0){ship.jetT=0.11;noise(0.09,0.014)}
-  const q=shipScreen(p.x+p.w/2-p.face*0.018,p.y+p.h*0.72);
-  parts.push({kind:'exhaust',x:q[0],y:q[1],
-   vx:-p.face*0.03+(Math.random()-0.5)*0.03,vy:0.30+Math.random()*0.12,
-   l:0.32,max:0.32,s:2.2+Math.random()*1.6})}
+  for(const off of[-0.020,-0.006]){
+   const q=shipScreen(p.x+p.w/2+p.face*off,p.y+p.h*0.72);
+   parts.push({kind:'exhaust',x:q[0],y:q[1],
+    vx:-p.face*0.02+(Math.random()-0.5)*0.03,vy:0.34+Math.random()*0.14,
+    l:0.32,max:0.32,s:2.2+Math.random()*1.6})}}
  if(p.ground)p.fuel=Math.min(1,p.fuel+dt*1.5);
  const fuelEl=document.getElementById('shipfuel');
  if(fuelEl)fuelEl.style.width=Math.round(p.fuel*100)+'%';
  /* --- movement + collision, sub-stepped so nothing tunnels --- */
- const maxSpeed=p.pushContact>0?0.36:0.82;
-  const accel=p.ground?7.5:4.8;
+ const maxSpeed=p.pushContact>0?0.29:0.60;
+ const accel=p.ground?5.2:3.4;
  if(Math.abs(move)>0.03){
   const target=move*maxSpeed;
   const dv=target-p.vx,step=accel*dt;
   p.vx+=Math.max(-step,Math.min(step,dv))}
  else p.vx*=Math.exp(-(p.ground?11:1.6)*dt);
- if(Math.abs(p.vx)>0.05&&p.ground&&!p.crouch)p.anim+=dt*Math.abs(p.vx)*13;
+ if(Math.abs(p.vx)>0.05&&p.ground&&!p.crouch)p.anim+=dt*Math.abs(p.vx)*15;
  const steps=3,sdt=dt/steps;
  for(let st=0;st<steps;st++){
   updateShipCrates(sdt);
@@ -5055,31 +5285,43 @@ function updateShip(dt){
   else if(wasGround&&p.vy>=0)p.coyote=Math.max(p.coyote,0.12)}
  if(p.y>1.05){p.x=Math.max(0.3,p.x-0.5);p.y=0.50;p.vy=0;
   hurtShip(8,'падение в трюм');if(!ship)return}
- const solids=shipSolids();
- /* blaster: fan grows with the blaster level, like in flight;
-    the whole fan follows the stick aim — straight up into a
-    ceiling turret included */
- if(fire&&p.fireT<=0){p.fireT=0.17;
+ const blockers=shipShotBlockers();
+ /* Blaster: fan grows with the blaster level, like in
+    flight. With a lock, the centre bolt is corrected onto
+    the bracketed enemy (slight lead on a moving crawler);
+    without one the fan follows the stick aim. */
+ if(fire&&p.fireT<=0&&p.pushing<=0){p.fireT=0.17;p.muzzleT=0.07;
   const n=Math.min(3,P.guns);
-  const worldAng=p.face>0?p.aim:Math.PI-p.aim;
-  const mx=p.x+p.w/2+Math.cos(worldAng)*0.05;
-  const my=p.y+p.h*0.42+Math.sin(worldAng)*0.05;
+  let worldAng=p.face>0?p.aim:Math.PI-p.aim;
+  const sx=p.x+p.w/2+p.face*0.010,sy=p.y+p.h*0.34;
+  if(ship.lock&&ship.lock.hp>0){
+   const e=ship.lock;
+   const lead=e.kind==='crawler'?(e.dir||1)*0.20*0.28:0;
+   worldAng=Math.atan2(e.y+e.h/2-sy,e.x+e.w/2+lead-sx)}
+  const mx=sx+Math.cos(worldAng)*0.062;
+  const my=sy+Math.sin(worldAng)*0.062;
+  const spread=ship.lock?0.055:0.08;
   for(let i=0;i<n;i++){
-   const a=worldAng+(i-(n-1)/2)*0.09;
+   const a=worldAng+(i-(n-1)/2)*spread;
    ship.bullets.push({x:mx,y:my,
-    vx:Math.cos(a)*1.85,vy:Math.sin(a)*1.85,
+    vx:Math.cos(a)*2.05,vy:Math.sin(a)*2.05,
     dmg:1+P.dmg*0.4})}
+  shipSparks(mx,my,'#ffd23f',3);
   statShot(n);beep(920,420,0.06,0.02)}
- for(const b of ship.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;
-  for(const s of solids)if(b.x>s.x&&b.x<s.x+s.w&&b.y>s.y&&b.y<s.y+s.h){
+ for(const b of ship.bullets){
+  const ox=b.x,oy=b.y;
+  b.x+=b.vx*dt;b.y+=b.vy*dt;
+  for(const s of blockers)if(segRect(ox,oy,b.x,b.y,s,0)){
    b.dead=true;shipSparks(b.x,b.y,'#ffd23f',4);break}
   if(b.dead)continue;
   for(const e of ship.enemies)if(e.hp>0&&
-   b.x>e.x&&b.x<e.x+e.w&&b.y>e.y&&b.y<e.y+e.h){
+   segRect(ox,oy,b.x,b.y,e,0.011)){
    b.dead=true;e.hp-=b.dmg;e.flash=0.09;statHit();gluHit(1);
    shipSparks(b.x,b.y,'#ffd1ec',6);
    if(e.hp<=0){kills++;score+=e.guardian?300:75;coins+=e.guardian?60:8;
     saveSoon();gluHit(2);
+    if(ship.lock===e)ship.lock=null;
+    if(ship.manualLock===e)ship.manualLock=null;
     shipPopup(e.x+e.w/2,e.y-0.04,'+'+(e.guardian?300:75),'#ffd23f');
     const q=shipScreen(e.x+e.w/2,e.y+e.h/2);
     explode(q[0],q[1],'donut',!!e.guardian)}
@@ -5106,23 +5348,27 @@ function updateShip(dt){
    e.y=e.baseY+Math.sin(e.t*2.2)*0.045;
    if(dist<0.95)e.x+=Math.max(-1,Math.min(1,pcx-ecx))*0.20*dt;
    if(e.shoot<=0&&dist<1.05){e.shoot=2.3;
-    const dx=pcx-ecx,dy=pcy-ecy,d=Math.hypot(dx,dy)||1;
-    ship.shots.push({x:ecx,y:ecy,vx:dx/d*0.55,vy:dy/d*0.55});
-    beep(700,350,0.08,0.015)}}
+    if(shipLOS(ecx,ecy,pcx,pcy,blockers)){
+     const dx=pcx-ecx,dy=pcy-ecy,d=Math.hypot(dx,dy)||1;
+     ship.shots.push({x:ecx,y:ecy,vx:dx/d*0.55,vy:dy/d*0.55});
+     beep(700,350,0.08,0.015)}}}
   else if(e.kind==='turret'){
    if(e.shoot<=0&&dist<1.15){e.shoot=1.95;
-    const dx=pcx-ecx,dy=pcy-ecy,d=Math.hypot(dx,dy)||1;
-    ship.shots.push({x:ecx,y:e.y+e.h,vx:dx/d*0.60,vy:dy/d*0.60});
-    beep(760,380,0.08,0.018)}}
+    if(shipLOS(ecx,e.y+e.h,pcx,pcy,blockers)){
+     const dx=pcx-ecx,dy=pcy-ecy,d=Math.hypot(dx,dy)||1;
+     ship.shots.push({x:ecx,y:e.y+e.h,vx:dx/d*0.60,vy:dy/d*0.60});
+     beep(760,380,0.08,0.018)}}}
   if(shipOverlap(p,e)){
    hurtShip(e.guardian?16:11,ship.kind==='base'?
     'охранный бот исследовательской станции':'охранный бот заброшенного корабля');
    if(!ship)return;
    p.vx=(pcx<ecx?-1:1)*0.42;p.vy=-0.42}}
- for(const sh of ship.shots){sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;
-  for(const s of solids)if(sh.x>s.x&&sh.x<s.x+s.w&&sh.y>s.y&&sh.y<s.y+s.h){
+ for(const sh of ship.shots){
+  const ox=sh.x,oy=sh.y;
+  sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;
+  for(const s of blockers)if(segRect(ox,oy,sh.x,sh.y,s,0)){
    sh.dead=true;shipSparks(sh.x,sh.y,'#ff4fa3',4);break}
-  if(!sh.dead&&sh.x>p.x&&sh.x<p.x+p.w&&sh.y>p.y&&sh.y<p.y+p.h){
+  if(!sh.dead&&segRect(ox,oy,sh.x,sh.y,p,0.004)){
    sh.dead=true;hurtShip(9,'выстрел охранного бота');if(!ship)return}}
  ship.shots=ship.shots.filter(sh=>!sh.dead&&sh.x>-0.2&&
   sh.x<ship.worldW+0.2&&sh.y>-0.1&&sh.y<1.1);
@@ -5555,25 +5801,47 @@ function drawShipLisa(t){
   rr(f[0]-5*u,f[1]-6*u,15*u,7*u,3*u);ctx.fill();
   ctx.strokeStyle=INK2;ctx.lineWidth=1.4*u*DPR;ctx.stroke();
   ctx.fillStyle='#ff7a1a';ctx.fillRect(f[0]-5*u,f[1]-6*u,15*u,2.2*u)}
- /* jetpack flame while the suit flies her */
- if(p.jet){
-  const fl=(26+Math.sin(t*47)*7)*u;
-  const fg=ctx.createLinearGradient(0,-42*u,0,-42*u+fl);
-  fg.addColorStop(0,'rgba(255,243,214,.95)');
-  fg.addColorStop(0.4,'rgba(255,154,77,.85)');
-  fg.addColorStop(1,'rgba(255,51,85,0)');
-  ctx.fillStyle=fg;ctx.beginPath();
-  ctx.moveTo(-22*u,-42*u);ctx.lineTo(-10*u,-42*u);
-  ctx.lineTo(-16*u,-42*u+fl);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(139,233,255,.8)';
-  ctx.beginPath();ctx.moveTo(-19*u,-42*u);ctx.lineTo(-13*u,-42*u);
-  ctx.lineTo(-16*u,-42*u+fl*0.55);ctx.closePath();ctx.fill()}
+ /* Suit thrusters: two little air/jet engines under the
+    backpack. They flare on every jump takeoff, flicker
+    while she rises, and burn long in held jetpack flight —
+    the jump is visibly powered, not a silent hop. */
+ const thrust=p.jet?1:(p.thrustT>0?Math.min(1,p.thrustT/0.32):
+  (air&&p.vy<-0.10?0.42:0));
+ if(thrust>0){
+  for(const nx of[-20,-12]){
+   const fl=(13+thrust*19+Math.sin(t*47+nx)*4.5)*u;
+   const fg=ctx.createLinearGradient(0,-40*u,0,-40*u+fl);
+   fg.addColorStop(0,'rgba(255,255,255,.96)');
+   fg.addColorStop(0.28,'rgba(139,233,255,.92)');
+   fg.addColorStop(0.62,'rgba(53,182,255,.72)');
+   fg.addColorStop(1,'rgba(255,122,26,0)');
+   ctx.fillStyle=fg;ctx.beginPath();
+   ctx.moveTo((nx-4.2)*u,-40*u);ctx.lineTo((nx+4.2)*u,-40*u);
+   ctx.lineTo(nx*u,-40*u+fl);ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgba(255,243,214,.9)';
+   ctx.beginPath();ctx.moveTo((nx-2)*u,-40*u);
+   ctx.lineTo((nx+2)*u,-40*u);
+   ctx.lineTo(nx*u,-40*u+fl*0.52);ctx.closePath();ctx.fill()}
+  /* glow washing the deck under the nozzles */
+  ctx.fillStyle='rgba(139,233,255,'+(0.16*thrust)+')';
+  ctx.beginPath();ctx.ellipse(-16*u,-24*u,15*u,20*u,0,0,7);ctx.fill()}
  /* backpack: white tank, orange stripe, hose to the helmet */
  ctx.fillStyle='#e8f2ff';
  rr(-23*u,-80*u,13*u,38*u,6*u);ctx.fill();
  ctx.strokeStyle=INK2;ctx.lineWidth=1.6*u*DPR;ctx.stroke();
  ctx.fillStyle='#ff7a1a';ctx.fillRect(-21*u,-76*u,4*u,26*u);
  ctx.fillStyle='#8be9ff';ctx.fillRect(-15*u,-72*u,3.4*u,10*u);
+ /* twin thruster bells under the pack, always visible */
+ for(const nx of[-20,-12]){
+  ctx.fillStyle='#26355e';
+  ctx.beginPath();
+  ctx.moveTo((nx-2.6)*u,-44*u);ctx.lineTo((nx+2.6)*u,-44*u);
+  ctx.lineTo((nx+4.4)*u,-37*u);ctx.lineTo((nx-4.4)*u,-37*u);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle=INK2;ctx.lineWidth=1.2*u*DPR;ctx.stroke();
+  ctx.fillStyle=thrust>0?'#bff3ff':'#0d2c5e';
+  ctx.beginPath();ctx.ellipse(nx*u,-37.4*u,3.6*u,1.7*u,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffd23f';ctx.fillRect((nx-2.6)*u,-46.5*u,5.2*u,2.6*u)}
  ctx.strokeStyle='#93a5c4';ctx.lineWidth=3.4*u*DPR;ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(-13*u,-46*u);
  ctx.quadraticCurveTo(-19*u,-36*u,-9*u,-34*u);ctx.stroke();
@@ -5608,15 +5876,41 @@ function drawShipLisa(t){
  ctx.beginPath();ctx.moveTo(2*u,-71*u);ctx.lineTo(10*u,-71*u);
  ctx.lineTo(6*u,-64*u);ctx.closePath();ctx.fill();
  if(!push){
+  /* support hand under the barrel: two hands on the gun,
+     so the weapon reads at a glance */
+  const supx=hx+Math.cos(aim)*17*u,supy=hy+Math.sin(aim)*17*u+5*u;
+  limb(-3*u,-64*u,supx-9*u,supy+7*u,supx,supy,'#d94f04',7.5*u*DPR);
   ctx.save();ctx.translate(hx,hy);ctx.rotate(aim);
-  ctx.fillStyle='#26355e';rr(-3*u,-4.5*u,21*u,9*u,3*u);ctx.fill();
-  ctx.strokeStyle=INK2;ctx.lineWidth=1.3*u*DPR;ctx.stroke();
-  ctx.fillStyle='#ffd23f';ctx.fillRect(15*u,-3*u,6*u,6*u);
-  ctx.fillStyle='#ff4fa3';ctx.fillRect(1*u,3.5*u,5*u,7*u);
-  ctx.fillStyle='#8be9ff';ctx.fillRect(6*u,-7*u,7*u,3.4*u);
+  /* a proper blaster now: long receiver, glowing energy
+     cell, sight, muzzle brake — visible, not a stub */
+  ctx.fillStyle='#1a2447';rr(-6*u,-6*u,34*u,12*u,4*u);ctx.fill();
+  ctx.strokeStyle=INK2;ctx.lineWidth=1.5*u*DPR;ctx.stroke();
+  ctx.fillStyle='#35507e';rr(-6*u,-6*u,34*u,4.6*u,3*u);ctx.fill();
+  ctx.fillStyle='#35b6ff';rr(7*u,-3.6*u,13*u,7.2*u,3*u);ctx.fill();
+  ctx.fillStyle='#bff3ff';ctx.fillRect(9*u,-2.2*u,9*u,2.6*u);
+  ctx.fillStyle='#ffd23f';ctx.fillRect(23*u,-4.6*u,7*u,9.2*u);
+  ctx.fillStyle='#14141f';
+  ctx.fillRect(25.4*u,-4.6*u,1.8*u,9.2*u);
+  ctx.fillRect(28.6*u,-4.6*u,1.8*u,9.2*u);
+  ctx.fillStyle='#ff4fa3';rr(0,5*u,6*u,10*u,2.4*u);ctx.fill();
+  ctx.strokeStyle=INK2;ctx.lineWidth=1.2*u*DPR;ctx.stroke();
+  ctx.fillStyle='#8be9ff';ctx.fillRect(5*u,-10.5*u,11*u,4.4*u);
+  ctx.fillStyle='#ff3355';ctx.fillRect(14.6*u,-11.8*u,2.4*u,3*u);
+  ctx.fillStyle='#ffd23f';
+  ctx.beginPath();ctx.arc(30.5*u,0,2.6*u,0,7);ctx.fill();
+  if(p.muzzleT>0){ /* muzzle flash at the brake */
+   const mf=(0.55+p.muzzleT/0.07*0.45);
+   ctx.fillStyle='rgba(255,210,63,.92)';
+   ctx.beginPath();
+   ctx.moveTo(30*u,-5*u*mf);ctx.lineTo(46*u*mf,0);
+   ctx.lineTo(30*u,5*u*mf);ctx.lineTo(35*u,0);
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,.95)';
+   ctx.beginPath();ctx.arc(33*u,0,3.4*u*mf,0,7);ctx.fill()}
   ctx.restore();
-  ctx.fillStyle='#26355e'; /* glove on the grip */
-  ctx.beginPath();ctx.arc(hx,hy+2*u,4.6*u,0,7);ctx.fill()}
+  ctx.fillStyle='#26355e'; /* gloves on grip + forend */
+  ctx.beginPath();ctx.arc(hx,hy+3*u,5*u,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(supx,supy,4.4*u,0,7);ctx.fill()}
  else{ctx.fillStyle='#26355e';
   ctx.beginPath();ctx.arc(hx,hy,4.8*u,0,7);ctx.fill()}
  /* helmet: white shell, orange stripe, glass visor, girl inside */
@@ -6224,6 +6518,28 @@ function drawShip(t){
   ctx.font='bold '+Math.round(11*DPR)+'px ui-monospace,monospace';
   ctx.fillText(def.artifact.toUpperCase(),x,y-H*0.085)}
  for(const e of ship.enemies)if(e.hp>0)drawShipEnemy(e,t);
+ /* soft lock-on bracket: the enemy the blaster is corrected
+    onto, with a dotted bead from the muzzle while firing */
+ if(ship.lock&&ship.lock.hp>0&&state==='ship'){
+  const e=ship.lock,ex=(e.x-cam)*H,ey=e.y*H,ew=e.w*H,eh=e.h*H;
+  const pad=7*DPR,cl=11*DPR;
+  const pu=0.72+Math.sin(t*9)*0.28;
+  ctx.strokeStyle=ship.manualLock===e?'#ffd23f':'#39ff88';
+  ctx.globalAlpha=pu;ctx.lineWidth=2.6*DPR;ctx.lineCap='round';
+  ctx.beginPath();
+  for(const c of[[ex-pad,ey-pad,1,1],[ex+ew+pad,ey-pad,-1,1],
+   [ex-pad,ey+eh+pad,1,-1],[ex+ew+pad,ey+eh+pad,-1,-1]]){
+   ctx.moveTo(c[0]+c[2]*cl,c[1]);ctx.lineTo(c[0],c[1]);
+   ctx.lineTo(c[0],c[1]+c[3]*cl)}
+  ctx.stroke();ctx.globalAlpha=1;
+  if(ship.p.fireHeld){
+   const p=ship.p,wa=p.face>0?p.aim:Math.PI-p.aim;
+   const mx=(p.x+p.w/2+p.face*0.010+Math.cos(wa)*0.062-cam)*H;
+   const my=(p.y+p.h*0.34+Math.sin(wa)*0.062)*H;
+   ctx.strokeStyle='rgba(255,210,63,.55)';ctx.lineWidth=1.8*DPR;
+   ctx.setLineDash([3*DPR,7*DPR]);
+   ctx.beginPath();ctx.moveTo(mx,my);
+   ctx.lineTo(ex+ew/2,ey+eh/2);ctx.stroke();ctx.setLineDash([])}}
  /* bullets + enemy shots */
  for(const b of ship.bullets){
   const x=(b.x-cam)*H,y=b.y*H;
@@ -6500,13 +6816,19 @@ function draw(t){
     ctx.fillStyle='#ffffff';ctx.fillRect(b.x*W-1.8*DPR,b.y*H-1.8*DPR,3.6*DPR,3.6*DPR)}}
   if(P.laserActive&&state==='play'&&!P.suit){
    const by=(P.y+0.004)*H,bx=(P.x+0.038)*W,lw=(3+P.laserLv*2.7)*DPR;
+   const ex=Math.min(W,(P.laserEndX||1.06)*W);
    ctx.globalAlpha=0.30;ctx.fillStyle='#35b6ff';
-   ctx.fillRect(bx,by-lw*1.5,W-bx,lw*3);
+   ctx.fillRect(bx,by-lw*1.5,Math.max(0,ex-bx),lw*3);
    ctx.globalAlpha=0.75;ctx.fillStyle='#8be9ff';
-   ctx.fillRect(bx,by-lw/2,W-bx,lw);
+   ctx.fillRect(bx,by-lw/2,Math.max(0,ex-bx),lw);
    ctx.globalAlpha=1;ctx.fillStyle='#ffffff';
-   ctx.fillRect(bx,by-lw*0.16,W-bx,lw*0.32);
-   ctx.beginPath();ctx.arc(bx,by,lw*0.9,0,7);ctx.fill()}
+   ctx.fillRect(bx,by-lw*0.16,Math.max(0,ex-bx),lw*0.32);
+   ctx.beginPath();ctx.arc(bx,by,lw*0.9,0,7);ctx.fill();
+   if(ex<W-4){ /* impact bloom where the beam meets rock */
+    ctx.fillStyle='rgba(255,176,61,.85)';
+    ctx.beginPath();ctx.arc(ex,by,lw*1.15,0,7);ctx.fill();
+    ctx.fillStyle='#fff3d6';
+    ctx.beginPath();ctx.arc(ex,by,lw*0.55,0,7);ctx.fill()}}
   for(const fx of crossFx){const pr=Math.min(1,fx.t/fx.dur),
     fade=Math.pow(1-pr,0.7),by=fx.y*H;
    /* horizontal beam across the whole screen */
