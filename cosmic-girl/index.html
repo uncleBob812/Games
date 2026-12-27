@@ -72,12 +72,13 @@ pre{font-size:11px;line-height:1.1;color:#8be9ff}
 @media (prefers-reduced-motion:reduce){.wbtn{transition:none}}
 /* Portrait: the phone's bottom bar covers the stage's right edge. */
 @media (orientation:portrait){#weapons{right:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,86px)))}}
-/* On-foot ship controls: run cluster bottom-left, jump/fire/
-   interact bottom-right. Big glass circles, safe-area aware. */
+/* On-foot ship controls: movement is a drag gesture anywhere on
+   the field, exactly like steering the bike (swipe up = jump,
+   swipe down = drop / fast-fall). Only fire + interact sit at
+   the side as big glass circles, safe-area aware. */
 #shipcontrols{position:absolute;inset:0;z-index:6;display:none;pointer-events:none}
-.ship-left,.ship-right{position:absolute;display:flex;gap:12px;align-items:flex-end;
+.ship-right{position:absolute;display:flex;gap:12px;align-items:flex-end;
  bottom:max(20px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-.ship-left{left:max(18px,env(safe-area-inset-left))}
 .ship-right{right:max(18px,env(safe-area-inset-right))}
 @media (orientation:portrait){.ship-right{right:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,86px)))}}
 .shipbtn{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;
@@ -2340,16 +2341,15 @@ function menu(){state='menu';loc=null;warp=null;taunt=null;ship=null;dock=null;i
   `<button class="radiobtn${OPT.radio===k?' on':''}" onclick="setStation('${k}');menu()">${STATIONS[k].n}</button>`).join('')}</div>
  <div class="btns">
   <button class="goldbtn" onclick="start()">Start</button>
-  <button class="goldbtn" onclick="startShipStandalone()">Derelict Ship</button>
   <button class="goldbtn" onclick="garage()">Garage</button>
   <button class="goldbtn" onclick="options()">Options</button>
  </div>
  <button class="recordslink" onclick="recordsScreen()">РЕКОРДЫ · ТОП-10</button>
  <button class="levelslink" onclick="levelsScreen()">УРОВНИ · 9</button>
- <div class="hint">Веди палец по полю — байк летит за ним, кнопки оружия справа (Q — переключить ствол). Глюкоза: попадания и убийства снижают сахар (−1 и −2), пропущенные враги и удары повышают (+8), инсулин −55. На 3-й волне каждого уровня — носитель оружия с иконкой над головой: сбей его и забери именной ствол. Астероиды толкай выстрелами во врагов. Между волнами — долгий гиперпрыжок по направлению полёта: страж ворот выходит на связь прямо в туннеле, и бой начинается уже без диалогов. После 5-й волны каждого уровня дрейфует заброшенный корабль: пристыкуйся к шлюзу и пройди его пешком — двери, журналы, паки, артефакт (или сразу кнопка Derelict Ship). Внутри астероида — медленный каменный лабиринт с шевронами прохода. Перед уровнем — брифинг пса-оператора Мико, перед боссом — плакат «РАЗЫСКИВАЕТСЯ» с наградой. Ящик снабжения каждые 3 волны и после босса; монеты — в гараж на капсулы HEALTH / ATTACK / SPEED / FIRERATE. Радиостанции справа вверху, в игре — кнопка 📻 или клавиша R. Музыка стартует после первого касания экрана. ● ${coins} монет · капсулы ${upTotal()}/${upMax()}${levelsDone?' · пройдено уровней '+levelsDone+'/9':''}${best?' · лучший счёт '+best:''}. ${saveOK?'Прогресс, позывной и рекорды сохраняются на этом устройстве.':'⚠ Сохранение недоступно в этой среде.'}</div>
+ <div class="hint">Веди палец по полю — байк летит за ним, кнопки оружия справа (Q — переключить ствол). Глюкоза: попадания и убийства снижают сахар (−1 и −2), пропущенные враги и удары повышают (+8), инсулин −55. На 3-й волне каждого уровня — носитель оружия с иконкой над головой: сбей его и забери именной ствол. Астероиды толкай выстрелами во врагов. Между волнами — долгий гиперпрыжок по направлению полёта: страж ворот выходит на связь прямо в туннеле, и бой начинается уже без диалогов. После 5-й волны радар ловит сигнал потерянного корабля: откликнись и пристыкуйся или лети дальше. Внутри Алиса идёт пешком в скафандре, управление жестами, как байком: веди палец — бежит, свайп вверх — прыжок, вниз — спрыгнуть; справа только огонь и действие, ящики можно толкать и запрыгивать на них. Внутри астероида — медленный каменный лабиринт с шевронами прохода. Перед уровнем — брифинг пса-оператора Мико, перед боссом — плакат «РАЗЫСКИВАЕТСЯ» с наградой. Ящик снабжения каждые 3 волны и после босса; монеты — в гараж на капсулы HEALTH / ATTACK / SPEED / FIRERATE. Радиостанции справа вверху, в игре — кнопка 📻 или клавиша R. Музыка стартует после первого касания экрана. ● ${coins} монет · капсулы ${upTotal()}/${upMax()}${levelsDone?' · пройдено уровней '+levelsDone+'/9':''}${best?' · лучший счёт '+best:''}. ${saveOK?'Прогресс, позывной и рекорды сохраняются на этом устройстве.':'⚠ Сохранение недоступно в этой среде.'}</div>
  </div>`}
 function levelsScreen(){ov.className='';ov.innerHTML=`<div class="card"><h2>САХАРНАЯ ВСЕЛЕННАЯ — 9 УРОВНЕЙ</h2>
-<p>Кампания идёт по порядку; можно и прыгнуть сразу на уровень — снаряжение подберётся под него. После 5-й волны каждого уровня — заброшенный корабль для пешего исследования.${levelsDone?'<br>Пройдено уровней: '+levelsDone+'/9 · лучший счёт: '+best:''}</p>
+<p>Кампания идёт по порядку; можно и прыгнуть сразу на уровень — снаряжение подберётся под него. По ходу полёта радар ловит сигнал потерянного корабля — можно откликнуться и исследовать его пешком или пролететь мимо.${levelsDone?'<br>Пройдено уровней: '+levelsDone+'/9 · лучший счёт: '+best:''}</p>
 <div class="lvlgrid">`+LEVELS.map((L,i)=>`<button onclick="startAt(${i+1})"><b>${i+1} · ${L.name}</b><br><small>${L.waves} волн · ${L.bossName.replace('⚠ ','').replace(' ⚠','')}</small></button>`).join('')+`</div>
 <button onclick="menu()">← НАЗАД</button></div>`}
 function upPips(u){
@@ -2544,9 +2544,9 @@ function waveCleared(){
    {taunt:emperorTaunt(EMPEROR_LINES[8]),long:true,cardBound:true});return}
  const crateDue=boss||wave%3===0;
  interT=boss?1.35:0.75;
- /* once per level a derelict ship drifts across her course */
+ /* once per level the radar catches a lost ship's signal */
  interNext=crateDue?chooseCrate:
-  (wave===5&&!shipVisited)?offerShip:advanceWave}
+  (wave===5&&!shipVisited)?shipSignalEvent:advanceWave}
 function chooseCrate(){
  pendingLevel=currentBoss;
  crateReward=Math.round((40+wave*5+level*10)*(P.coinMul||1));coins+=crateReward;
@@ -2835,7 +2835,17 @@ function stagePos(e){const r=stage.getBoundingClientRect();
 function resetSteering(){if(drag&&P)pointer={x:P.x,y:P.y}}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;audio();
  if(state==='dock'&&dock){dock.t=dock.dur;return}
- if(state==='ship'||state==='shiplog')return;
+ if(state==='shiplog')return;
+ if(state==='ship'){
+  /* drag anywhere on the field, exactly like steering the
+     bike: horizontal drag runs, swipe up jumps, swipe down
+     drops / fast-falls. Fire + interact stay at the side. */
+  if(shipGesture&&!e.isPrimary)return;
+  const pos=stagePos(e);
+  shipGesture={id:e.pointerId,ax:pos.x,ay:pos.y,x:pos.x,y:pos.y,
+   up:false,down:false};
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  return}
  if(state==='warp'&&warp){if(warp.phase==='hyper')taunt=null;warp.t=warp.dur;return}
  const pos=stagePos(e);
  if(e.pointerType==='mouse'){pointer=pos;return}
@@ -2845,21 +2855,34 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;au
  if(P)pointer={x:P.x,y:P.y};
  try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{const pos=stagePos(e);
+ if(state==='ship'&&shipGesture&&e.pointerId===shipGesture.id){
+  const g=shipGesture;g.x=pos.x;g.y=pos.y;
+  const aspect=W/Math.max(1,H);
+  const dxH=(g.x-g.ax)*aspect,dyH=g.y-g.ay;
+  if(dyH<-0.085&&!g.up){g.up=true;shipJumpQueued=true;g.ay=g.y+0.035}
+  else if(dyH>-0.03)g.up=false;
+  if(dyH>0.085&&!g.down){g.down=true;shipDropQueued=true;g.ay=g.y-0.035}
+  else if(dyH<0.03)g.down=false;
+  /* trailing anchor: reversing direction never hits a dead zone */
+  if(dxH>0.24)g.ax=g.x-0.24/aspect;
+  else if(dxH<-0.24)g.ax=g.x+0.24/aspect;
+  return}
  if(drag&&e.pointerId===drag.id&&P){
   if(!pointer)pointer={x:P.x,y:P.y};
   pointer={x:Math.max(0.05,Math.min(0.55,pointer.x+(pos.x-drag.x)*1.3)),
    y:Math.max(0.08,Math.min(0.92,pointer.y+(pos.y-drag.y)*1.3))};
   drag.x=pos.x;drag.y=pos.y}
  else if(e.pointerType==='mouse')pointer=pos;});
-const dragEnd=e=>{if(drag&&e.pointerId===drag.id){drag=null;pointer=null}};
+const dragEnd=e=>{if(drag&&e.pointerId===drag.id){drag=null;pointer=null}
+ if(shipGesture&&e.pointerId===shipGesture.id)shipGesture=null};
 stage.addEventListener('pointerup',dragEnd);
 stage.addEventListener('pointercancel',dragEnd);
 stage.addEventListener('lostpointercapture',dragEnd);
 /* Never let input state wedge: losing focus mid-touch/keypress
    clears the drag, keys and fire so the next touch steers again. */
 function clearInput(){drag=null;pointer=null;keys={};fireHeld=false;mouseHeld=false;fireTapUntil=0;firePointers.clear();
- shipTouch.left=shipTouch.right=shipTouch.jump=shipTouch.fire=shipTouch.interact=false;
- shipJumpQueued=false;shipInteractQueued=false;
+ shipTouch.fire=shipTouch.interact=false;shipGesture=null;
+ shipJumpQueued=false;shipInteractQueued=false;shipDropQueued=false;
  document.querySelectorAll('.wbtn.on,.shipbtn.on').forEach(b=>b.classList.remove('on'))}
 addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
@@ -2949,8 +2972,9 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;
  if(state==='dock'&&dock&&(k===' '||k==='enter')){dock.t=dock.dur;e.preventDefault();return}
  if(state==='shiplog'&&(k==='enter'||k==='e'||k===' ')){continueShipLog();e.preventDefault();return}
  if(state==='ship'){
-  if(k==='e')shipInteractQueued=true;
-  if(k==='w')shipJumpQueued=true;
+  if(k==='e'&&!e.repeat)shipInteractQueued=true;
+  if((k==='w'||k==='arrowup')&&!e.repeat)shipJumpQueued=true;
+  if((k==='s'||k==='arrowdown')&&!e.repeat)shipDropQueued=true;
   if(k.startsWith('arrow')||k===' ')e.preventDefault()}
  if(state==='warp'&&warp&&(k===' '||k==='enter')){if(warp.phase==='hyper')taunt=null;warp.t=warp.dur;e.preventDefault();return}
  keys[k]=true;
@@ -3942,11 +3966,13 @@ function hud(){if(!P)return;
  gluEl.textContent=Math.round(glucose)+(glucose>215?' ⚠':'');
  gluFill.style.width=Math.min(100,glucose/3.2)+'%';
  gluBar.className='bar glu'+(glucose>215?' warn low':'');
- waveEl.textContent=(state==='ship'||state==='shiplog')?('🚀 '+shipName().toUpperCase()):state==='dock'?'СТЫКОВКА':'LV '+level+'/9 · WAVE '+wave+'/'+LEVELS[level-1].waves+(currentBoss?' BOSS':'')+(loc?' · '+loc.short:'');
+ waveEl.textContent=(state==='ship'||state==='shiplog')?('🚀 '+shipName().toUpperCase()):state==='dock'?(dock&&dock.phase==='signal'?'📡 СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ':'СТЫКОВКА'):'LV '+level+'/9 · WAVE '+wave+'/'+LEVELS[level-1].waves+(currentBoss?' BOSS':'')+(loc?' · '+loc.short:'');
  scoreEl.textContent='SCORE '+score+' · ● '+coins;
  let st='',warn=false;
  if(state==='ship'||state==='shiplog'){st=shipObjective()}
- else if(state==='dock'){st='СТЫКОВКА К ШЛЮЗУ · '+shipName().toUpperCase()}
+ else if(state==='dock'){st=dock&&dock.phase==='signal'?
+  '📡 РАДАР: СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ · '+shipName().toUpperCase():
+  'СТЫКОВКА К ШЛЮЗУ · '+shipName().toUpperCase()}
  else if(P.suit){st='БЕЗ БАЙКА! ПРИЧИНА: '+(lastCause||'байк взорвался')+' → ЛЕТИ К ПАКУ С БАЙКОМ';warn=true}
  else if(glucose>250){st='⚠ ИНСУЛИН ЗАКАНЧИВАЕТСЯ: ГЛЮКОЗА '+Math.round(glucose)+'/300 — БАЙК ПЕРЕГРЕВАЕТСЯ';warn=true}
  else if(P.hp/P.maxhp<=0.25){st='⚠ БАЙК КРИТИЧЕСКИ ПОВРЕЖДЁН: HP '+Math.ceil(P.hp)+' — ИЩИ КРЕСТ';warn=true}
@@ -3979,17 +4005,39 @@ function hud(){if(!P)return;
  statusEl.style.display=st&&(state==='play'||state==='dock')?'':'none';
  syncWeapons()}
 
-/* ===== Derelict ship: Metroid-style on-foot exploration =====
-   Once per level (after wave 5) a dead ship drifts across
-   Lisa's course. She can dock at its airlock and explore on
-   foot — run, jump, blaster, doors, ship logs, packs and an
-   artifact — or fly past. Also directly from the menu
-   (Derelict Ship) to try the mode. The bike waits outside;
-   everything she finds (HP, insulin, weapon energy, coins,
-   the artifact) comes back with her into the flight. */
+/* ===== Lost ship: Metroid-style on-foot exploration =====
+   An in-flight event, like the asteroid and the planet: once
+   per level (after wave 5) the radar catches the signal of a
+   lost ship drifting across Alice's course. She can answer it,
+   dock at the airlock and explore on foot — run, jump, push
+   crates, blaster, doors, ship logs, packs and an artifact —
+   or fly on and leave the signal behind. Never a menu item.
+   The bike waits outside; everything she finds (HP, insulin,
+   weapon energy, coins, the artifact) comes back with her.
+   On foot she is a girl in a spacesuit (Lisa is her name —
+   Alice — not a fox), steered by drag gestures exactly like
+   the bike: drag to run, swipe up to jump, swipe down to
+   drop through a platform / fast-fall. Only fire and interact
+   buttons sit at the side. */
 let ship=null,dock=null,shipVisited=false,shipArtifacts=0,pauseReturn='play';
-const shipTouch={left:false,right:false,jump:false,fire:false,interact:false};
-let shipJumpQueued=false,shipInteractQueued=false;
+const shipTouch={fire:false,interact:false};
+let shipJumpQueued=false,shipInteractQueued=false,shipDropQueued=false;
+let shipGesture=null; /* {id,ax,ay,x,y,up,down} in stage fractions */
+/* One scale for the whole ship, in screen-height units:
+   Alice is 0.19 tall, her held jump rises 0.24, so every
+   main-route step is <=0.17 and every crate (0.13) can be
+   jumped on, then used as a step to pipes and platforms. */
+const SHIP_GRAV=2.9,SHIP_JUMP=1.18;
+function shipGestureInput(){
+ if(!shipGesture)return{move:0,aimY:0,jumpHeld:false,downHeld:false};
+ const aspect=W/Math.max(1,H);
+ const dx=(shipGesture.x-shipGesture.ax)*aspect;
+ const dy=shipGesture.y-shipGesture.ay;
+ const dead=0.025;
+ const move=Math.abs(dx)<=dead?0:
+  Math.max(-1,Math.min(1,(dx-Math.sign(dx)*dead)/0.15));
+ return{move:move,aimY:dy<-0.055?-1:dy>0.055?1:0,
+  jumpHeld:dy<-0.018,downHeld:dy>0.018}}
 const SHIP_NAMES=['«Сладкий сон»','«Карамель-9»','«Пончик»','«Круассан»',
  '«Шоколадный странник»','«Мармелад»','«Крендель»','«Штормовой сахар»','«Последний инсулин»'];
 const SHIP_ARTIFACTS=['ядро-кристалл','инсулиновый реактор','карта ворот',
@@ -4000,29 +4048,37 @@ function ensureShipControls(){
  if(document.getElementById('shipcontrols'))return;
  const box=document.createElement('div');box.id='shipcontrols';
  box.innerHTML=
-  '<div class="ship-left">'+
-  '<button class="shipbtn" data-k="left" aria-label="Влево">◀</button>'+
-  '<button class="shipbtn" data-k="right" aria-label="Вправо">▶</button></div>'+
   '<div class="ship-right">'+
   '<button class="shipbtn small" data-k="interact" aria-label="Действие: дверь, журнал, шлюз">E<small>ДЕЙСТВИЕ</small></button>'+
-  '<button class="shipbtn" data-k="jump" aria-label="Прыжок">▲<small>ПРЫЖОК</small></button>'+
   '<button class="shipbtn fire" data-k="fire" aria-label="Огонь из бластера">●<small>ОГОНЬ</small></button></div>';
  stage.insertBefore(box,ov);
  box.querySelectorAll('.shipbtn').forEach(b=>{
   const k=b.dataset.k;
   const on=e=>{e.preventDefault();e.stopPropagation();audio();
    shipTouch[k]=true;b.classList.add('on');
-   if(k==='jump')shipJumpQueued=true;
    if(k==='interact')shipInteractQueued=true;
    try{b.setPointerCapture(e.pointerId)}catch(_){}};
   const off=e=>{shipTouch[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);
   for(const ev of['pointerup','pointercancel','lostpointercapture'])
    b.addEventListener(ev,off)})}
+function shipSignalEvent(){
+ /* The radar catches a lost ship mid-flight, like the planet
+    and asteroid events: the hull drifts into view under a
+    radar sweep, then Alice chooses — answer and dock, or
+    fly on. Tap / Space skips straight to the choice. */
+ audio();ensureControls();ensureShipControls();
+ state='dock';ov.style.display='none';clearInput();taunt=null;
+ enemies=[];eb=[];bullets=[];rockets=[];droneBeams=[];crossFx=[];shocks=[];
+ dock={phase:'signal',t:0,dur:3.1,fromX:P?P.x:0.14,failed:false,beeped:0};
+ banner={txt:'📡 РАДАР · СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ',t:3.0};
+ beep(880,880,0.14,0.045,'sine');
+ setTimeout(()=>beep(880,880,0.14,0.045,'sine'),420);
+ setTimeout(()=>beep(1175,1175,0.18,0.045,'sine'),840)}
 function offerShip(){
  state='story';ov.className='';ov.style.display='flex';clearInput();
  ov.innerHTML=`<div class="card">
- <small>СИГНАЛ БЕДСТВИЯ · ЗАБРОШЕННЫЙ КОРАБЛЬ</small>
+ <small>📡 РАДАР · СИГНАЛ ПОТЕРЯННОГО КОРАБЛЯ</small>
  <h2>🚀 ${shipName().toUpperCase()}</h2>
  <svg viewBox="0 0 520 130" style="width:min(520px,100%);height:auto" role="img" aria-label="Заброшенный корабль с тёмными иллюминаторами и шлюзом">
   <path d="M40 82 L120 52 L360 42 L470 66 L492 82 L450 98 L110 104 Z" fill="#26355e" stroke="#8be9ff" stroke-width="3"/>
@@ -4033,89 +4089,96 @@ function offerShip(){
   <circle cx="425" cy="80" r="7" fill="#39ff88"/>
   <path d="M70 88 l28-8 M330 50 l22 14 M250 96 l30-6" stroke="#ff3355" stroke-width="3"/>
  </svg>
- <p>По курсу дрейфует мёртвый корабль Сахарной империи. Шлюз ещё держит давление.
- Лиса может пристыковаться и пройти его пешком, как в старой метроидвании:
- двери, журналы экипажа, паки, охранные боты и артефакт — <b>${SHIP_ARTIFACTS[level-1]}</b>.</p>
- <p><small>Управление на корабле: ◀ ▶ — бежать, ▲ — прыжок, ● — бластер, E — дверь / журнал / шлюз.
- Клавиатура: A/D, W, пробел, E. Байк подождёт снаружи.</small></p>
- <button onclick="dockToShip(false)">ПРИСТЫКОВАТЬСЯ К ШЛЮЗУ ▶</button>
- <button onclick="skipShip()">ПРОЛЕТЕТЬ МИМО</button></div>`;
+ <p>Радар поймал слабый сигнал бедствия. По курсу дрейфует мёртвый корабль Сахарной империи,
+ шлюз ещё держит давление. Алиса может откликнуться, пристыковаться и пройти его пешком
+ в скафандре, как в старой метроидвании: двери, журналы экипажа, паки, охранные боты
+ и артефакт — <b>${SHIP_ARTIFACTS[level-1]}</b>. Или не отвечать и лететь дальше.</p>
+ <p><small>Управление на корабле — жестами по экрану, как байком: веди палец — Алиса бежит
+ за ним, свайп вверх — прыжок, свайп вниз — спрыгнуть с платформы или ускорить падение.
+ Справа только ● огонь и E действие. Ящики можно толкать и запрыгивать на них.
+ Клавиатура: A/D — бег, W — прыжок, S — вниз, пробел — огонь, E — действие. Байк подождёт снаружи.</small></p>
+ <button onclick="dockToShip()">ОТКЛИКНУТЬСЯ — ПРИСТЫКОВАТЬСЯ К ШЛЮЗУ ▶</button>
+ <button onclick="skipShip()">ЛЕТЕТЬ ДАЛЬШЕ — НЕ ОТВЕЧАТЬ НА СИГНАЛ</button></div>`;
  beep(440,440,0.16,0.04,'sine');
  setTimeout(()=>beep(440,440,0.16,0.04,'sine'),260)}
-function skipShip(){audio();shipVisited=true;ov.style.display='none';advanceWave()}
-function dockToShip(standalone){
+function skipShip(){audio();shipVisited=true;ov.style.display='none';
+ banner={txt:'СИГНАЛ ОСТАЛСЯ ПОЗАДИ',t:1.8};advanceWave()}
+function dockToShip(){
  audio();ensureControls();ensureShipControls();
  shipVisited=true;state='dock';ov.style.display='none';clearInput();taunt=null;
  enemies=[];eb=[];bullets=[];rockets=[];droneBeams=[];crossFx=[];shocks=[];
- dock={phase:'in',t:0,dur:2.7,standalone:!!standalone,failed:false};
- if(P){P.x=0.14;P.y=0.5;P.lean=0;P.press=0;P.laserActive=false}
+ dock={phase:'in',t:0,dur:2.7,fromX:P?P.x:0.14,failed:false};
+ if(P){P.y=0.5;P.lean=0;P.press=0;P.laserActive=false}
  banner={txt:'СТЫКОВКА · '+shipName().toUpperCase(),t:2.2};
  beep(220,660,0.8,0.04,'sine')}
-function startShipStandalone(){
- audio();ensureControls();ensureShipControls();
- reset(1,false);storyPending=null;banner=null;
- enemies=[];packs=[];rocks=[];spawnPlan=[];formations=[];
- dockToShip(true)}
 function beginShip(){
  const hpBonus=Math.floor((level-1)/3);
  const S=(x,y,w,h,kind)=>({x,y,w,h,kind:kind||'plat'});
+ const CR=(x,y)=>({x,y,w:0.13,h:0.13,vx:0,vy:0,ground:true,
+  homeX:x,homeY:y,pushT:0});
  ship={
-  worldW:5.95,cam:0,t:0,standalone:dock?dock.standalone:false,
-  p:{x:0.30,y:0.70,w:0.055,h:0.16,vx:0,vy:0,face:1,ground:false,
-     coyote:0,fireT:0,inv:0,anim:0,jumpHeld:false},
+  worldW:5.95,cam:0,t:0,scrapeT:0,
+  p:{x:0.30,y:0.67,w:0.058,h:0.19,vx:0,vy:0,face:1,ground:false,
+     groundKind:'floor',coyote:0,jumpBuf:0,dropT:0,fastFall:0,
+     fireT:0,inv:0,anim:0,aim:0,squash:0,pushing:0,pushContact:0},
+  /* Steps on the main route rise <=0.17 (jump rises 0.24);
+     platforms and pipes are one-way: jump up through them,
+     land on top, swipe down to drop back through. */
   solids:[
    S(-0.20,0.86,1.95,0.16,'floor'),          /* entrance deck */
-   S(1.45,0.96,1.55,0.08,'floor'),           /* lower engineering */
-   S(2.52,0.82,0.34,0.035),S(2.82,0.70,0.34,0.035),
+   S(1.45,0.96,1.57,0.08,'floor'),           /* lower engineering */
+   S(0.52,0.56,0.56,0.035,'pipe'),           /* high pipe: crate step */
+   S(1.52,0.74,0.40,0.035),
+   S(2.00,0.60,0.68,0.035),
+   S(2.46,0.80,0.38,0.035),                  /* steps back up */
+   S(2.78,0.68,0.38,0.035),
    S(3.02,0.86,0.53,0.16,'floor'),
-   S(0.55,0.58,0.50,0.03,'pipe'),
-   S(1.58,0.72,0.36,0.035),S(2.02,0.58,0.66,0.035),
-   S(2.78,0.70,0.42,0.035),
-   S(0.95,0.76,0.18,0.10,'crate'),
-   S(3.55,0.14,0.10,0.36,'wall'),            /* bulkhead above door */
+   S(3.55,0.14,0.10,0.32,'wall'),            /* bulkhead above door */
    S(3.65,0.86,1.55,0.16,'floor'),           /* reactor deck */
-   S(3.95,0.70,0.42,0.035),S(4.48,0.56,0.62,0.035),
-   S(4.02,0.76,0.16,0.10,'crate'),
-   S(5.28,0.14,0.10,0.36,'wall'),            /* exit bulkhead */
+   S(3.92,0.72,0.44,0.035),
+   S(4.44,0.58,0.66,0.035),
+   S(5.04,0.44,0.22,0.035),
+   S(5.28,0.14,0.10,0.32,'wall'),            /* exit bulkhead */
    S(5.30,0.86,0.70,0.16,'floor'),
    S(-0.20,0.08,6.20,0.06,'ceil')],
+  crates:[CR(1.22,0.73),CR(1.62,0.83),CR(3.78,0.73)],
   doors:[
-   {id:'bulk',x:3.55,y:0.50,w:0.10,h:0.36,open:0,label:'ГЕРМОДВЕРЬ'},
-   {id:'exit',x:5.28,y:0.50,w:0.10,h:0.36,open:0,label:'ВЫХОДНОЙ ШЛЮЗ'}],
+   {id:'bulk',x:3.55,y:0.46,w:0.10,h:0.40,open:0,label:'ГЕРМОДВЕРЬ'},
+   {id:'exit',x:5.28,y:0.46,w:0.10,h:0.40,open:0,label:'ВЫХОДНОЙ ШЛЮЗ'}],
   enemies:[
-   {kind:'crawler',x:1.38,y:0.79,w:0.085,h:0.07,hp:4+hpBonus,dir:-1,min:1.18,max:1.62,t:0,shoot:2},
-   {kind:'floater',x:2.35,y:0.36,w:0.07,h:0.07,hp:3+hpBonus,baseY:0.36,t:1,shoot:2.4},
-   {kind:'crawler',x:2.55,y:0.89,w:0.085,h:0.07,hp:4+hpBonus,dir:1,min:1.95,max:2.85,t:2,shoot:2},
-   {kind:'turret',x:3.30,y:0.17,w:0.07,h:0.09,hp:6+hpBonus,t:0,shoot:1.8},
-   {kind:'floater',x:4.22,y:0.34,w:0.07,h:0.07,hp:4+hpBonus,baseY:0.34,t:3,shoot:2.1},
-   {kind:'crawler',x:4.78,y:0.78,w:0.10,h:0.08,hp:9+hpBonus*2,dir:-1,min:4.30,max:5.05,t:0,shoot:2,guardian:true},
-   {kind:'turret',x:5.02,y:0.17,w:0.07,h:0.09,hp:6+hpBonus,t:1,shoot:2.2}],
+   {kind:'crawler',x:1.48,y:0.79,w:0.085,h:0.07,hp:4+hpBonus,dir:-1,min:1.38,max:1.68,t:0,shoot:2},
+   {kind:'floater',x:2.35,y:0.34,w:0.07,h:0.07,hp:3+hpBonus,baseY:0.34,t:1,shoot:2.4},
+   {kind:'crawler',x:2.55,y:0.89,w:0.085,h:0.07,hp:4+hpBonus,dir:1,min:1.95,max:2.82,t:2,shoot:2},
+   {kind:'turret',x:3.28,y:0.17,w:0.07,h:0.09,hp:6+hpBonus,t:0,shoot:1.8},
+   {kind:'floater',x:4.22,y:0.32,w:0.07,h:0.07,hp:4+hpBonus,baseY:0.32,t:3,shoot:2.1},
+   {kind:'crawler',x:4.78,y:0.78,w:0.10,h:0.08,hp:9+hpBonus*2,dir:-1,min:4.32,max:5.04,t:0,shoot:2,guardian:true},
+   {kind:'turret',x:4.92,y:0.17,w:0.07,h:0.09,hp:6+hpBonus,t:1,shoot:2.2}],
   pickups:[
-   {type:'coins',x:0.72,y:0.47,taken:false},
-   {type:'rocket',x:1.76,y:0.63,taken:false},
-   {type:'health',x:2.55,y:0.49,taken:false},
-   {type:'insulin',x:2.02,y:0.87,taken:false},
-   {type:'coins',x:3.24,y:0.61,taken:false},
-   {type:'laser',x:4.14,y:0.61,taken:false},
-   {type:'coins',x:4.72,y:0.47,taken:false},
-   {type:'health',x:5.04,y:0.76,taken:false}],
+   {type:'coins',x:0.80,y:0.48,taken:false},
+   {type:'rocket',x:1.72,y:0.66,taken:false},
+   {type:'health',x:2.34,y:0.52,taken:false},
+   {type:'insulin',x:2.97,y:0.60,taken:false},
+   {type:'coins',x:3.28,y:0.78,taken:false},
+   {type:'laser',x:4.14,y:0.64,taken:false},
+   {type:'coins',x:4.56,y:0.50,taken:false},
+   {type:'health',x:5.15,y:0.36,taken:false}],
   logs:[
-   {x:1.18,y:0.74,read:false,title:'ЖУРНАЛ · ДЕНЬ 1',
+   {x:0.78,y:0.74,read:false,title:'ЖУРНАЛ · ДЕНЬ 1',
     text:'«Мы везли сахар для Императора и думали, что это честь. Потом капитан приказал заглушить связь и не отвечать на сигналы бедствия. Корабль начал пахнуть карамелью даже в машинном отделении.»'},
-   {x:2.34,y:0.46,read:false,title:'ЖУРНАЛ · ДЕНЬ 17',
+   {x:2.20,y:0.48,read:false,title:'ЖУРНАЛ · ДЕНЬ 17',
     text:'«Страж ворот обещал нам дом за Сердцем вселенной. Врёт. За воротами только ещё одни ворота. Ключ-карту я спрятал внизу, в инженерном, — если кто-то это читает, не отдавай артефакт Империи.»'},
    {x:4.24,y:0.74,read:false,title:'ЖУРНАЛ · ПОСЛЕДНЯЯ ЗАПИСЬ',
     text:'«Охранные боты больше не отличают экипаж от врагов. Мы уходим на спасательной капсуле. Артефакт в реакторной — забирай его, кто бы ты ни был. И держи глюкозу ниже трёхсот.»'}],
-  key:{x:2.28,y:0.875,taken:false},
-  artifact:{x:4.82,y:0.455,taken:false},
+  key:{x:2.28,y:0.88,taken:false},
+  artifact:{x:4.86,y:0.48,taken:false},
   hasKey:false,hasArtifact:false,logsRead:0,
   bullets:[],shots:[],prompt:'',done:false};
  dock=null;state='ship';ov.style.display='none';clearInput();
- banner={txt:shipName().toUpperCase()+' · ЛИСА НА БОРТУ',t:2.3};
+ banner={txt:shipName().toUpperCase()+' · АЛИСА НА БОРТУ',t:2.3};
  beep(523,784,0.22,0.05,'triangle');hud()}
 function shipObjective(){
  if(!ship)return '';
- if(ship.hasArtifact)return 'АРТЕФАКТ У ЛИСЫ → ВЫХОДНОЙ ШЛЮЗ СПРАВА (E)';
+ if(ship.hasArtifact)return 'АРТЕФАКТ У АЛИСЫ → ВЫХОДНОЙ ШЛЮЗ СПРАВА (E)';
  if(ship.hasKey)return 'КЛЮЧ-КАРТА ЕСТЬ → ГЕРМОДВЕРЬ (E) → РЕАКТОРНАЯ';
  return 'НАЙДИ КЛЮЧ-КАРТУ ВНИЗУ, В ИНЖЕНЕРНОМ · ЖУРНАЛЫ: '+ship.logsRead+'/3'}
 function shipScreen(x,y){
@@ -4135,20 +4198,29 @@ function hurtShip(dmg,cause){
  if(P.hp<=0){P.hp=35;finishShip(false,true)}}
 function finishShip(success,failed){
  if(!ship||ship.done)return;ship.done=true;
- const standalone=ship.standalone;
  ship=null;clearInput();
  if(P){P.x=0.14;P.y=0.5;P.lean=0;P.press=0;P.inv=Math.max(P.inv,1.2)}
  state='dock';
- dock={phase:'out',t:0,dur:2.4,standalone:standalone,failed:!!failed};
- banner={txt:failed?'МИКО ВЫТАЩИЛ ЛИСУ · АВАРИЙНАЯ СТЫКОВКА':
-  success?'АРТЕФАКТ НА БОРТУ · ОТСТЫКОВКА':'ЛИСА ВЕРНУЛАСЬ НА БАЙК',t:2.4};
+ dock={phase:'out',t:0,dur:2.4,failed:!!failed};
+ banner={txt:failed?'МИКО ВЫТАЩИЛ АЛИСУ · АВАРИЙНАЯ СТЫКОВКА':
+  success?'АРТЕФАКТ НА БОРТУ · ОТСТЫКОВКА':'АЛИСА ВЕРНУЛАСЬ НА БАЙК',t:2.4};
  if(success){score+=150;coins+=40;saveProgress()}
  beep(failed?330:660,failed?110:990,0.35,0.05,'triangle')}
 function updateDock(dt){
  dock.t+=dt;const p=Math.min(1,dock.t/dock.dur);
  const e=p*p*(3-2*p);
- if(dock.phase==='in'){
-  P.x=0.14+(0.625-0.14)*e;
+ if(dock.phase==='signal'){
+  /* radar event: Alice eases toward the drifting hull while
+     the signal repeats, then the choice card opens */
+  P.x=(dock.fromX||0.14)+(0.30-(dock.fromX||0.14))*e;
+  P.y=0.5+Math.sin(dock.t*2.2)*0.012;
+  P.lean=Math.sin(dock.t*2.2)*0.05;
+  const beat=Math.floor(dock.t/0.85);
+  if(beat>dock.beeped&&p<1){dock.beeped=beat;
+   beep(880,880,0.12,0.035,'sine')}
+  if(p>=1){dock=null;offerShip()}}
+ else if(dock.phase==='in'){
+  P.x=(dock.fromX||0.14)+(0.625-(dock.fromX||0.14))*e;
   P.y=0.5+Math.sin(p*Math.PI)*-0.035;
   P.lean=Math.sin(p*Math.PI)*-0.18;
   if(p>=1)beginShip()}
@@ -4156,21 +4228,13 @@ function updateDock(dt){
   P.x=0.625+(0.14-0.625)*e;
   P.y=0.5+Math.sin(p*Math.PI)*-0.03;
   P.lean=Math.sin(p*Math.PI)*0.14;
-  if(p>=1){const st=dock.standalone;dock=null;P.x=0.14;P.y=0.5;P.lean=0;
-   if(st)menu();else advanceWave()}}
+  if(p>=1){dock=null;P.x=0.14;P.y=0.5;P.lean=0;advanceWave()}}
  hud()}
-function shipSolids(){
- const out=ship.solids.slice();
- for(const d of ship.doors)if(d.open<0.82)
-  out.push({x:d.x,y:d.y+d.h*d.open,w:d.w,h:d.h*(1-d.open),kind:'door'});
- return out}
-function shipOverlap(a,b){
- return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function shipInteract(){
  if(!ship||ship.done)return;
  const p=ship.p,cx=p.x+p.w/2,cy=p.y+p.h/2;
  for(const lg of ship.logs)
-  if(Math.abs(cx-lg.x)<0.15&&Math.abs(cy-lg.y)<0.20){
+  if(Math.abs(cx-lg.x)<0.17&&Math.abs(cy-lg.y)<0.22){
    if(!lg.read){lg.read=true;ship.logsRead++;score+=60;
     coins+=15;saveProgress()}
    state='shiplog';clearInput();ov.className='';ov.style.display='flex';
@@ -4180,7 +4244,7 @@ function shipInteract(){
    <button onclick="continueShipLog()">ДАЛЬШЕ ▶</button></div>`;
    beep(784,1046,0.14,0.04,'triangle');return}
  for(const d of ship.doors)
-  if(Math.abs(cx-(d.x+d.w/2))<0.17&&cy>d.y-0.12&&cy<d.y+d.h+0.12){
+  if(Math.abs(cx-(d.x+d.w/2))<0.19&&cy>d.y-0.12&&cy<d.y+d.h+0.12){
    if(d.open>0.5)return;
    const ok=d.id==='bulk'?ship.hasKey:ship.hasArtifact;
    if(ok){d.opening=true;
@@ -4218,51 +4282,186 @@ function applyShipPickup(pk){
  shipPopup(pk.x,pk.y-0.07,txt,col);
  shipSparks(pk.x,pk.y,col,16);
  beep(784,1175,0.14,0.05,'triangle')}
+function shipStatic(){
+ const out=ship.solids.slice();
+ for(const d of ship.doors)if(d.open<0.82)
+  out.push({x:d.x,y:d.y+d.h*d.open,w:d.w,h:d.h*(1-d.open),kind:'door'});
+ return out}
+function shipSolids(){
+ /* everything a bullet can hit: structure, doors and crates */
+ return shipStatic().concat(ship.crates||[])}
+function shipOverlap(a,b){
+ return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function shipOneWay(s){return s.kind==='plat'||s.kind==='pipe'}
+function shipCrateBlocked(c,nx,ny){
+ const box={x:nx,y:ny,w:c.w,h:c.h};
+ if(nx<0.04||nx+c.w>ship.worldW-0.02)return true;
+ for(const s of shipStatic()){
+  if(shipOneWay(s)){
+   /* a crate can rest on a platform, never sink into it */
+   if(box.x<s.x+s.w&&box.x+box.w>s.x&&
+    ny+c.h>s.y+0.004&&ny<s.y+s.h&&c.y+c.h<=s.y+0.03)return true;
+   continue}
+  if(shipOverlap(box,s))return true}
+ for(const o of ship.crates)if(o!==c&&shipOverlap(box,o))return true;
+ return false}
+function updateShipCrates(sdt){
+ const statics=shipStatic();
+ for(const c of ship.crates){
+  c.pushT=Math.max(0,(c.pushT||0)-sdt);
+  /* horizontal drift (only from being pushed / knocked) */
+  if(Math.abs(c.vx)>0.001){
+   const nx=c.x+c.vx*sdt;
+   if(!shipCrateBlocked(c,nx,c.y))c.x=nx;else c.vx=0;
+   c.vx*=Math.exp(-(c.ground?9:1.2)*sdt)}
+  /* gravity: crates fall to the deck like everything else */
+  const prevBottom=c.y+c.h;
+  c.vy=Math.min(1.5,(c.vy||0)+SHIP_GRAV*sdt);
+  c.y+=c.vy*sdt;c.ground=false;
+  for(const s of statics){
+   if(!(c.x<s.x+s.w&&c.x+c.w>s.x))continue;
+   if(shipOneWay(s)){
+    if(c.vy>=0&&prevBottom<=s.y+0.03&&c.y+c.h>=s.y){
+     c.y=s.y-c.h;c.vy=0;c.ground=true}
+    continue}
+   if(shipOverlap(c,s)){
+    if(c.vy>0&&prevBottom<=s.y+0.04){c.y=s.y-c.h;c.vy=0;c.ground=true}
+    else if(c.vy<0&&prevBottom-c.h>=s.y+s.h-0.04){c.y=s.y+s.h;c.vy=0}}}
+  for(const o of ship.crates)if(o!==c&&shipOverlap(c,o)&&
+   c.vy>=0&&prevBottom<=o.y+0.04){c.y=o.y-c.h;c.vy=0;c.ground=true}
+  if(c.y>1.08){ /* lost down a shaft: the ship's loader returns it */
+   c.x=c.homeX;c.y=c.homeY;c.vx=0;c.vy=0;
+   shipSparks(c.x+c.w/2,c.y+c.h/2,'#8be9ff',16);
+   shipPopup(c.x+c.w/2,c.y-0.05,'ЯЩИК ВОЗВРАЩЁН ПОГРУЗЧИКОМ','#8be9ff')}}
+ /* a falling crate never crushes Alice: it shoves her aside */
+ const p=ship.p;
+ for(const c of ship.crates)if(shipOverlap(p,c)&&
+  p.y+p.h>c.y+0.05){
+  if(p.x+p.w/2<c.x+c.w/2)p.x=c.x-p.w-0.001;
+  else p.x=c.x+c.w+0.001}}
 function updateShip(dt){
  ship.t+=dt;runTime+=dt;if(lvlStats)lvlStats.time+=dt;
  const p=ship.p;
  p.inv=Math.max(0,p.inv-dt);p.fireT-=dt;p.coyote-=dt;
+ p.jumpBuf=Math.max(0,p.jumpBuf-dt);p.dropT=Math.max(0,p.dropT-dt);
+ p.fastFall=Math.max(0,p.fastFall-dt);
+ p.pushing=Math.max(0,p.pushing-dt);p.pushContact=Math.max(0,p.pushContact-dt);
+ p.squash*=Math.exp(-9*dt);if(Math.abs(p.squash)<0.01)p.squash=0;
  glucose=Math.min(320,glucose+dt*0.22*(P.glucoseMul||1));
- const left=shipTouch.left||keys.arrowleft||keys.a;
- const right=shipTouch.right||keys.arrowright||keys.d;
- const jumpHeld=shipTouch.jump||keys.w;
+ /* --- input: drag gesture like the bike + keyboard --- */
+ const g=shipGestureInput();
+ const keyMove=((keys.arrowright||keys.d)?1:0)-((keys.arrowleft||keys.a)?1:0);
+ const move=Math.max(-1,Math.min(1,g.move+keyMove));
+ const jumpHeld=g.jumpHeld||keys.w||keys.arrowup;
+ const downHeld=g.downHeld||keys.s||keys.arrowdown;
+ const aimY=(keys.arrowup?-1:keys.arrowdown?1:g.aimY);
+ p.aim+=((aimY*0.62)-p.aim)*Math.min(1,dt*10);
  const fire=shipTouch.fire||keys[' ']||keys.z||keys.j;
- const aimUp=keys.arrowup||(shipTouch.jump&&!p.ground);
- const aimDown=keys.arrowdown&&!p.ground;
- if(left&&!right){p.face=-1;p.vx=Math.max(-0.78,p.vx-4.6*dt)}
- else if(right&&!left){p.face=1;p.vx=Math.min(0.78,p.vx+4.6*dt)}
- else p.vx*=Math.exp(-(p.ground?11:2.2)*dt);
- if(Math.abs(p.vx)>0.04&&p.ground)p.anim+=dt*Math.abs(p.vx)*13;
- if(shipJumpQueued){shipJumpQueued=false;
-  if(p.ground||p.coyote>0){p.vy=-1.10;p.ground=false;p.coyote=0;
-   shipSparks(p.x+p.w/2,p.y+p.h,'#8be9ff',5);
-   beep(420,760,0.12,0.025,'triangle')}}
- if(!jumpHeld&&p.vy<-0.42)p.vy=-0.42; /* variable jump height */
- p.vy=Math.min(1.28,p.vy+2.55*dt);
- const solids=shipSolids();
- /* horizontal move + resolve */
- p.x+=p.vx*dt;
- for(const s of solids)if(shipOverlap(p,s)){
-  if(p.vx>0)p.x=s.x-p.w-0.001;else if(p.vx<0)p.x=s.x+s.w+0.001;
-  p.vx=0}
- p.x=Math.max(0.06,Math.min(ship.worldW-p.w-0.04,p.x));
- /* vertical move + resolve */
- const wasGround=p.ground;p.ground=false;
- p.y+=p.vy*dt;
- for(const s of solids)if(shipOverlap(p,s)){
-  if(p.vy>0){p.y=s.y-p.h;p.vy=0;p.ground=true}
-  else if(p.vy<0){p.y=s.y+s.h+0.001;p.vy=0}}
- if(p.ground)p.coyote=0.11;
- else if(wasGround&&p.vy>=0)p.coyote=Math.max(p.coyote,0.11);
- if(p.y>1.05){p.x=Math.max(0.3,p.x-0.5);p.y=0.55;p.vy=0;
+ if(shipJumpQueued){shipJumpQueued=false;p.jumpBuf=0.15}
+ if(shipDropQueued){shipDropQueued=false;
+  if(p.ground&&(p.groundKind==='plat'||p.groundKind==='pipe')){
+   p.dropT=0.30;p.ground=false;p.coyote=0;p.vy=0.35;
+   beep(500,240,0.10,0.02,'triangle')}
+  else if(!p.ground)p.fastFall=0.40}
+ /* jump: buffered + coyote, so a swipe just before landing works */
+ if(p.jumpBuf>0&&(p.ground||p.coyote>0)){
+  p.jumpBuf=0;p.vy=-SHIP_JUMP;p.ground=false;p.coyote=0;
+  p.squash=-0.55;
+  shipSparks(p.x+p.w/2,p.y+p.h,'#8be9ff',6);
+  beep(420,780,0.12,0.025,'triangle')}
+ if(!jumpHeld&&p.vy<-0.45)p.vy=-0.45; /* short swipe = short hop */
+ /* --- movement + collision, sub-stepped so nothing tunnels --- */
+ const maxSpeed=p.pushContact>0?0.42:0.86;
+ if(Math.abs(move)>0.08&&p.pushContact<=0)p.face=move>0?1:-1;
+ const accel=p.ground?7.5:4.8;
+ if(Math.abs(move)>0.03){
+  const target=move*maxSpeed;
+  const dv=target-p.vx,step=accel*dt;
+  p.vx+=Math.max(-step,Math.min(step,dv))}
+ else p.vx*=Math.exp(-(p.ground?11:1.6)*dt);
+ if(Math.abs(p.vx)>0.05&&p.ground)p.anim+=dt*Math.abs(p.vx)*11;
+ const steps=3,sdt=dt/steps;
+ for(let st=0;st<steps;st++){
+  updateShipCrates(sdt);
+  const statics=shipStatic();
+  /* horizontal */
+  p.x+=p.vx*sdt;
+  for(const s of statics){
+   if(shipOneWay(s)||!shipOverlap(p,s))continue;
+   /* standing on / hanging under a slab is not a side hit */
+   if(p.y+p.h<=s.y+0.02||p.y>=s.y+s.h-0.02)continue;
+   /* step-up assist onto low ledges (<= 0.055 above the feet) */
+   if(p.ground&&s.y<p.y+p.h&&s.y>=p.y+p.h-0.055){
+    const liftY=s.y-p.h;
+    if(!statics.some(o=>!shipOneWay(o)&&o!==s&&
+     shipOverlap({x:p.x,y:liftY,w:p.w,h:p.h},o))){
+     p.y=liftY;continue}}
+   if(p.vx>0)p.x=s.x-p.w-0.001;
+   else if(p.vx<0)p.x=s.x+s.w+0.001;
+   else p.x=(p.x+p.w/2<s.x+s.w/2)?s.x-p.w-0.001:s.x+s.w+0.001;
+   p.vx=0}
+  /* crates: walk into one and Alice pushes it, slowly */
+  for(const c of ship.crates){
+   if(!shipOverlap(p,c))continue;
+   if(p.y+p.h<=c.y+0.045)continue; /* standing / landing on top */
+   const dir=p.vx>0.02?1:p.vx<-0.02?-1:
+    (p.x+p.w/2<c.x+c.w/2?1:-1);
+   const wantX=dir>0?p.x+p.w:p.x-c.w;
+   const dx=wantX-c.x;
+   if(p.ground&&Math.abs(dx)>0.0005&&
+    !shipCrateBlocked(c,wantX,c.y)){
+    c.x=wantX;c.vx=p.vx;c.pushT=0.18;
+    p.pushing=0.18;p.pushContact=0.22;p.face=dir;
+    if(Math.random()<0.35)
+     shipSparks(c.x+(dir>0?0:c.w),c.y+c.h,'#ffd23f',1);
+    if(ship.t-(ship.scrapeT||0)>0.28){ship.scrapeT=ship.t;
+     noise(0.07,0.012)}}
+   else{
+    p.x=dir>0?c.x-p.w-0.001:c.x+c.w+0.001;
+    if(p.ground)p.pushContact=0.22;
+    p.vx=0}}
+  p.x=Math.max(0.06,Math.min(ship.worldW-p.w-0.04,p.x));
+  /* vertical */
+  const wasGround=p.ground,prevBottom=p.y+p.h,fallV=p.vy;
+  p.vy=Math.min(p.fastFall>0||downHeld&&!p.ground?1.95:1.38,
+   p.vy+SHIP_GRAV*sdt*(p.vy>0?1.16:1));
+  if((p.fastFall>0)&&p.vy<1.45)p.vy=1.45;
+  p.y+=p.vy*sdt;p.ground=false;
+  const land=(top,kind)=>{
+   p.y=top-p.h;
+   if(!wasGround&&fallV>0.72){
+    p.squash=Math.min(1,fallV/1.5);
+    shipSparks(p.x+p.w/2,top,'#dfe9ff',fallV>1.15?8:4);
+    if(fallV>1.05)noise(0.08,0.02)}
+   p.vy=0;p.ground=true;p.groundKind=kind};
+  for(const s of statics){
+   if(!(p.x<s.x+s.w&&p.x+p.w>s.x))continue;
+   if(shipOneWay(s)){
+    if(p.vy>=0&&p.dropT<=0&&prevBottom<=s.y+0.028&&
+     p.y+p.h>=s.y)land(s.y,s.kind);
+    continue}
+   if(!shipOverlap(p,s))continue;
+   if(p.vy>=0&&prevBottom<=s.y+0.04)land(s.y,s.kind);
+   else if(p.vy<0&&prevBottom-p.h>=s.y+s.h-0.04){
+    p.y=s.y+s.h+0.001;p.vy=0;beep(200,140,0.06,0.015,'square')}
+   else if(p.vy>=0)land(s.y,s.kind)}
+  for(const c of ship.crates){
+   if(!(p.x<c.x+c.w&&p.x+p.w>c.x))continue;
+   if(p.vy>=0&&prevBottom<=c.y+0.04&&p.y+p.h>=c.y)land(c.y,'crate');
+   else if(p.vy<0&&shipOverlap(p,c)&&prevBottom-p.h>=c.y+c.h-0.04){
+    p.y=c.y+c.h+0.001;p.vy=0}}
+  if(p.ground)p.coyote=0.12;
+  else if(wasGround&&p.vy>=0)p.coyote=Math.max(p.coyote,0.12)}
+ if(p.y>1.05){p.x=Math.max(0.3,p.x-0.5);p.y=0.50;p.vy=0;
   hurtShip(8,'падение в трюм');if(!ship)return}
+ const solids=shipSolids();
  /* blaster: fan grows with the blaster level, like in flight */
  if(fire&&p.fireT<=0){p.fireT=0.17;
   const n=Math.min(3,P.guns);
-  const baseAng=aimUp?-0.62*p.face:(aimDown?0.62*p.face:0);
+  const baseAng=p.aim*p.face;
   for(let i=0;i<n;i++){
    const a=baseAng+(i-(n-1)/2)*0.10;
-   ship.bullets.push({x:p.x+p.w/2+p.face*0.045,y:p.y+0.065,
+   ship.bullets.push({x:p.x+p.w/2+p.face*0.052,y:p.y+0.082,
     vx:Math.cos(a)*1.7*p.face,vy:Math.sin(a)*1.7*p.face,
     dmg:1+P.dmg*0.4})}
   statShot(n);beep(920,420,0.06,0.02)}
@@ -4293,7 +4492,11 @@ function updateShip(dt){
     e.dir=pcx<ecx?-1:1;sp=e.guardian?0.30:0.24}
    e.x+=e.dir*sp*dt;
    if(e.x<e.min){e.x=e.min;e.dir=1}
-   if(e.x>e.max){e.x=e.max;e.dir=-1}}
+   if(e.x>e.max){e.x=e.max;e.dir=-1}
+   /* a pushed crate is a wall to a crawler */
+   for(const c of ship.crates)if(shipOverlap(e,c)){
+    if(e.dir>0)e.x=c.x-e.w-0.001;else e.x=c.x+c.w+0.001;
+    e.dir*=-1}}
   else if(e.kind==='floater'){
    e.y=e.baseY+Math.sin(e.t*2.2)*0.045;
    if(dist<0.95)e.x+=Math.max(-1,Math.min(1,pcx-ecx))*0.20*dt;
@@ -4323,14 +4526,14 @@ function updateShip(dt){
   if(d.open>=1)beep(520,780,0.16,0.04,'triangle')}
  /* pickups, key, artifact */
  for(const pk of ship.pickups)if(!pk.taken&&
-  Math.hypot(pcx-pk.x,pcy-pk.y)<0.085)applyShipPickup(pk);
- if(!ship.key.taken&&Math.hypot(pcx-ship.key.x,pcy-ship.key.y)<0.09){
+  Math.hypot(pcx-pk.x,pcy-pk.y)<0.105)applyShipPickup(pk);
+ if(!ship.key.taken&&Math.hypot(pcx-ship.key.x,pcy-ship.key.y)<0.11){
   ship.key.taken=true;ship.hasKey=true;score+=120;
   banner={txt:'КЛЮЧ-КАРТА НАЙДЕНА · ГЕРМОДВЕРЬ СПРАВА',t:2.4};
   shipSparks(ship.key.x,ship.key.y,'#39ff88',20);
   beep(660,1320,0.25,0.06,'triangle')}
  if(!ship.artifact.taken&&
-  Math.hypot(pcx-ship.artifact.x,pcy-ship.artifact.y)<0.10){
+  Math.hypot(pcx-ship.artifact.x,pcy-ship.artifact.y)<0.115){
   ship.artifact.taken=true;ship.hasArtifact=true;shipArtifacts++;
   score+=250;coins+=80;saveProgress();
   banner={txt:'АРТЕФАКТ: '+SHIP_ARTIFACTS[level-1].toUpperCase()+' · К ШЛЮЗУ!',t:2.6};
@@ -4339,11 +4542,15 @@ function updateShip(dt){
   beep(523,1568,0.4,0.07,'triangle')}
  /* prompt for the nearest interactable */
  ship.prompt='';
+ for(const c of ship.crates)
+  if(p.ground&&Math.abs(pcx-(c.x+c.w/2))<0.24&&
+   Math.abs((p.y+p.h)-(c.y+c.h))<0.06)
+   ship.prompt='ЯЩИК · ТОЛКАЙ ЖЕСТОМ ◀ ▶ · ЗАПРЫГНИ СВЕРХУ';
  for(const lg of ship.logs)
-  if(Math.abs(pcx-lg.x)<0.15&&Math.abs(pcy-lg.y)<0.20)
+  if(Math.abs(pcx-lg.x)<0.17&&Math.abs(pcy-lg.y)<0.22)
    ship.prompt='E · ЧИТАТЬ ЖУРНАЛ';
  for(const d of ship.doors)
-  if(d.open<0.5&&Math.abs(pcx-(d.x+d.w/2))<0.17&&
+  if(d.open<0.5&&Math.abs(pcx-(d.x+d.w/2))<0.19&&
    pcy>d.y-0.12&&pcy<d.y+d.h+0.12)
    ship.prompt='E · '+d.label;
  if(pcx<0.42&&!ship.prompt)ship.prompt='E · ВЕРНУТЬСЯ НА БАЙК';
@@ -4405,8 +4612,26 @@ function drawShipExterior(t,shiftX,alpha){
 function drawDock(t){
  drawBG(t);
  const p=dock?Math.min(1,dock.t/dock.dur):0;
- const shift=dock&&dock.phase==='out'?p*0.22:(1-p)*-0.04;
+ const shift=dock&&dock.phase==='out'?p*0.22:
+  dock&&dock.phase==='signal'?(1-p)*0.16:(1-p)*-0.04;
  drawShipExterior(t,shift,1);
+ if(dock&&dock.phase==='signal'&&P){
+  /* radar rings sweeping from the bike to the lost ship */
+  const bx=P.x*W,by=P.y*H;
+  for(let i=0;i<3;i++){
+   const rp=((dock.t*0.55+i/3)%1);
+   ctx.strokeStyle='rgba(57,255,136,'+(0.55*(1-rp))+')';
+   ctx.lineWidth=2.4*DPR;
+   ctx.beginPath();ctx.arc(bx,by,rp*W*0.62,0,7);ctx.stroke()}
+  ctx.strokeStyle='rgba(57,255,136,.65)';ctx.lineWidth=1.6*DPR;
+  ctx.setLineDash([6*DPR,7*DPR]);
+  ctx.beginPath();ctx.moveTo(bx,by);
+  ctx.lineTo(W*(0.645+shift),H*0.5);ctx.stroke();
+  ctx.setLineDash([]);
+  const dist=Math.max(120,Math.round(2400*(1-p)+120));
+  ctx.fillStyle='#39ff88';ctx.textAlign='center';
+  ctx.font='bold '+Math.round(14*DPR)+'px ui-monospace,monospace';
+  ctx.fillText('📡 СИГНАЛ · '+dist+' м',W*0.5,H*0.80)}
  /* clamp arms reach for the bike near the end of docking */
  if(dock&&dock.phase==='in'&&p>0.62){
   const q=(p-0.62)/0.38;
@@ -4429,53 +4654,163 @@ function drawShipBanner(){
  ctx.shadowColor='#000';ctx.shadowBlur=6*DPR;
  ctx.fillText(banner.txt,W/2,H*0.22);ctx.shadowBlur=0;ctx.globalAlpha=1}
 function drawShipLisa(t){
+ /* Alice (Lisa) herself: a girl in a spacesuit, matching the
+    menu/garage reference — white helmet with the orange stripe
+    and ear disc, blue-violet bob under the glass, orange suit,
+    white chest panel with coloured squares, backpack, white
+    boots. No fox ears, no tail: Lisa is her name, not a species. */
  const p=ship.p;
  if(p.inv>0&&Math.floor(t*11)%2)return;
  const x=(p.x+p.w/2-ship.cam)*H,y=(p.y+p.h)*H,u=H/500;
  ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);
- const run=p.ground&&Math.abs(p.vx)>0.05;
- const leg=run?Math.sin(p.anim)*10*u:(p.ground?3*u:7*u);
- const bob=run?Math.abs(Math.sin(p.anim))*2.4*u:0;
+ const run=p.ground&&Math.abs(p.vx)>0.06;
+ const push=p.pushing>0;
+ const air=!p.ground;
+ const sq=p.squash||0; /* >0 landing squash, <0 jump stretch */
+ ctx.scale(1+sq*0.10,1-sq*0.12);
+ const bob=run?Math.abs(Math.sin(p.anim))*2.6*u:
+  p.ground?Math.sin(t*2.2)*0.8*u:0;
  ctx.translate(0,-bob);
- /* tail */
- ctx.strokeStyle='#ff7a1a';ctx.lineWidth=5*u*DPR;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-9*u,-34*u);
- ctx.quadraticCurveTo(-24*u,-30*u+Math.sin(t*6)*3*u,-27*u,-16*u);ctx.stroke();
- ctx.strokeStyle='#fff3d6';ctx.lineWidth=4*u*DPR;
- ctx.beginPath();ctx.moveTo(-25*u,-20*u);ctx.lineTo(-27*u,-16*u);ctx.stroke();
- /* legs + boots */
- ctx.strokeStyle='#26355e';ctx.lineWidth=7*u*DPR;
- ctx.beginPath();ctx.moveTo(-3*u,-30*u);ctx.lineTo(-3*u+leg,-4*u);ctx.stroke();
- ctx.beginPath();ctx.moveTo(4*u,-30*u);ctx.lineTo(4*u-leg,-4*u);ctx.stroke();
- ctx.fillStyle='#ff3355';
- ctx.fillRect(-8*u+leg,-6*u,13*u,6*u);
- ctx.fillRect(-1*u-leg,-6*u,13*u,6*u);
- /* backpack + torso suit */
- ctx.fillStyle='#14418f';ctx.fillRect(-15*u,-58*u,9*u,26*u);
- ctx.fillStyle='#8be9ff';ctx.fillRect(-13*u,-54*u,5*u,8*u);
- ctx.fillStyle='#19c8b9';ctx.fillRect(-8*u,-60*u,17*u,32*u);
- ctx.fillStyle='#0f5e63';ctx.fillRect(-8*u,-38*u,17*u,6*u);
- ctx.fillStyle='#ffd23f';ctx.fillRect(-2*u,-56*u,6*u,6*u);
- /* arm + blaster, aimed by facing */
- ctx.strokeStyle='#f2b183';ctx.lineWidth=6*u*DPR;
- ctx.beginPath();ctx.moveTo(5*u,-54*u);ctx.lineTo(17*u,-47*u);ctx.stroke();
- ctx.fillStyle='#26355e';ctx.fillRect(15*u,-52*u,19*u,8*u);
- ctx.fillStyle='#ffd23f';ctx.fillRect(31*u,-50*u,6*u,4*u);
- ctx.fillStyle='#ff4fa3';ctx.fillRect(19*u,-44*u,5*u,7*u);
- /* head: fox ears, orange hair, face */
+ if(push)ctx.rotate(0.16); /* lean into the crate */
+ else if(run)ctx.rotate(0.06*Math.sign(p.vx)*p.face);
+ const INK2='rgba(38,18,58,.55)';
+ const limb=(x1,y1,x2,y2,x3,y3,col,w)=>{
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';
+  ctx.lineJoin='round';ctx.beginPath();
+  ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.stroke()};
+ /* legs: orange suit, white knee pads and boots */
+ const ph=p.anim;
+ let f1,f2,k1,k2;
+ if(push){f1=[-13*u,-2*u];k1=[-7*u,-24*u];
+  f2=[8*u,-2*u];k2=[7*u,-25*u]}
+ else if(run){
+  const s1=Math.sin(ph),s2=Math.sin(ph+Math.PI);
+  f1=[s1*15*u,-2*u-Math.max(0,Math.cos(ph))*7*u];
+  k1=[s1*7*u+4*u,-25*u];
+  f2=[s2*15*u,-2*u-Math.max(0,-Math.cos(ph))*7*u];
+  k2=[s2*7*u+4*u,-25*u]}
+ else if(air){
+  const rise=p.vy<0;
+  f1=[-9*u,rise?-13*u:-4*u];k1=[3*u,-27*u];
+  f2=[12*u,rise?-7*u:-16*u];k2=[11*u,-29*u]}
+ else{f1=[-7*u,-2*u];k1=[-4*u,-25*u];
+  f2=[8*u,-2*u];k2=[6*u,-25*u]}
+ limb(-3*u,-46*u,k1[0],k1[1],f1[0],f1[1],'#d94f04',10.5*u*DPR);
+ limb(4*u,-46*u,k2[0],k2[1],f2[0],f2[1],'#ff7a1a',10.5*u*DPR);
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();ctx.arc(k1[0],k1[1],4.6*u,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(k2[0],k2[1],4.6*u,0,7);ctx.fill();
+ for(const f of[f1,f2]){ /* white boots, toe forward */
+  ctx.fillStyle='#f4f8ff';
+  rr(f[0]-5*u,f[1]-6*u,15*u,7*u,3*u);ctx.fill();
+  ctx.strokeStyle=INK2;ctx.lineWidth=1.4*u*DPR;ctx.stroke();
+  ctx.fillStyle='#ff7a1a';ctx.fillRect(f[0]-5*u,f[1]-6*u,15*u,2.2*u)}
+ /* backpack: white tank, orange stripe, hose to the helmet */
+ ctx.fillStyle='#e8f2ff';
+ rr(-23*u,-80*u,13*u,38*u,6*u);ctx.fill();
+ ctx.strokeStyle=INK2;ctx.lineWidth=1.6*u*DPR;ctx.stroke();
+ ctx.fillStyle='#ff7a1a';ctx.fillRect(-21*u,-76*u,4*u,26*u);
+ ctx.fillStyle='#8be9ff';ctx.fillRect(-15*u,-72*u,3.4*u,10*u);
+ ctx.strokeStyle='#93a5c4';ctx.lineWidth=3.4*u*DPR;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-13*u,-46*u);
+ ctx.quadraticCurveTo(-19*u,-36*u,-9*u,-34*u);ctx.stroke();
+ /* torso: orange suit, white chest panel, coloured squares */
  ctx.fillStyle='#ff7a1a';
- ctx.beginPath();ctx.moveTo(-10*u,-72*u);ctx.lineTo(-13*u,-90*u);
- ctx.lineTo(-2*u,-78*u);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(7*u,-76*u);ctx.lineTo(13*u,-90*u);
- ctx.lineTo(14*u,-71*u);ctx.closePath();ctx.fill();
- ctx.fillStyle='#ffd1ec';
- ctx.beginPath();ctx.moveTo(-9*u,-76*u);ctx.lineTo(-11*u,-86*u);
- ctx.lineTo(-4*u,-78*u);ctx.closePath();ctx.fill();
- ctx.fillStyle='#f2b183';ctx.fillRect(-9*u,-76*u,20*u,19*u);
- ctx.fillStyle='#ff7a1a';ctx.fillRect(-10*u,-79*u,22*u,8*u);
- ctx.fillRect(-10*u,-79*u,6*u,24*u);
- ctx.fillStyle='#20142a';ctx.fillRect(6*u,-68*u,3.4*u,4.4*u);
- ctx.fillStyle='#ff4fa3';ctx.fillRect(3*u,-62*u,6*u,2.6*u);
+ rr(-11*u,-72*u,23*u,30*u,7*u);ctx.fill();
+ ctx.strokeStyle=INK2;ctx.lineWidth=1.6*u*DPR;ctx.stroke();
+ ctx.fillStyle='#ffffff';
+ rr(-7*u,-71*u,19*u,19*u,5*u);ctx.fill();ctx.stroke();
+ const sqCols=['#ffd23f','#19c8b9','#35b6ff','#ff3355','#39ff88','#8b7bff'];
+ for(let i=0;i<6;i++){ctx.fillStyle=sqCols[i];
+  ctx.fillRect((-3+(i%3)*5.4)*u,(-67+Math.floor(i/3)*6)*u,4.2*u,4.2*u)}
+ ctx.fillStyle='#26355e';ctx.fillRect(-11*u,-47*u,23*u,6*u);
+ ctx.fillStyle='#93a5c4';ctx.fillRect(1*u,-46.4*u,7*u,4.8*u);
+ /* back arm */
+ const swing=run?Math.sin(ph)*7*u:0;
+ if(push)limb(-5*u,-66*u,7*u,-56*u,19*u,-50*u,'#d94f04',8.5*u*DPR);
+ else limb(-5*u,-66*u,-11*u+swing*0.5,-55*u,-8*u+swing,-45*u,
+  '#d94f04',8.5*u*DPR);
+ /* front arm + blaster, aimed by the gesture */
+ const aim=p.aim||0;
+ const hx=push?20*u:17*u,hy=push?-49*u:(-54+aim*13)*u;
+ limb(6*u,-66*u,13*u,-58*u+aim*6*u,hx,hy,'#ff7a1a',9*u*DPR);
+ ctx.fillStyle='#ffffff'; /* shoulder pad with blue triangle */
+ ctx.beginPath();ctx.arc(6*u,-68*u,7.5*u,0,7);ctx.fill();
+ ctx.strokeStyle=INK2;ctx.lineWidth=1.4*u*DPR;ctx.stroke();
+ ctx.fillStyle='#35b6ff';
+ ctx.beginPath();ctx.moveTo(2*u,-71*u);ctx.lineTo(10*u,-71*u);
+ ctx.lineTo(6*u,-64*u);ctx.closePath();ctx.fill();
+ if(!push){
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(aim);
+  ctx.fillStyle='#26355e';rr(-3*u,-4.5*u,21*u,9*u,3*u);ctx.fill();
+  ctx.strokeStyle=INK2;ctx.lineWidth=1.3*u*DPR;ctx.stroke();
+  ctx.fillStyle='#ffd23f';ctx.fillRect(15*u,-3*u,6*u,6*u);
+  ctx.fillStyle='#ff4fa3';ctx.fillRect(1*u,3.5*u,5*u,7*u);
+  ctx.fillStyle='#8be9ff';ctx.fillRect(6*u,-7*u,7*u,3.4*u);
+  ctx.restore();
+  ctx.fillStyle='#26355e'; /* glove on the grip */
+  ctx.beginPath();ctx.arc(hx,hy+2*u,4.6*u,0,7);ctx.fill()}
+ else{ctx.fillStyle='#26355e';
+  ctx.beginPath();ctx.arc(hx,hy,4.8*u,0,7);ctx.fill()}
+ /* helmet: white shell, orange stripe, glass visor, girl inside */
+ const hcx=2*u,hcy=-84*u,hr=19*u;
+ ctx.fillStyle='#f4f8ff';
+ ctx.beginPath();ctx.arc(hcx,hcy,hr,0,7);ctx.fill();
+ ctx.strokeStyle=INK2;ctx.lineWidth=1.8*u*DPR;ctx.stroke();
+ ctx.save();
+ ctx.beginPath();ctx.arc(hcx,hcy,hr,0,7);ctx.clip();
+ ctx.fillStyle='#ff7a1a'; /* orange cap stripe over the top */
+ ctx.fillRect(hcx-hr,hcy-hr,hr*2,8.5*u);
+ ctx.fillStyle='#d94f04';ctx.fillRect(hcx-hr,hcy-hr+8.5*u,hr*2,2.4*u);
+ /* face */
+ ctx.fillStyle='#ffe0bd';
+ ctx.beginPath();ctx.ellipse(hcx+4*u,hcy+3*u,11.5*u,12.5*u,0,0,7);ctx.fill();
+ /* blue-violet bob: fringe + side hair, jagged tips */
+ ctx.fillStyle='#6f63c9';
+ ctx.beginPath();
+ ctx.moveTo(hcx-8*u,hcy-9*u);
+ ctx.quadraticCurveTo(hcx+5*u,hcy-15*u,hcx+15*u,hcy-8*u);
+ ctx.lineTo(hcx+13*u,hcy+1*u);ctx.lineTo(hcx+9*u,hcy-4*u);
+ ctx.lineTo(hcx+6*u,hcy+1*u);ctx.lineTo(hcx+2*u,hcy-5*u);
+ ctx.lineTo(hcx-2*u,hcy);ctx.lineTo(hcx-6*u,hcy-4*u);
+ ctx.lineTo(hcx-8*u,hcy+4*u);ctx.closePath();ctx.fill();
+ ctx.fillRect(hcx-9*u,hcy-8*u,5*u,19*u);
+ ctx.fillStyle='#4a6fc9';ctx.fillRect(hcx-9*u,hcy+6*u,5*u,5*u);
+ /* eye with lash, brow, blush, mouth */
+ ctx.strokeStyle='#3a2a5e';ctx.lineWidth=1.7*u*DPR;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(hcx+5*u,hcy-2.5*u);
+ ctx.quadraticCurveTo(hcx+9*u,hcy-4*u,hcx+13*u,hcy-2.5*u);ctx.stroke();
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();ctx.ellipse(hcx+9*u,hcy+2.5*u,3.4*u,4.2*u,0,0,7);ctx.fill();
+ ctx.fillStyle='#b35c1e';
+ ctx.beginPath();ctx.arc(hcx+10*u,hcy+2.8*u,2.2*u,0,7);ctx.fill();
+ ctx.fillStyle='#20142a';
+ ctx.beginPath();ctx.arc(hcx+10.4*u,hcy+2.8*u,1.15*u,0,7);ctx.fill();
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();ctx.arc(hcx+9.4*u,hcy+1.6*u,0.8*u,0,7);ctx.fill();
+ ctx.strokeStyle='#20142a';ctx.lineWidth=1.5*u*DPR;
+ ctx.beginPath();ctx.moveTo(hcx+5.6*u,hcy+0.4*u);
+ ctx.quadraticCurveTo(hcx+9*u,hcy-1.6*u,hcx+12.8*u,hcy+0.2*u);
+ ctx.lineTo(hcx+14.4*u,hcy-1.2*u);ctx.stroke();
+ ctx.fillStyle='rgba(255,122,168,.55)';
+ ctx.beginPath();ctx.ellipse(hcx+5*u,hcy+7.5*u,3.2*u,1.9*u,0,0,7);ctx.fill();
+ ctx.strokeStyle='#c2506e';ctx.lineWidth=1.6*u*DPR;
+ ctx.beginPath();ctx.moveTo(hcx+8*u,hcy+9.5*u);
+ ctx.quadraticCurveTo(hcx+11*u,hcy+11*u,hcx+13.5*u,hcy+9.8*u);ctx.stroke();
+ /* glass shine */
+ ctx.fillStyle='rgba(184,233,255,.30)';
+ ctx.beginPath();ctx.ellipse(hcx+11*u,hcy-6*u,6.5*u,10*u,0.5,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.75)';
+ ctx.beginPath();ctx.ellipse(hcx+13.5*u,hcy-10*u,2.2*u,3.6*u,0.5,0,7);ctx.fill();
+ ctx.restore();
+ /* ear disc + chin bar of the helmet */
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();ctx.arc(hcx-15*u,hcy+2*u,6.4*u,0,7);ctx.fill();
+ ctx.strokeStyle=INK2;ctx.lineWidth=1.5*u*DPR;ctx.stroke();
+ ctx.fillStyle='#ff7a1a';
+ ctx.beginPath();ctx.arc(hcx-15*u,hcy+2*u,3.6*u,0,7);ctx.fill();
+ ctx.strokeStyle='#dfe9ff';ctx.lineWidth=4.5*u*DPR;ctx.lineCap='round';
+ ctx.beginPath();ctx.arc(hcx,hcy,hr-2.4*u,0.25,1.65);ctx.stroke();
  ctx.restore()}
 function drawShipEnemy(e,t){
  const x=(e.x-ship.cam)*H,y=e.y*H,w=e.w*H,h=e.h*H;
@@ -4589,10 +4924,13 @@ function drawShip(t){
    for(let yy=y+8*DPR;yy<y+h-8*DPR;yy+=22*DPR)
     ctx.fillRect(x+w/2-3*DPR,yy,6*DPR,10*DPR);
    continue}
-  if(s.kind==='crate'){ctx.fillStyle='#5a3a1a';ctx.fillRect(x,y,w,h);
-   ctx.strokeStyle='#f5c542';ctx.lineWidth=2.4*DPR;ctx.strokeRect(x,y,w,h);
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);
-   ctx.moveTo(x+w,y);ctx.lineTo(x,y+h);ctx.stroke();continue}
+  if(s.kind==='pipe'){ /* round service pipe, one-way */
+   ctx.fillStyle='#2c4a7a';rr(x,y,w,h,h/2);ctx.fill();
+   ctx.fillStyle='#8be9ff';rr(x,y,w,3.4*DPR,2*DPR);ctx.fill();
+   ctx.fillStyle='rgba(255,210,63,.7)';
+   for(let xx=x+10*DPR;xx<x+w-8*DPR;xx+=30*DPR)
+    ctx.fillRect(xx,y+h*0.45,5*DPR,h*0.4);
+   continue}
   /* floor / platform / pipe */
   ctx.fillStyle=s.kind==='floor'?'#26355e':'#2c4a7a';
   ctx.fillRect(x,y,w,h);
@@ -4600,10 +4938,35 @@ function drawShip(t){
   ctx.fillStyle='rgba(255,210,63,.55)';
   for(let xx=x+6*DPR;xx<x+w-8*DPR;xx+=26*DPR)
    ctx.fillRect(xx,y+5*DPR,12*DPR,3.4*DPR);
+  if(s.kind==='plat'){ctx.fillStyle='rgba(139,233,255,.5)';
+   for(let xx=x+12*DPR;xx<x+w-6*DPR;xx+=34*DPR)
+    ctx.fillRect(xx,y+h-4*DPR,8*DPR,2.6*DPR)}
   if(s.kind==='floor'){
    ctx.fillStyle='rgba(5,3,15,.45)';
    for(let xx=x+14*DPR;xx<x+w;xx+=44*DPR)
     ctx.fillRect(xx,y+h*0.45,3*DPR,h*0.5)}}
+ /* pushable crates: sci-fi cargo, arrows say "shove me" */
+ for(const c of ship.crates){
+  const x=(c.x-cam)*H,y=c.y*H,w=c.w*H,h=c.h*H;
+  if(x+w<-20||x>W+20)continue;
+  ctx.fillStyle='rgba(0,0,0,.4)';
+  ctx.beginPath();ctx.ellipse(x+w/2,y+h+3*DPR,w*0.52,5*DPR,0,0,7);ctx.fill();
+  const tilt=c.pushT>0?Math.sin(t*40)*0.012:0;
+  ctx.save();ctx.translate(x+w/2,y+h);ctx.rotate(tilt);
+  ctx.translate(-w/2,-h);
+  ctx.fillStyle='#6b4218';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#8a5a24';ctx.fillRect(0,0,w,h*0.30);
+  ctx.strokeStyle='#f5c542';ctx.lineWidth=2.8*DPR;
+  ctx.strokeRect(1.5*DPR,1.5*DPR,w-3*DPR,h-3*DPR);
+  ctx.lineWidth=2.2*DPR;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,h);
+  ctx.moveTo(w,0);ctx.lineTo(0,h);ctx.stroke();
+  ctx.fillStyle='#ffd23f';
+  ctx.fillRect(w*0.34,h*0.06,w*0.32,4*DPR);
+  ctx.textAlign='center';ctx.fillStyle='rgba(255,243,214,.95)';
+  ctx.font='bold '+Math.round(Math.min(17,H*0.034))+'px ui-monospace,monospace';
+  ctx.fillText('◀ ▶',w/2,h*0.60);
+  ctx.restore()}
  /* entrance airlock */
  {const x=(0.16-cam)*H;
   ctx.strokeStyle='#39ff88';ctx.lineWidth=5*DPR;
@@ -4634,20 +4997,21 @@ function drawShip(t){
  for(const lg of ship.logs){
   const x=(lg.x-cam)*H,y=lg.y*H;
   if(x<-60||x>W+60)continue;
-  ctx.fillStyle='#26355e';ctx.fillRect(x-13*DPR,y-6*DPR,26*DPR,30*DPR);
+  ctx.fillStyle='#26355e';rr(x-17*DPR,y-10*DPR,34*DPR,42*DPR,5*DPR);ctx.fill();
+  ctx.strokeStyle='rgba(139,233,255,.6)';ctx.lineWidth=1.6*DPR;ctx.stroke();
   ctx.fillStyle=lg.read?'#39ff88':'#8be9ff';
   ctx.globalAlpha=0.65+Math.sin(t*4+lg.x*5)*0.35;
-  ctx.fillRect(x-9*DPR,y-2*DPR,18*DPR,13*DPR);ctx.globalAlpha=1;
+  ctx.fillRect(x-12*DPR,y-5*DPR,24*DPR,18*DPR);ctx.globalAlpha=1;
   ctx.fillStyle='#05030f';
-  for(let i=0;i<3;i++)ctx.fillRect(x-6*DPR,y+(1+i*4)*DPR,12*DPR,1.8*DPR);
+  for(let i=0;i<3;i++)ctx.fillRect(x-8*DPR,y+(0+i*5.5)*DPR,16*DPR,2.2*DPR);
   ctx.fillStyle=lg.read?'#39ff88':'#8be9ff';ctx.textAlign='center';
   ctx.font='bold '+Math.round(10*DPR)+'px ui-monospace,monospace';
-  ctx.fillText(lg.read?'ЖУРНАЛ ✓':'ЖУРНАЛ',x,y-14*DPR)}
+  ctx.fillText(lg.read?'ЖУРНАЛ ✓':'ЖУРНАЛ',x,y-18*DPR)}
  /* pickups */
  for(const pk of ship.pickups){if(pk.taken)continue;
   const x=(pk.x-cam)*H,y=(pk.y+Math.sin(t*3+pk.x*4)*0.008)*H;
   if(x<-50||x>W+50)continue;
-  const s=H*0.042;
+  const s=H*0.058;
   ctx.fillStyle='rgba(10,5,48,.92)';
   rr(x-s/2,y-s/2,s,s,s*0.28);ctx.fill();
   ctx.strokeStyle=pk.type==='health'?'#ff3355':pk.type==='insulin'?'#ff4fa3':
@@ -4661,8 +5025,8 @@ function drawShip(t){
  if(!ship.key.taken){
   const x=(ship.key.x-cam)*H,y=(ship.key.y+Math.sin(t*4)*0.01)*H;
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*3)*0.16);
-  ctx.fillStyle='#39ff88';rr(-20*DPR,-12*DPR,40*DPR,24*DPR,5*DPR);ctx.fill();
-  ctx.fillStyle='#05030f';ctx.fillRect(-20*DPR,-4*DPR,40*DPR,6*DPR);
+  ctx.fillStyle='#39ff88';rr(-25*DPR,-15*DPR,50*DPR,30*DPR,6*DPR);ctx.fill();
+  ctx.fillStyle='#05030f';ctx.fillRect(-25*DPR,-5*DPR,50*DPR,7*DPR);
   ctx.fillStyle='#ffffff';ctx.textAlign='center';
   ctx.font='bold '+Math.round(10*DPR)+'px ui-monospace,monospace';
   ctx.fillText('KEY',0,9*DPR);ctx.restore();
@@ -4745,11 +5109,27 @@ function drawShip(t){
    ctx.fillRect(X(ship.key.x)-3*DPR,my+mh*0.62,6*DPR,6*DPR)}
   if(!ship.artifact.taken){ctx.fillStyle='#ffd23f';
    ctx.beginPath();ctx.arc(X(ship.artifact.x),my+mh*0.50,4.4*DPR,0,7);ctx.fill()}
-  ctx.fillStyle='#ff7a1a';
-  ctx.beginPath();ctx.arc(X(ship.p.x+ship.p.w/2),my+mh*0.50,5*DPR,0,7);ctx.fill();
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath();ctx.arc(X(ship.p.x+ship.p.w/2),my+mh*0.50,5.5*DPR,0,7);ctx.fill();
+  ctx.strokeStyle='#ff7a1a';ctx.lineWidth=2.4*DPR;ctx.stroke();
   ctx.fillStyle='#dfe9ff';ctx.textAlign='left';
   ctx.font='bold '+Math.round(9.5*DPR)+'px ui-monospace,monospace';
   ctx.fillText(shipName().toUpperCase(),mx+8*DPR,my+12*DPR)}
+ /* steering gesture, like the bike drag: anchor ring + trail */
+ if(shipGesture&&state==='ship'){
+  const ax=shipGesture.ax*W,ay=shipGesture.ay*H;
+  const gx=shipGesture.x*W,gy=shipGesture.y*H;
+  ctx.strokeStyle='rgba(139,233,255,.75)';ctx.lineWidth=2.2*DPR;
+  ctx.beginPath();ctx.arc(ax,ay,17*DPR,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.55)';
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(gx,gy);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  ctx.beginPath();ctx.arc(gx,gy,7*DPR,0,7);ctx.fill();
+  const dy=shipGesture.y-shipGesture.ay;
+  ctx.fillStyle=dy<-0.018?'#39ff88':dy>0.018?'#ffd23f':'#8be9ff';
+  ctx.textAlign='center';
+  ctx.font='bold '+Math.round(15*DPR)+'px ui-monospace,monospace';
+  ctx.fillText(dy<-0.018?'▲ ПРЫЖОК':dy>0.018?'▼ ВНИЗ':'',gx,gy-24*DPR)}
  drawShipBanner()}
 
 function drawBG(t){
