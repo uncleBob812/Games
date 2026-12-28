@@ -1845,14 +1845,24 @@ const MIKO_LINES=[
 const WPN_MAX=5;
 const LASER_ENERGY=[0,50,75,120,180,260];
 const LASER_DMG=[0,0.85,1.25,1.75,2.4,3.2];      /* echo clone tick */
-/* Lisa's laser is no longer a continuous mowing line: hold the
-   button and a thin preview beam thickens while it charges
-   (~1s), then it fires ONE heavy pulse and must recharge for
-   about five seconds. Strong, but a decision, not a hose. */
-const LASER_PULSE_DMG=[0,14,20,28,38,52];
-const laserChargeTime=lv=>1.15-lv*0.09;   /* Lv1 1.06s … Lv5 0.70s */
-const laserCooldown=lv=>5.2-lv*0.4;       /* Lv1 4.8s … Lv5 3.2s */
+/* Lisa's laser: hold the button and a thin beam thickens while
+   it charges (~1s) — the thin beam itself burns for smaller
+   damage that ramps up with the charge — then it fires ONE
+   heavy piercing pulse and recharges for about two seconds.
+   Keeping the button held through the recharge keeps a weaker
+   residual thin beam burning (it drains energy instead of
+   letting it refill), so the gun is never fully dead. Every
+   level grows the energy tank, the thin-beam and pulse damage
+   and the beam's radius of effect. */
+const LASER_PULSE_DMG=[0,16,23,32,44,60];
+const LASER_BEAM_DPS=[0,3.4,4.8,6.6,8.8,11.6]; /* thin beam, at full charge */
+const LASER_BEAM_HALF=[0,0.010,0.013,0.017,0.022,0.028]; /* thin-beam radius */
+const LASER_PULSE_HALF=[0,0.026,0.034,0.044,0.056,0.070]; /* pulse radius */
+const laserChargeTime=lv=>1.05-lv*0.08;   /* Lv1 0.97s … Lv5 0.65s */
+const laserCooldown=lv=>2.35-lv*0.15;     /* Lv1 2.2s … Lv5 1.6s */
 const laserPulseCost=lv=>12+lv*2;         /* energy per pulse */
+const laserBeamDrain=lv=>2.6-lv*0.2;      /* energy/s, residual beam */
+const laserRegen=lv=>(4.5+lv*0.9)*((typeof P!=='undefined'&&P&&P.combos&&P.combos.resonance)?1.8:1);
 const D_LASER_DMG=[0,1,1.4,2,2.8,3.8];           /* one drone beam */
 const ROCKET_RAD=[0,0.075,0.095,0.12,0.15,0.185];/* Lisa's blast radius */
 const ROCKET_DMG=[0,4,6,8,11,15];
@@ -1861,6 +1871,25 @@ const D_ROCKET_DMG=[0,2,2.6,3.4,4.4,5.6];
 const D_BULLET_DMG=[0,1,1,1.2,1.45,1.7];         /* per drone bullet */
 const D_BULLET_COL=['#39ff88','#39ff88','#baffd9','#ffd23f','#ff9a4d','#ff4fa3'];
 function laserCap(lv){return LASER_ENERGY[Math.max(0,Math.min(WPN_MAX,lv))]}
+/* The thin beam burns whatever stands on its line — enemies
+   take dps, the blocking asteroid takes a little less and
+   heats up toward splitting. Used while charging (damage
+   ramps with the charge) and as the weaker residual beam
+   during the recharge. */
+function laserThinBeam(beamY,block,dps,half,dt){
+ let hit=false;
+ for(const e of enemies)if(e.hp>0&&e.x>P.x+0.02&&e.x<P.laserEndX+0.01&&
+  Math.abs(e.y-beamY)<e.r+half){
+  e.hp-=dps*dt*(e.type==='ram'?0.45:1);
+  e.flash=Math.max(e.flash||0,0.06);hit=true;
+  if(Math.random()<dt*14)sparks(e.x,beamY,'#8be9ff',2)}
+ if(block){const rk=block.rock;
+  rk.hp-=dps*dt*0.85;rk.flash=Math.max(rk.flash||0,0.06);
+  rk.byEnemy=false;hit=true;
+  if(Math.random()<dt*7)heatRock(rk,0.10+P.laserLv*0.02,0);
+  if(Math.random()<dt*16)sparks(P.laserEndX,beamY,'#ffb03d',2)}
+ if(hit&&Math.random()<dt*3)gluHit(0.4);
+ return hit}
 function blastR(rad){return Math.round(rad*100)} /* radius, in display units */
 function droneLvOf(mode){return mode==='laser'?P.dLaserLv:
  mode==='rockets'?P.dRocketLv:P.dBulletLv}
@@ -1882,7 +1911,7 @@ const DRONE_MODES={bullets:{n:'БЛАСТЕР',col:'#39ff88'},laser:{n:'ЛАЗЕ
 /* Paired power-ups unlock a combo effect (inspired by Black
    Paradox's secret power-up combos), adapted to Lisa's kit. */
 const COMBOS=[
- {id:'resonance',n:'КОМБО: САХАРНЫЙ РЕЗОНАНС',d:'лазерные дроны + твой лазер: лучи дронов сильнее, лазер заряжается вдвое быстрее',
+ {id:'resonance',n:'КОМБО: САХАРНЫЙ РЕЗОНАНС',d:'лазерные дроны + твой лазер: лучи дронов сильнее, энергия твоего лазера восстанавливается почти вдвое быстрее',
   ok:()=>P.droneMode==='laser'&&P.laserLv>0},
  {id:'swarm',n:'КОМБО: РАКЕТНЫЙ РОЙ',d:'ракетные дроны + твои ракеты: мини-ракеты с большим взрывом, твои ракеты иногда двоятся',
   ok:()=>P.droneMode==='rockets'&&P.rocketLv>0},
@@ -1903,11 +1932,14 @@ const UPS=[
  {id:'burst',n:'GLUCAGON BURST',d:'шок-волна через весь экран каждые 9 сек',w:0.7,ok:()=>!P.burst,f:()=>P.burst=true},
  {id:'attack',n:'ATTACK +0.5',d:'пули бьют сильнее на 0.5',w:0.9,ok:()=>P.dmg<2.6,f:()=>P.dmg+=0.5},
  {id:'laser',n:()=>'ЛАЗЕР «СКАЛЬПЕЛЬ» Lv'+(P.laserLv+1),
-  d:()=>P.laserLv===0?'импульсный лазер: держи кнопку — тонкий луч толстеет и бьёт одним мощным импульсом, потом ~5 c перезарядки; астероид останавливает импульс и раскалывается':
+  d:()=>P.laserLv===0?'импульсный лазер: держи кнопку — тонкий луч уже жжёт ('+LASER_BEAM_DPS[1]+' урона/с), толстеет и бьёт мощным импульсом '+LASER_PULSE_DMG[1]+', перезарядка ~2 c, и на ней луч продолжает жечь слабее; астероид останавливает луч и раскалывается':
    'импульс '+LASER_PULSE_DMG[P.laserLv]+' → '+LASER_PULSE_DMG[P.laserLv+1]+
-   ' урона, перезарядка '+laserCooldown(P.laserLv).toFixed(1)+' → '+
-   laserCooldown(P.laserLv+1).toFixed(1)+' c, энергия '+LASER_ENERGY[P.laserLv]+' → '+LASER_ENERGY[P.laserLv+1]+
-   ': бак больше, луч толще и сильнее, бак полный',
+   ' урона, тонкий луч '+LASER_BEAM_DPS[P.laserLv]+' → '+LASER_BEAM_DPS[P.laserLv+1]+
+   '/с, радиус ±'+(LASER_PULSE_HALF[P.laserLv]*100).toFixed(1)+' → ±'+
+   (LASER_PULSE_HALF[P.laserLv+1]*100).toFixed(1)+', перезарядка '+
+   laserCooldown(P.laserLv).toFixed(1)+' → '+laserCooldown(P.laserLv+1).toFixed(1)+
+   ' c, энергия '+LASER_ENERGY[P.laserLv]+' → '+LASER_ENERGY[P.laserLv+1]+
+   ': бак больше и полный, луч толще и сильнее',
   w:0.85,ok:()=>P.laserLv<WPN_MAX,
   f:()=>{const first=P.laserLv===0;P.laserLv++;
    P.laserEnergy=laserCap(P.laserLv);P.laserCd=0;P.laserCharge=0;
@@ -2476,8 +2508,9 @@ function menu(){state='menu';loc=null;warp=null;taunt=null;ship=null;dock=null;i
  Глюкоза: убийства снижают сахар, пропущенные враги повышают, инсулин −55.
  Между волнами воронка гиперпространства открывается медленно, а страж
  говорит в туннеле — бой начинается без диалогов.
- Лазер — импульсный: держи кнопку, тонкий луч толстеет и бьёт одним
- мощным импульсом, потом ~5 секунд перезарядки.
+ Лазер — импульсный: держи кнопку, тонкий луч уже жжёт, толстеет и
+ бьёт мощным импульсом, перезарядка ~2 секунды — и на ней луч
+ продолжает жечь слабее. Уровень растит энергию, урон и радиус.
  Continue продолжает с начала текущей волны — точка сохраняется сама.
  После 5-й волны — потерянный корабль мятежников, после 8-й — станция
  на планетоиде: три палубы туннелем, мостик и связь наверху, каюты и
@@ -2863,7 +2896,7 @@ function showBriefing(){state='story';locBanner=false;ov.className='';ov.style.d
  saveRunCheckpoint(); /* Continue point: level start */
  const L=LEVELS[level-1],info=BOSS_INFO[level-1],cw=carrierForLevel();
  const wpnLv={blaster:'Lv'+P.guns+' · '+P.guns+' пули веером',
-  laser:'Lv'+P.laserLv+' · импульс '+LASER_PULSE_DMG[P.laserLv]+' урона, перезарядка '+laserCooldown(P.laserLv).toFixed(1)+'с',
+  laser:'Lv'+P.laserLv+' · импульс '+LASER_PULSE_DMG[P.laserLv]+' урона, тонкий луч '+LASER_BEAM_DPS[P.laserLv]+'/с, перезарядка '+laserCooldown(P.laserLv).toFixed(1)+'с',
   rocket:'Lv'+P.rocketLv+' · взрыв R'+blastR(ROCKET_RAD[Math.max(1,P.rocketLv)]),
   cross:'×'+P.crossCharges+' зарядов'};
  const loadout=['blaster','laser','rocket','cross'].map(w=>{
@@ -3082,7 +3115,7 @@ let fireHeld=false,firePointers=new Set(),mouseHeld=false,fireTapUntil=0;
    switch, sits in the status pill and in Miko's briefing. */
 const WEAPON_INFO={
  blaster:{name:'ИНСУЛИН-БЛАСТЕР',desc:'верный ствол: Lv1–5 — от 1 до 5 пуль веером, каждое попадание снижает сахар',col:'#ffd23f'},
- laser:{name:'ЛАЗЕР «СКАЛЬПЕЛЬ»',desc:'импульс: держи кнопку — тонкий луч толстеет ~1 c и бьёт одним мощным импульсом сквозь формацию, потом ~5 c перезарядки; астероид останавливает импульс и раскалывается от нагрева',col:'#8be9ff'},
+ laser:{name:'ЛАЗЕР «СКАЛЬПЕЛЬ»',desc:'держи кнопку: тонкий луч уже жжёт, толстеет ~1 c и бьёт мощным импульсом сквозь формацию, перезарядка ~2 c — и на ней луч продолжает жечь слабее за энергию; уровень растит энергию, урон и радиус луча; астероид останавливает луч и раскалывается от нагрева',col:'#8be9ff'},
  rocket:{name:'РАКЕТЫ «СЛАДКИЙ ГНЕВ»',desc:'самонаводящиеся: радиус взрыва растёт с уровнем — от одного врага до всей формации',col:'#ff9a4d'},
  cross:{name:'КРЕСТ «РАССВЕТ»',desc:'редкий импульс: крест лучей через весь экран',col:'#39ff88'},
  echo:{name:'ЭХО-ЛИСА',desc:'клон из соседней реальности на 8 секунд',col:'#c6a8ff'},
@@ -3700,24 +3733,38 @@ function update(dt){
   for(const e of enemies)if(e.x<P.x-0.02){const d=Math.hypot(P.x-e.x,(P.y-e.y)*1.4);if(d<bd){bd=d;tgt=e}}
   if(tgt){P.rearT=240/(P.rearMul||1);const dx=tgt.x-P.x,dy=tgt.y-P.y,d=Math.hypot(dx,dy)||1;
    bullets.push({x:P.x-0.017,y:P.y,vx:dx/d*0.92,vy:dy/d*0.92,dmg:(P.rearMul||1)})}}
- /* Laser «Скальпель» — a charged pulse, not a hose. Hold the
-    button: a thin preview beam shows the line and thickens
-    as the charge builds (~1s); at full charge it fires ONE
-    heavy piercing pulse, then the gun must recharge for
-    about five seconds (badge + status pill count it down).
-    Releasing early lets the charge fizzle. The preview and
-    the pulse both stop at the first asteroid: the rock takes
-    the whole pulse, cooks and splits, everything behind it
-    stays in cover — same rule as enemy fire. */
- P.laserActive=false;
+ /* Laser «Скальпель» — hold the button: a thin beam burns
+    along the line and thickens as the charge builds (~1s),
+    its damage ramping with the charge; at full charge it
+    fires ONE heavy piercing pulse, then recharges for about
+    two seconds (badge + status pill count it down). Holding
+    through the recharge keeps a weaker residual thin beam
+    burning at an energy drain; releasing early lets the
+    charge fizzle. Beam and pulse both stop at the first
+    asteroid: the rock cooks and splits, everything behind
+    it stays in cover — same rule as enemy fire. */
+ P.laserActive=false;P.laserThin=false;
  P.laserCd=Math.max(0,(P.laserCd||0)-dt);
  P.laserPulseT=Math.max(0,(P.laserPulseT||0)-dt);
  P.laserWarnT=Math.max(0,(P.laserWarnT||0)-dt);
- if(P.laserLv>0&&P.laserCd<=0&&P.laserPulseT<=0)
-  P.laserEnergy=Math.min(laserCap(P.laserLv),
-   P.laserEnergy+dt*(P.combos.resonance?7:3.5));
  const laserHeld=firing&&effWeapon==='laser'&&!P.suit&&P.laserLv>0;
- if(laserHeld&&P.laserCd<=0&&P.laserPulseT<=0){
+ const thinDraining=laserHeld&&P.laserCd>0&&P.laserPulseT<=0&&P.laserEnergy>0.5;
+ if(P.laserLv>0&&P.laserPulseT<=0&&!thinDraining)
+  P.laserEnergy=Math.min(laserCap(P.laserLv),
+   P.laserEnergy+dt*laserRegen(P.laserLv));
+ if(thinDraining){
+  /* residual thin beam while the pulse recharges: half the
+     beam damage, paid for in energy instead of refilling */
+  P.laserActive=true;P.laserThin=true;
+  const beamY=P.y+0.004;
+  const block=rockBetween(P.x+0.038,beamY,1.06,beamY,null,1);
+  P.laserEndX=block?P.x+0.038+(1.06-P.x-0.038)*block.t:1.06;
+  P.laserEnergy=Math.max(0,P.laserEnergy-laserBeamDrain(P.laserLv)*dt);
+  laserThinBeam(beamY,block,
+   LASER_BEAM_DPS[P.laserLv]*0.5*(P.weaponMul||1),
+   LASER_BEAM_HALF[P.laserLv],dt);
+  if(Math.random()<0.35)sparks(P.x+0.040,beamY,'#8be9ff',1)}
+ else if(laserHeld&&P.laserCd<=0&&P.laserPulseT<=0){
   if(P.laserEnergy<laserPulseCost(P.laserLv)){
    if(P.laserWarnT<=0){P.laserWarnT=1.6;
     popup(P.x,P.y-0.085,'ЛАЗЕР: НЕТ ЭНЕРГИИ ⚡'+
@@ -3726,10 +3773,13 @@ function update(dt){
   else{
    const was=P.laserCharge||0;
    P.laserCharge=Math.min(1,was+dt/laserChargeTime(P.laserLv));
-   P.laserActive=true; /* thin preview beam, thickening */
+   P.laserActive=true; /* thin beam, thickening — and burning */
    const beamY=P.y+0.004;
    const block=rockBetween(P.x+0.038,beamY,1.06,beamY,null,1);
    P.laserEndX=block?P.x+0.038+(1.06-P.x-0.038)*block.t:1.06;
+   laserThinBeam(beamY,block,
+    LASER_BEAM_DPS[P.laserLv]*(0.35+0.65*P.laserCharge)*(P.weaponMul||1),
+    LASER_BEAM_HALF[P.laserLv]*(0.7+0.5*P.laserCharge),dt);
    if(was<0.5&&P.laserCharge>=0.5)beep(660,990,0.10,0.025,'sine');
    if(was<0.85&&P.laserCharge>=0.85)beep(990,1480,0.10,0.03,'sine');
    if(Math.random()<0.7)sparks(P.x+0.040,beamY,'#8be9ff',1);
@@ -3740,7 +3790,7 @@ function update(dt){
     P.laserEnergy=Math.max(0,P.laserEnergy-laserPulseCost(P.laserLv));
     P.recoil=1;trauma=Math.min(1,trauma+0.20);
     statShot(1);
-    const half=0.016+P.laserLv*0.006;
+    const half=LASER_PULSE_HALF[P.laserLv];
     const ldmg=LASER_PULSE_DMG[P.laserLv]*(P.weaponMul||1);
     let laserHit=false,laserAny=false;
     for(const e of enemies)if(e.x>P.x+0.02&&e.x<P.laserEndX+0.01&&
@@ -7911,16 +7961,18 @@ function draw(t){
     ctx.fillStyle='#ff4fa3';ctx.fillRect(b.x*W-4.6*DPR*pu,b.y*H-4.6*DPR*pu,9.2*DPR*pu,9.2*DPR*pu);
     ctx.fillStyle='#ffffff';ctx.fillRect(b.x*W-1.8*DPR,b.y*H-1.8*DPR,3.6*DPR,3.6*DPR)}}
   if(P.laserActive&&state==='play'&&!P.suit){
-   /* charging: a hair-thin preview line that thickens and
-      brightens; the pulse: one fat white-cored beam that
-      decays over a quarter second */
+   /* charging: a thin burning beam that thickens and
+      brightens; recharge: the weaker residual thin beam;
+      the pulse: one fat white-cored beam that decays over
+      a quarter second. Width grows with the laser level. */
    const by=(P.y+0.004)*H,bx=(P.x+0.038)*W;
    const ex=Math.min(W,(P.laserEndX||1.06)*W);
-   const pulse=P.laserPulseT>0;
-   const ch=pulse?1:(P.laserCharge||0);
+   const pulse=P.laserPulseT>0,thin=!!P.laserThin&&!pulse;
+   const ch=pulse?1:thin?0.3:(P.laserCharge||0);
    const fade=pulse?Math.pow(P.laserPulseT/0.24,0.6):1;
-   const lw=(pulse?(7+P.laserLv*4.2):
-    (0.8+ch*ch*(4.5+P.laserLv*2.2))*(0.85+Math.random()*0.3))*DPR;
+   const lw=(pulse?(8+P.laserLv*5):
+    thin?(1.6+P.laserLv*0.55)*(0.85+Math.random()*0.3):
+    (1.2+ch*ch*(5+P.laserLv*2.6))*(0.85+Math.random()*0.3))*DPR;
    ctx.globalAlpha=(pulse?0.34:0.10+ch*0.20)*fade;ctx.fillStyle='#35b6ff';
    ctx.fillRect(bx,by-lw*1.6,Math.max(0,ex-bx),lw*3.2);
    ctx.globalAlpha=(pulse?0.80:0.35+ch*0.45)*fade;ctx.fillStyle='#8be9ff';
