@@ -1191,7 +1191,7 @@ function musicContext(){
    below boss level, flying in the suit keeps the tension up. */
 function musicTargetIntensity(){
  if(state==='warp'||state==='dock')return 0.8;
- if(state==='ship')return ship&&ship.mode==='aw'?0.24:0.55;
+ if(state==='ship')return 0.24;
  if(state!=='play')return 0;
  if(currentBoss||enemies.some(e=>e.mode==='boss'&&e.hp>0))return Math.min(3,station().intCap);
  const n=enemies.reduce((a,e)=>a+(e.hp>0?1:0),0);
@@ -2398,10 +2398,10 @@ function menu(){state='menu';loc=null;warp=null;taunt=null;ship=null;dock=null;i
  говорит в туннеле — бой начинается без диалогов.
  После 5-й волны — потерянный корабль мятежников, после 8-й — станция
  на планетоиде: в каждой галактике свои, с журналами и артефактом.
- Пешком — два режима на выбор: ANOTHER WORLD — бродить по крыльям и
- галерее, читать журналы и следы, врагов почти нет, уйти через шлюз в
- центре в любой момент; КЛАССИКА — платформер с ботами, автоприцелом и
- полётом на скафандре. Слева джойстик, справа огонь и прыжок.
+ Пешком — только исследование: тёмные отсеки, свет фонаря скафандра,
+ бродить по крыльям и галерее, читать журналы и следы, врагов почти нет,
+ уйти через шлюз в центре в любой момент. Слева джойстик, справа огонь
+ и прыжок.
  Ящик каждые 3 волны, монеты — в гараж, радио — 📻 / R.
  ● ${coins} монет · капсулы ${upTotal()}/${upMax()}${levelsDone?' · уровней пройдено '+levelsDone+'/9':''}${best?' · лучший счёт '+best:''}.
  ${saveOK?'Прогресс сохраняется на этом устройстве.':'⚠ Сохранение недоступно в этой среде.'}</div>
@@ -2806,7 +2806,7 @@ function showBriefing(){state='story';locBanner=false;ov.className='';ov.style.d
  ${cw?'<li>Волна 3: носитель с оружием <b>'+WEAPON_INFO[cw].name+'</b> (иконка над головой) — охота за ним по твоему выбору.</li>':''}
  <li>Глюкозу держать ниже 300: убийства −2, инсулин −55.</li></ul>
  <h3>INSTRUCTIONS</h3>
- <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком — два режима на выбор на карточке сигнала: ANOTHER WORLD — нелинейно бродить по двум крыльям и верхней галерее на лестницах, читать журналы и осматривать следы экипажа, врагов почти нет, уйти через центральный шлюз можно в любой момент; КЛАССИКА — прежний платформер: слева круглый джойстик — бег и прицел, автоприцел доводит бластер на врага в скобках (тап по врагу — захват цели, вверх — по турели под потолком), справа огонь и прыжок, держи прыжок — полёт на двигателях скафандра. Астероиды — укрытие для обеих сторон: вражеские выстрелы тоже разбиваются о камни. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
+ <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком — только исследование в темноте: виден лишь текущий отсек в свете фонаря скафандра, нелинейно бродить по двум крыльям и верхней галерее на лестницах, читать журналы и осматривать следы экипажа, врагов почти нет, уйти через центральный шлюз можно в любой момент; слева круглый джойстик — ходьба, лестницы и прицел, справа огонь и небольшой прыжок. Астероиды — укрытие для обеих сторон: вражеские выстрелы тоже разбиваются о камни. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
  <h3>АРСЕНАЛ ЛИСЫ</h3>
  <p class="loadout">${loadout}</p>
  <p class="diary">${STORY[level-1].intro}</p>
@@ -4176,8 +4176,7 @@ function hud(){if(!P)return;
  gluFill.style.width=Math.min(100,glucose/3.2)+'%';
  gluBar.className='bar glu'+(glucose>215?' warn low':'');
  waveEl.textContent=(state==='ship'||state==='shiplog')?
-  ((ship&&ship.kind==='base'?'🪐 ':'🚀 ')+exploreName().toUpperCase()+
-   (ship&&ship.mode==='aw'?' · ANOTHER WORLD':'')):
+  ((ship&&ship.kind==='base'?'🪐 ':'🚀 ')+exploreName().toUpperCase()):
   state==='dock'?(dock&&dock.phase==='signal'?
    (dock.kind==='base'?'📡 СИГНАЛ СТАНЦИИ':'📡 СИГНАЛ КОРАБЛЯ'):
    (dock&&dock.kind==='base'?'ПОСАДКА':'СТЫКОВКА')):
@@ -4228,14 +4227,15 @@ function hud(){if(!P)return;
    wave 8 a research station on a planetoid. Alice can answer
    and explore on foot, or fly on and leave the signal behind.
    Never a menu item. The bike waits outside; everything she
-   finds comes back with her. Two ways in, chosen on the
-   signal card: ANOTHER WORLD — a slow, non-linear wander
-   through two wings and an upper gallery that loops back on
-   itself, flat polygon scenery, logs and traces of the crew,
-   almost never an enemy, leave through the central airlock
-   whenever she likes — or CLASSIC, the original linear
-   Contra-style platformer with bots, a key-card and a jetpack,
-   kept as the alternative it was.
+   finds comes back with her. One way in, and it is not an
+   arcade: a slow, non-linear wander through two wings and an
+   upper gallery that loops back on itself, flat polygon
+   scenery, logs and traces of the crew, almost never an
+   enemy, leave through the central airlock whenever she
+   likes. Only the compartment she stands in is lit —
+   emergency light, her suit lamp, darkness beyond the
+   bulkheads: Another World stillness with Dead Space and
+   Alien: Isolation dread.
 
    No two hulls are alike. The ships are the wrecked fleet of
    the rebel network «Горький путь» — insulin smugglers,
@@ -4858,16 +4858,13 @@ function offerExplore(){
  <h2>${base?'🪐':'🚀'} ${def.name.toUpperCase()}</h2>
  ${exploreOfferSVG(def,kind)}
  <p><b>${def.cls}</b> · ${def.faction}. ${def.intro}</p>
- <p>Внутри — <b>${def.artifact}</b>, журналы и следы тех, кто здесь был.
- Как Алиса пойдёт ${base?'по станции':'по кораблю'}?</p>
- <p><small><b>ANOTHER WORLD</b> — нелинейно бродить: шлюз в центре, два
- крыла и галерея кольцом, лестницы, журналы и следы экипажа. Врагов почти
- нет, история важнее аркады, уйти можно в любой момент. Джойстик — ходьба
- и лестницы, ▲ у терминала — читать и осматривать.</small></p>
- <p><small><b>КЛАССИКА</b> — прежняя версия: линейный платформер по
- маршруту, ключ-карта, боты, турели, автоприцел, полёт на скафандре.${def.grav<0.9?' Гравитация слабая.':''}</small></p>
- <button onclick="dockToExplore('aw')">ANOTHER WORLD · БРОДИТЬ И ИССЛЕДОВАТЬ ▶</button>
- <button onclick="dockToExplore('classic')">КЛАССИКА · ПЛАТФОРМЕР С БОТАМИ</button>
+ <p>Внутри — <b>${def.artifact}</b>, журналы и следы тех, кто здесь был.</p>
+ <p><small>Темно. Светится только отсек, где стоит Алиса, и луч фонаря её
+ скафандра. Шлюз в центре, два крыла и галерея кольцом на лестницах:
+ бродить в любом порядке, читать журналы, осматривать следы. Врагов почти
+ нет — история важнее аркады, уйти можно в любой момент. Джойстик — ходьба
+ и лестницы, ▲ у терминала — читать и осматривать.${def.grav<0.9?' Гравитация слабая.':''}</small></p>
+ <button onclick="dockToExplore()">${base?'ПРИЗЕМЛИТЬСЯ · ИССЛЕДОВАТЬ СТАНЦИЮ':'ПРИСТЫКОВАТЬСЯ · ИССЛЕДОВАТЬ КОРАБЛЬ'} ▶</button>
  <button onclick="skipExplore()">ЛЕТЕТЬ ДАЛЬШЕ — НЕ ОТВЕЧАТЬ НА СИГНАЛ</button></div>`;
  const ocv=document.getElementById('offerCv');
  if(ocv){const og=ocv.getContext('2d');
@@ -4879,13 +4876,13 @@ function skipExplore(){audio();
  if(dock&&dock.kind==='base')baseVisited=true;else shipVisited=true;
  dock=null;ov.style.display='none';
  banner={txt:'СИГНАЛ ОСТАЛСЯ ПОЗАДИ',t:1.8};advanceWave()}
-function dockToExplore(mode){
+function dockToExplore(){
  audio();ensureControls();ensureShipControls();
  const kind=dock?dock.kind:'ship',def=exploreDef(kind);
  if(kind==='base')baseVisited=true;else shipVisited=true;
  state='dock';ov.style.display='none';clearInput();taunt=null;
  enemies=[];eb=[];bullets=[];rockets=[];droneBeams=[];crossFx=[];shocks=[];
- dock={kind:kind,mode:mode==='classic'?'classic':'aw',phase:'in',t:0,dur:2.7,fromX:P?P.x:0.14,failed:false};
+ dock={kind:kind,mode:'aw',phase:'in',t:0,dur:2.7,fromX:P?P.x:0.14,failed:false};
  if(P){P.y=0.5;P.lean=0;P.press=0;P.laserActive=false}
  banner={txt:(kind==='base'?'ПОСАДКА · ':'СТЫКОВКА · ')+
   def.name.toUpperCase(),t:2.2};
@@ -4932,19 +4929,16 @@ function awRoomLabels(def,kind){
   {x0:4.48,x1:7.1,label:m[1]}]}
 function syncShipControlsMode(){
  const box=document.getElementById('shipcontrols');if(!box)return;
- const aw=ship&&ship.mode==='aw';
- box.classList.toggle('aw',!!aw);
+ box.classList.add('aw');
  const lab=box.querySelector('.joy-lab');
- if(lab)lab.textContent=aw?'ХОДЬБА · ЛЕСТНИЦЫ ▲▼':'БЕГ · ПРИЦЕЛ';
+ if(lab)lab.textContent='ХОДЬБА · ЛЕСТНИЦЫ ▲▼';
  const joy=document.getElementById('shipjoy');
- if(joy)joy.setAttribute('aria-label',aw?
-  'Джойстик: ходьба, лестницы вверх и вниз, осмотр вверх у терминала':
-  'Джойстик: бег и прицел бластера вверх, вниз и по диагонали');
+ if(joy)joy.setAttribute('aria-label',
+  'Джойстик: ходьба, лестницы вверх и вниз, осмотр вверх у терминала');
  const jump=box.querySelector('.shipbtn.jump');
- if(jump){jump.setAttribute('aria-label',aw?'Небольшой прыжок':
-   'Прыжок; держи — полёт на скафандре');
+ if(jump){jump.setAttribute('aria-label','Небольшой прыжок');
   const sm=jump.querySelector('small');
-  if(sm)sm.innerHTML=aw?'ПРЫЖОК':'ПРЫЖОК<br>ДЕРЖИ=ПОЛЁТ'}}
+  if(sm)sm.innerHTML='ПРЫЖОК'}}
 /* Another World layout: the airlock sits in the middle, not
    at the start of a corridor. Two wings run left and right,
    an upper gallery loops over both and reconnects through
@@ -4969,14 +4963,23 @@ function beginExploreAW(kind,def){
  solids.push({x:-0.2,y:0.06,w:worldW+0.5,h:0.05,kind:'ceil'});
  const rareBot=(level+(kind==='base'?1:0))%3===0;
  const aspect=W/Math.max(1,H);
+ const roomLab=awRoomLabels(def,kind);
  ship={
   kind:kind,mode:'aw',def:def,worldW:worldW,t:0,scrapeT:0,
   cam:Math.max(0,Math.min(worldW-aspect,entryX-aspect*0.5)),
   deckY:deckY,doorX:2.72,exitX:entryX,entryX:entryX,lockT:0,jetT:0,
-  roomsAW:awRoomLabels(def,kind),
+  roomsAW:roomLab,
+  /* compartments: only the one she stands in is lit */
+  comps:[
+   {x0:0.02,x1:1.55,label:roomLab[0].label,code:'A-01'},
+   {x0:1.55,x1:2.72,label:roomLab[0].label,code:'A-02'},
+   {x0:2.72,x1:4.48,label:'ШЛЮЗ',code:'A-03'},
+   {x0:4.48,x1:5.65,label:roomLab[2].label,code:'A-04'},
+   {x0:5.65,x1:7.18,label:roomLab[2].label,code:'A-05'}],
+  awRoom:2,prevRoom:2,roomT:9,roomLabelT:2.8,
   ladders:[[0.85,0.90],[2.45,deckY],[5.05,0.90],[6.55,deckY]]
    .map(l=>({x:l[0],top:galleryY,bottom:l[1]})),
-  p:{x:entryX-0.026,y:deckY-0.19,w:0.052,h:0.19,vx:0,vy:0,face:1,
+  p:{x:entryX-0.019,y:deckY-0.145,w:0.038,h:0.145,vx:0,vy:0,face:1,stride:0.04,
      ground:true,groundKind:'floor',coyote:0,jumpBuf:0,dropT:0,fastFall:0,
      fireT:0,inv:0,anim:0,aim:0.62,squash:0,pushing:0,pushContact:0,
      fuel:1,jet:false,crouch:false,jumpT:9,upLatch:false,climb:false,
@@ -5010,64 +5013,12 @@ function beginExploreAW(kind,def){
 function beginExplore(){
  ensureShipControls();
  const kind=dock?dock.kind:'ship',def=exploreDef(kind);
- const mode=dock&&dock.mode==='classic'?'classic':'aw';
- if(mode==='aw'){beginExploreAW(kind,def);return}
- const hpBonus=Math.floor((level-1)/3);
- const deckY=0.86,doorTop=deckY-0.30,exitX=def.worldW-0.48;
- const solids=[];
- for(const f of def.floors)
-  solids.push({x:f[0],y:f[2],w:f[1]-f[0],h:1.04-f[2],kind:'floor'});
- for(const pl of def.plats)
-  solids.push({x:pl[0],y:pl[1],w:pl[2],h:0.032,kind:pl[3]||'plat'});
- solids.push({x:def.doorX,y:0.14,w:0.09,h:doorTop-0.14,kind:'wall'});
- solids.push({x:exitX,y:0.14,w:0.09,h:doorTop-0.14,kind:'wall'});
- solids.push({x:-0.2,y:0.08,w:def.worldW+0.5,h:0.06,kind:'ceil'});
- const enemySize={crawler:[0.072,0.055],floater:[0.06,0.06],turret:[0.06,0.075]};
- ship={
-  kind:kind,mode:'classic',def:def,worldW:def.worldW,cam:0,t:0,scrapeT:0,
-  deckY:deckY,doorX:def.doorX,exitX:exitX,entryX:0.30,lockT:0,jetT:0,
-  ladders:[],traces:[],tracesRead:0,roomsAW:[],
-  p:{x:0.30,y:deckY-0.135,w:0.042,h:0.135,vx:0,vy:0,face:1,ground:false,
-     groundKind:'floor',coyote:0,jumpBuf:0,dropT:0,fastFall:0,
-     fireT:0,inv:0,anim:0,aim:0,squash:0,pushing:0,pushContact:0,
-     fuel:1,jet:false,crouch:false,jumpT:9,upLatch:false,
-     thrustT:0,muzzleT:0,fireHeld:false},
-  solids:solids,
-  crates:def.crates.map(c=>({x:c[0],y:c[1],w:0.10,h:0.10,vx:0,vy:0,
-   ground:true,homeX:c[0],homeY:c[1],pushT:0})),
-  doors:[
-   {id:'bulk',x:def.doorX,y:doorTop,w:0.09,h:0.30,open:0,label:def.doorName},
-   {id:'exit',x:exitX,y:doorTop,w:0.09,h:0.30,open:0,label:def.exitName}],
-  enemies:def.enemies.map((e,i)=>{
-   const sz=enemySize[e[0]];
-   const hp=(e[0]==='turret'?6:e[0]==='floater'?3:4)+hpBonus+(e[5]?5:0);
-   return{kind:e[0],x:e[1],y:e[2],w:sz[0],h:sz[1],hp:hp,
-    dir:i%2?1:-1,min:e[3]||e[1],max:e[4]||e[1],baseY:e[2],
-    t:i*0.7,shoot:1.6+i*0.3,guardian:!!e[5]}}),
-  pickups:def.pickups.map(pk=>({type:pk[0],x:pk[1],y:pk[2],taken:false})),
-  logs:def.logs.map((lg,i)=>({x:def.logsPos[i][0],y:def.logsPos[i][1],
-   read:false,title:lg[0],text:lg[1]})),
-  key:{x:def.key[0],y:def.key[1],taken:false},
-  artifact:{x:def.artifactPos[0],y:def.artifactPos[1],taken:false},
-  hasKey:false,hasArtifact:false,logsRead:0,
-  bullets:[],shots:[],prompt:'',done:false,
-  lock:null,manualLock:null,manualT:0};
- dock=null;state='ship';ov.style.display='none';clearInput();
- syncShipControlsMode();
- banner={txt:def.name.toUpperCase()+' · АЛИСА '+
-  (kind==='base'?'НА СТАНЦИИ':'НА БОРТУ'),t:2.3};
- beep(523,784,0.22,0.05,'triangle');hud()}
+ beginExploreAW(kind,def)}
 function shipObjective(){
  if(!ship)return '';
- const d=ship.def;
- if(ship.mode==='aw'){
-  if(ship.hasArtifact)return 'АРТЕФАКТ У АЛИСЫ · ИССЛЕДУЙ ДАЛЬШЕ ИЛИ УХОДИ ЧЕРЕЗ ШЛЮЗ В ЦЕНТРЕ';
-  return 'БРОДИ СВОБОДНО · ЖУРНАЛЫ '+ship.logsRead+'/3 · СЛЕДЫ '+
-   ship.tracesRead+'/4 · ВЫХОД — ШЛЮЗ В ЦЕНТРЕ'}
- if(ship.hasArtifact)return 'АРТЕФАКТ «'+d.artifact.toUpperCase()+
-  '» У АЛИСЫ → '+d.exitName+' СПРАВА';
- if(ship.hasKey)return d.keyName.toUpperCase()+' ЕСТЬ → '+d.doorName;
- return 'НАЙДИ: '+d.keyName.toUpperCase()+' · ЖУРНАЛЫ: '+ship.logsRead+'/3'}
+ if(ship.hasArtifact)return 'АРТЕФАКТ У АЛИСЫ · ИССЛЕДУЙ ДАЛЬШЕ ИЛИ УХОДИ ЧЕРЕЗ ШЛЮЗ В ЦЕНТРЕ';
+ return 'БРОДИ СВОБОДНО · ЖУРНАЛЫ '+ship.logsRead+'/3 · СЛЕДЫ '+
+  ship.tracesRead+'/4 · ВЫХОД — ШЛЮЗ В ЦЕНТРЕ'}
 function shipScreen(x,y){
  const aspect=W/Math.max(1,H);
  return[(x-(ship?ship.cam:0))/aspect,y]}
@@ -5395,15 +5346,25 @@ function updateShip(dt){
  const fuelEl=document.getElementById('shipfuel');
  if(fuelEl)fuelEl.style.width=Math.round(p.fuel*100)+'%';
  /* --- movement + collision, sub-stepped so nothing tunnels --- */
- const maxSpeed=aw?(p.pushContact>0?0.22:0.38):
-  (p.pushContact>0?0.29:0.60);
- const accel=aw?(p.ground?3.4:2.4):(p.ground?5.2:3.4);
+ const maxSpeed=p.pushContact>0?0.17:0.30;
+ const accel=p.ground?2.7:2.0;
  if(Math.abs(move)>0.03){
   const target=move*maxSpeed;
   const dv=target-p.vx,step=accel*dt;
   p.vx+=Math.max(-step,Math.min(step,dv))}
  else p.vx*=Math.exp(-(p.ground?11:1.6)*dt);
- if(Math.abs(p.vx)>0.05&&p.ground&&!p.crouch)p.anim+=dt*Math.abs(p.vx)*(aw?11:15);
+ /* gait locked to ground speed: stride length grows with
+    pace and the cycle rate is derived from it, so the stance
+    foot travels backward exactly as fast as the deck moves
+    forward under her — no skating, no moonwalk */
+ const spd=Math.abs(p.vx);
+ p.stride=0.030+0.018*Math.min(1,spd/0.30);
+ if(spd>0.03&&p.ground&&!p.crouch&&!p.climb){
+  const prevPh=p.anim;
+  p.anim+=dt*spd*Math.PI/(2*p.stride);
+  if(Math.floor(prevPh/Math.PI)!==Math.floor(p.anim/Math.PI)){
+   noise(0.05,0.007); /* a boot on deck plate */
+   shipSparks(p.x+p.w/2,p.y+p.h,'rgba(190,205,225,.8)',1)}}
  const steps=3,sdt=dt/steps;
  for(let st=0;st<steps;st++){
   updateShipCrates(sdt);
@@ -5650,11 +5611,26 @@ function updateShip(dt){
  if(shipInteractQueued){shipInteractQueued=false;shipInteract()}
  if(!ship||ship.done)return;
  if(!aw&&pcx>ship.exitX+0.18&&ship.doors[1].open>0.7){finishShip(true,false);return}
- /* camera */
+ /* compartment tracking: crossing a bulkhead moves the lit
+    zone with her; the room she left falls dark behind her */
+ ship.roomT=(ship.roomT||9)+dt;
+ ship.roomLabelT=Math.max(0,(ship.roomLabelT||0)-dt);
+ if(ship.comps){
+  const ri=ship.comps.findIndex(c=>pcx>=c.x0&&pcx<c.x1);
+  if(ri>=0&&ri!==ship.awRoom){
+   ship.prevRoom=ship.awRoom;ship.awRoom=ri;ship.roomT=0;
+   ship.roomLabelT=2.8;noise(0.16,0.010)}}
+ /* camera: framed on the current compartment, never wandering
+    deep into the dark neighbour — a little look-ahead only */
  const aspect=W/Math.max(1,H);
- const target=Math.max(0,Math.min(ship.worldW-aspect,
-  pcx-aspect*(aw?0.5:0.42)+(aw?p.face*0.12:0)));
- ship.cam+=(target-ship.cam)*Math.min(1,dt*(aw?3.4:5.5));
+ let target=pcx-aspect*0.5+p.face*0.10;
+ const comp=ship.comps&&ship.comps[ship.awRoom];
+ if(comp){
+  const lo=comp.x0-0.16,hi=comp.x1+0.16-aspect;
+  target=lo>hi?(comp.x0+comp.x1-aspect)/2:
+   Math.max(lo,Math.min(hi,target))}
+ target=Math.max(0,Math.min(ship.worldW-aspect,target));
+ ship.cam+=(target-ship.cam)*Math.min(1,dt*3.2);
  hud()}
 /* Exterior pixel sprites: each ship/station is painted once
    onto a small offscreen canvas (248x156) with ink outlines,
@@ -5964,492 +5940,23 @@ function drawShipBanner(){
  if(!banner)return;
  const a=Math.min(1,banner.t);
  ctx.globalAlpha=a;ctx.textAlign='center';
- if(ship&&ship.mode==='aw'){
-  /* a quiet caption in the letterbox, not an arcade shout */
-  const spaced=banner.txt.split('').join(' ');
-  let fs=Math.min(19,W*0.026);
-  ctx.font='600 '+Math.round(fs)+'px ui-monospace,monospace';
-  while(fs>10&&ctx.measureText(spaced).width>W*0.94){fs-=1;
-   ctx.font='600 '+Math.round(fs)+'px ui-monospace,monospace'}
-  ctx.fillStyle='#e8ecf4';
-  ctx.shadowColor='#000';ctx.shadowBlur=5*DPR;
-  ctx.fillText(spaced,W/2,H*0.135);
-  ctx.shadowBlur=0;ctx.globalAlpha=1;return}
- ctx.fillStyle='#ffd23f';
- let fs=Math.min(40,W*0.046);
- ctx.font='bold '+Math.round(fs)+'px ui-monospace,monospace';
- while(fs>13&&ctx.measureText(banner.txt).width>W*0.94){fs-=2;
-  ctx.font='bold '+Math.round(fs)+'px ui-monospace,monospace'}
- ctx.shadowColor='#000';ctx.shadowBlur=6*DPR;
- ctx.fillText(banner.txt,W/2,H*0.22);ctx.shadowBlur=0;ctx.globalAlpha=1}
-function drawShipLisa(t){
- /* Alice (Lisa) herself: a girl in a spacesuit, matching the
-    menu/garage reference — white helmet with the orange stripe
-    and ear disc, blue-violet bob under the glass, orange suit,
-    white chest panel with coloured squares, backpack, white
-    boots. No fox ears, no tail: Lisa is her name, not a species.
-    Contra/Metroid scale now: ~0.14 of the screen height, so
-    the ship reads big around her and turrets sit far above. */
- const p=ship.p;
- if(p.inv>0&&Math.floor(t*11)%2)return;
- const x=(p.x+p.w/2-ship.cam)*H,y=(p.y+p.h)*H,u=H/735;
- ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);
- const run=p.ground&&Math.abs(p.vx)>0.06;
- const push=p.pushing>0;
- const air=!p.ground;
- const sq=p.squash||0; /* >0 landing squash, <0 jump stretch */
- ctx.scale(1+sq*0.10,(1-sq*0.12)*(p.crouch?0.84:1));
- const bob=run?Math.abs(Math.sin(p.anim))*2.6*u:
-  p.ground?Math.sin(t*2.2)*0.8*u:0;
- ctx.translate(0,-bob);
- if(push)ctx.rotate(0.16); /* lean into the crate */
- else if(run)ctx.rotate(0.06*Math.sign(p.vx)*p.face);
- const INK2='rgba(38,18,58,.55)';
- const limb=(x1,y1,x2,y2,x3,y3,col,w)=>{
-  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';
-  ctx.lineJoin='round';ctx.beginPath();
-  ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.stroke()};
- /* legs: orange suit, white knee pads and boots */
- const ph=p.anim;
- let f1,f2,k1,k2;
- if(p.crouch){f1=[-12*u,-2*u];k1=[2*u,-20*u];
-  f2=[13*u,-2*u];k2=[14*u,-22*u]}
- else if(push){f1=[-13*u,-2*u];k1=[-7*u,-24*u];
-  f2=[8*u,-2*u];k2=[7*u,-25*u]}
- else if(run){
-  const s1=Math.sin(ph),s2=Math.sin(ph+Math.PI);
-  f1=[s1*15*u,-2*u-Math.max(0,Math.cos(ph))*7*u];
-  k1=[s1*7*u+4*u,-25*u];
-  f2=[s2*15*u,-2*u-Math.max(0,-Math.cos(ph))*7*u];
-  k2=[s2*7*u+4*u,-25*u]}
- else if(air){
-  const rise=p.vy<0;
-  f1=[-9*u,rise?-13*u:-4*u];k1=[3*u,-27*u];
-  f2=[12*u,rise?-7*u:-16*u];k2=[11*u,-29*u]}
- else{f1=[-7*u,-2*u];k1=[-4*u,-25*u];
-  f2=[8*u,-2*u];k2=[6*u,-25*u]}
- limb(-3*u,-46*u,k1[0],k1[1],f1[0],f1[1],'#d94f04',10.5*u*DPR);
- limb(4*u,-46*u,k2[0],k2[1],f2[0],f2[1],'#ff7a1a',10.5*u*DPR);
- ctx.fillStyle='#ffffff';
- ctx.beginPath();ctx.arc(k1[0],k1[1],4.6*u,0,7);ctx.fill();
- ctx.beginPath();ctx.arc(k2[0],k2[1],4.6*u,0,7);ctx.fill();
- for(const f of[f1,f2]){ /* white boots, toe forward */
-  ctx.fillStyle='#f4f8ff';
-  rr(f[0]-5*u,f[1]-6*u,15*u,7*u,3*u);ctx.fill();
-  ctx.strokeStyle=INK2;ctx.lineWidth=1.4*u*DPR;ctx.stroke();
-  ctx.fillStyle='#ff7a1a';ctx.fillRect(f[0]-5*u,f[1]-6*u,15*u,2.2*u)}
- /* Suit thrusters: two little air/jet engines under the
-    backpack. They flare on every jump takeoff, flicker
-    while she rises, and burn long in held jetpack flight —
-    the jump is visibly powered, not a silent hop. */
- const thrust=p.jet?1:(p.thrustT>0?Math.min(1,p.thrustT/0.32):
-  (air&&p.vy<-0.10?0.42:0));
- if(thrust>0){
-  for(const nx of[-20,-12]){
-   const fl=(13+thrust*19+Math.sin(t*47+nx)*4.5)*u;
-   const fg=ctx.createLinearGradient(0,-40*u,0,-40*u+fl);
-   fg.addColorStop(0,'rgba(255,255,255,.96)');
-   fg.addColorStop(0.28,'rgba(139,233,255,.92)');
-   fg.addColorStop(0.62,'rgba(53,182,255,.72)');
-   fg.addColorStop(1,'rgba(255,122,26,0)');
-   ctx.fillStyle=fg;ctx.beginPath();
-   ctx.moveTo((nx-4.2)*u,-40*u);ctx.lineTo((nx+4.2)*u,-40*u);
-   ctx.lineTo(nx*u,-40*u+fl);ctx.closePath();ctx.fill();
-   ctx.fillStyle='rgba(255,243,214,.9)';
-   ctx.beginPath();ctx.moveTo((nx-2)*u,-40*u);
-   ctx.lineTo((nx+2)*u,-40*u);
-   ctx.lineTo(nx*u,-40*u+fl*0.52);ctx.closePath();ctx.fill()}
-  /* glow washing the deck under the nozzles */
-  ctx.fillStyle='rgba(139,233,255,'+(0.16*thrust)+')';
-  ctx.beginPath();ctx.ellipse(-16*u,-24*u,15*u,20*u,0,0,7);ctx.fill()}
- /* backpack: white tank, orange stripe, hose to the helmet */
- ctx.fillStyle='#e8f2ff';
- rr(-23*u,-80*u,13*u,38*u,6*u);ctx.fill();
- ctx.strokeStyle=INK2;ctx.lineWidth=1.6*u*DPR;ctx.stroke();
- ctx.fillStyle='#ff7a1a';ctx.fillRect(-21*u,-76*u,4*u,26*u);
- ctx.fillStyle='#8be9ff';ctx.fillRect(-15*u,-72*u,3.4*u,10*u);
- /* twin thruster bells under the pack, always visible */
- for(const nx of[-20,-12]){
-  ctx.fillStyle='#26355e';
-  ctx.beginPath();
-  ctx.moveTo((nx-2.6)*u,-44*u);ctx.lineTo((nx+2.6)*u,-44*u);
-  ctx.lineTo((nx+4.4)*u,-37*u);ctx.lineTo((nx-4.4)*u,-37*u);
-  ctx.closePath();ctx.fill();
-  ctx.strokeStyle=INK2;ctx.lineWidth=1.2*u*DPR;ctx.stroke();
-  ctx.fillStyle=thrust>0?'#bff3ff':'#0d2c5e';
-  ctx.beginPath();ctx.ellipse(nx*u,-37.4*u,3.6*u,1.7*u,0,0,7);ctx.fill();
-  ctx.fillStyle='#ffd23f';ctx.fillRect((nx-2.6)*u,-46.5*u,5.2*u,2.6*u)}
- ctx.strokeStyle='#93a5c4';ctx.lineWidth=3.4*u*DPR;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-13*u,-46*u);
- ctx.quadraticCurveTo(-19*u,-36*u,-9*u,-34*u);ctx.stroke();
- /* torso: orange suit, white chest panel, coloured squares */
- ctx.fillStyle='#ff7a1a';
- rr(-11*u,-72*u,23*u,30*u,7*u);ctx.fill();
- ctx.strokeStyle=INK2;ctx.lineWidth=1.6*u*DPR;ctx.stroke();
- ctx.fillStyle='#ffffff';
- rr(-7*u,-71*u,19*u,19*u,5*u);ctx.fill();ctx.stroke();
- const sqCols=['#ffd23f','#19c8b9','#35b6ff','#ff3355','#39ff88','#8b7bff'];
- for(let i=0;i<6;i++){ctx.fillStyle=sqCols[i];
-  ctx.fillRect((-3+(i%3)*5.4)*u,(-67+Math.floor(i/3)*6)*u,4.2*u,4.2*u)}
- ctx.fillStyle='#26355e';ctx.fillRect(-11*u,-47*u,23*u,6*u);
- ctx.fillStyle='#93a5c4';ctx.fillRect(1*u,-46.4*u,7*u,4.8*u);
- /* back arm */
- const swing=run?Math.sin(ph)*7*u:0;
- if(push)limb(-5*u,-66*u,7*u,-56*u,19*u,-50*u,'#d94f04',8.5*u*DPR);
- else limb(-5*u,-66*u,-11*u+swing*0.5,-55*u,-8*u+swing,-45*u,
-  '#d94f04',8.5*u*DPR);
- /* front arm + blaster, aimed by the stick in 8 directions:
-    the hand rides the aim circle around the shoulder, so
-    straight up really points at the ceiling turret */
- const aim=p.aim||0;
- const hx=push?20*u:(6+Math.cos(aim)*15)*u;
- const hy=push?-49*u:(-66+Math.sin(aim)*15)*u;
- limb(6*u,-66*u,(6+Math.cos(aim)*8)*u,(-60+Math.sin(aim)*8)*u,
-  hx,hy,'#ff7a1a',9*u*DPR);
- ctx.fillStyle='#ffffff'; /* shoulder pad with blue triangle */
- ctx.beginPath();ctx.arc(6*u,-68*u,7.5*u,0,7);ctx.fill();
- ctx.strokeStyle=INK2;ctx.lineWidth=1.4*u*DPR;ctx.stroke();
- ctx.fillStyle='#35b6ff';
- ctx.beginPath();ctx.moveTo(2*u,-71*u);ctx.lineTo(10*u,-71*u);
- ctx.lineTo(6*u,-64*u);ctx.closePath();ctx.fill();
- if(!push){
-  /* support hand under the barrel: two hands on the gun,
-     so the weapon reads at a glance */
-  const supx=hx+Math.cos(aim)*17*u,supy=hy+Math.sin(aim)*17*u+5*u;
-  limb(-3*u,-64*u,supx-9*u,supy+7*u,supx,supy,'#d94f04',7.5*u*DPR);
-  ctx.save();ctx.translate(hx,hy);ctx.rotate(aim);
-  /* a proper blaster now: long receiver, glowing energy
-     cell, sight, muzzle brake — visible, not a stub */
-  ctx.fillStyle='#1a2447';rr(-6*u,-6*u,34*u,12*u,4*u);ctx.fill();
-  ctx.strokeStyle=INK2;ctx.lineWidth=1.5*u*DPR;ctx.stroke();
-  ctx.fillStyle='#35507e';rr(-6*u,-6*u,34*u,4.6*u,3*u);ctx.fill();
-  ctx.fillStyle='#35b6ff';rr(7*u,-3.6*u,13*u,7.2*u,3*u);ctx.fill();
-  ctx.fillStyle='#bff3ff';ctx.fillRect(9*u,-2.2*u,9*u,2.6*u);
-  ctx.fillStyle='#ffd23f';ctx.fillRect(23*u,-4.6*u,7*u,9.2*u);
-  ctx.fillStyle='#14141f';
-  ctx.fillRect(25.4*u,-4.6*u,1.8*u,9.2*u);
-  ctx.fillRect(28.6*u,-4.6*u,1.8*u,9.2*u);
-  ctx.fillStyle='#ff4fa3';rr(0,5*u,6*u,10*u,2.4*u);ctx.fill();
-  ctx.strokeStyle=INK2;ctx.lineWidth=1.2*u*DPR;ctx.stroke();
-  ctx.fillStyle='#8be9ff';ctx.fillRect(5*u,-10.5*u,11*u,4.4*u);
-  ctx.fillStyle='#ff3355';ctx.fillRect(14.6*u,-11.8*u,2.4*u,3*u);
-  ctx.fillStyle='#ffd23f';
-  ctx.beginPath();ctx.arc(30.5*u,0,2.6*u,0,7);ctx.fill();
-  if(p.muzzleT>0){ /* muzzle flash at the brake */
-   const mf=(0.55+p.muzzleT/0.07*0.45);
-   ctx.fillStyle='rgba(255,210,63,.92)';
-   ctx.beginPath();
-   ctx.moveTo(30*u,-5*u*mf);ctx.lineTo(46*u*mf,0);
-   ctx.lineTo(30*u,5*u*mf);ctx.lineTo(35*u,0);
-   ctx.closePath();ctx.fill();
-   ctx.fillStyle='rgba(255,255,255,.95)';
-   ctx.beginPath();ctx.arc(33*u,0,3.4*u*mf,0,7);ctx.fill()}
-  ctx.restore();
-  ctx.fillStyle='#26355e'; /* gloves on grip + forend */
-  ctx.beginPath();ctx.arc(hx,hy+3*u,5*u,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(supx,supy,4.4*u,0,7);ctx.fill()}
- else{ctx.fillStyle='#26355e';
-  ctx.beginPath();ctx.arc(hx,hy,4.8*u,0,7);ctx.fill()}
- /* helmet: white shell, orange stripe, glass visor, girl inside */
- const hcx=2*u,hcy=-84*u,hr=19*u;
- ctx.fillStyle='#f4f8ff';
- ctx.beginPath();ctx.arc(hcx,hcy,hr,0,7);ctx.fill();
- ctx.strokeStyle=INK2;ctx.lineWidth=1.8*u*DPR;ctx.stroke();
- ctx.save();
- ctx.beginPath();ctx.arc(hcx,hcy,hr,0,7);ctx.clip();
- ctx.fillStyle='#ff7a1a'; /* orange cap stripe over the top */
- ctx.fillRect(hcx-hr,hcy-hr,hr*2,8.5*u);
- ctx.fillStyle='#d94f04';ctx.fillRect(hcx-hr,hcy-hr+8.5*u,hr*2,2.4*u);
- /* face */
- ctx.fillStyle='#ffe0bd';
- ctx.beginPath();ctx.ellipse(hcx+4*u,hcy+3*u,11.5*u,12.5*u,0,0,7);ctx.fill();
- /* blue-violet bob: fringe + side hair, jagged tips */
- ctx.fillStyle='#6f63c9';
- ctx.beginPath();
- ctx.moveTo(hcx-8*u,hcy-9*u);
- ctx.quadraticCurveTo(hcx+5*u,hcy-15*u,hcx+15*u,hcy-8*u);
- ctx.lineTo(hcx+13*u,hcy+1*u);ctx.lineTo(hcx+9*u,hcy-4*u);
- ctx.lineTo(hcx+6*u,hcy+1*u);ctx.lineTo(hcx+2*u,hcy-5*u);
- ctx.lineTo(hcx-2*u,hcy);ctx.lineTo(hcx-6*u,hcy-4*u);
- ctx.lineTo(hcx-8*u,hcy+4*u);ctx.closePath();ctx.fill();
- ctx.fillRect(hcx-9*u,hcy-8*u,5*u,19*u);
- ctx.fillStyle='#4a6fc9';ctx.fillRect(hcx-9*u,hcy+6*u,5*u,5*u);
- /* eye with lash, brow, blush, mouth */
- ctx.strokeStyle='#3a2a5e';ctx.lineWidth=1.7*u*DPR;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(hcx+5*u,hcy-2.5*u);
- ctx.quadraticCurveTo(hcx+9*u,hcy-4*u,hcx+13*u,hcy-2.5*u);ctx.stroke();
- ctx.fillStyle='#ffffff';
- ctx.beginPath();ctx.ellipse(hcx+9*u,hcy+2.5*u,3.4*u,4.2*u,0,0,7);ctx.fill();
- ctx.fillStyle='#b35c1e';
- ctx.beginPath();ctx.arc(hcx+10*u,hcy+2.8*u,2.2*u,0,7);ctx.fill();
- ctx.fillStyle='#20142a';
- ctx.beginPath();ctx.arc(hcx+10.4*u,hcy+2.8*u,1.15*u,0,7);ctx.fill();
- ctx.fillStyle='#ffffff';
- ctx.beginPath();ctx.arc(hcx+9.4*u,hcy+1.6*u,0.8*u,0,7);ctx.fill();
- ctx.strokeStyle='#20142a';ctx.lineWidth=1.5*u*DPR;
- ctx.beginPath();ctx.moveTo(hcx+5.6*u,hcy+0.4*u);
- ctx.quadraticCurveTo(hcx+9*u,hcy-1.6*u,hcx+12.8*u,hcy+0.2*u);
- ctx.lineTo(hcx+14.4*u,hcy-1.2*u);ctx.stroke();
- ctx.fillStyle='rgba(255,122,168,.55)';
- ctx.beginPath();ctx.ellipse(hcx+5*u,hcy+7.5*u,3.2*u,1.9*u,0,0,7);ctx.fill();
- ctx.strokeStyle='#c2506e';ctx.lineWidth=1.6*u*DPR;
- ctx.beginPath();ctx.moveTo(hcx+8*u,hcy+9.5*u);
- ctx.quadraticCurveTo(hcx+11*u,hcy+11*u,hcx+13.5*u,hcy+9.8*u);ctx.stroke();
- /* glass shine */
- ctx.fillStyle='rgba(184,233,255,.30)';
- ctx.beginPath();ctx.ellipse(hcx+11*u,hcy-6*u,6.5*u,10*u,0.5,0,7);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.75)';
- ctx.beginPath();ctx.ellipse(hcx+13.5*u,hcy-10*u,2.2*u,3.6*u,0.5,0,7);ctx.fill();
- ctx.restore();
- /* ear disc + chin bar of the helmet */
- ctx.fillStyle='#ffffff';
- ctx.beginPath();ctx.arc(hcx-15*u,hcy+2*u,6.4*u,0,7);ctx.fill();
- ctx.strokeStyle=INK2;ctx.lineWidth=1.5*u*DPR;ctx.stroke();
- ctx.fillStyle='#ff7a1a';
- ctx.beginPath();ctx.arc(hcx-15*u,hcy+2*u,3.6*u,0,7);ctx.fill();
- ctx.strokeStyle='#dfe9ff';ctx.lineWidth=4.5*u*DPR;ctx.lineCap='round';
- ctx.beginPath();ctx.arc(hcx,hcy,hr-2.4*u,0.25,1.65);ctx.stroke();
- ctx.restore()}
-function drawShipEnemy(e,t){
- const x=(e.x-ship.cam)*H,y=e.y*H,w=e.w*H,h=e.h*H;
- const flash=OPT.flash&&e.flash>0,def=ship.def;
- ctx.save();
- if(e.kind==='crawler'){
-  ctx.fillStyle=flash?'#ffffff':(e.guardian?'#7a1e3a':def.wall);
-  ctx.beginPath();ctx.ellipse(x+w/2,y+h*0.55,w/2,h*0.48,0,Math.PI,0);
-  ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=def.accent;ctx.lineWidth=2*DPR;ctx.stroke();
-  ctx.fillStyle='#ff3355';
-  ctx.beginPath();ctx.arc(x+w/2+(e.dir||1)*w*0.18,y+h*0.42,h*0.17,0,7);ctx.fill();
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath();ctx.arc(x+w/2+(e.dir||1)*w*0.18,y+h*0.42,h*0.07,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(10,10,18,.6)';ctx.lineWidth=1.8*DPR;
-  ctx.beginPath();ctx.moveTo(x+w*0.18,y+h*0.30);
-  ctx.lineTo(x+w*0.18,y+h*0.92);ctx.moveTo(x+w*0.82,y+h*0.30);
-  ctx.lineTo(x+w*0.82,y+h*0.92);ctx.stroke();
-  ctx.fillStyle='#14141f';ctx.fillRect(x+w*0.06,y+h*0.88,w*0.88,h*0.16);
-  ctx.fillStyle='#55637f';
-  for(let i=0;i<5;i++)ctx.fillRect(x+w*(0.12+i*0.17),y+h*0.92,w*0.09,h*0.08);
-  ctx.strokeStyle='#93a5c4';ctx.lineWidth=2*DPR;
-  ctx.beginPath();ctx.moveTo(x+w*0.30,y+h*0.16);
-  ctx.lineTo(x+w*0.22,y-h*0.22);ctx.stroke();
-  ctx.fillStyle=Math.sin(t*6+e.t)>0?'#ff3355':'#7a1e3a';
-  ctx.beginPath();ctx.arc(x+w*0.22,y-h*0.25,3*DPR,0,7);ctx.fill();
-  ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;ctx.lineCap='round';
-  for(let i=0;i<3;i++){const lx=x+w*(0.2+i*0.3);
-   const sw=Math.sin(t*10+i*2+e.t)*w*0.06;
-   ctx.beginPath();ctx.moveTo(lx,y+h*0.85);
-   ctx.lineTo(lx+sw,y+h*1.12);ctx.stroke()}
-  if(e.guardian){ctx.fillStyle='#ffd23f';ctx.textAlign='center';
-   ctx.font='bold '+Math.round(11*DPR)+'px ui-monospace,monospace';
-   ctx.fillText(def.guardian,x+w/2,y-8*DPR)}}
- else if(e.kind==='floater'){
-  ctx.fillStyle=flash?'#ffffff':def.wall;
-  ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,w/2,h*0.42,0,0,7);ctx.fill();
-  ctx.strokeStyle=def.accent;ctx.lineWidth=2.4*DPR;ctx.stroke();
-  ctx.fillStyle='rgba(139,233,255,.75)';
-  ctx.beginPath();ctx.ellipse(x+w/2,y+h*0.36,w*0.28,h*0.24,0,Math.PI,0);ctx.fill();
-  ctx.fillStyle='#ff3355';
-  ctx.beginPath();ctx.arc(x+w/2,y+h*0.58,h*0.14,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,210,63,.85)';
-  ctx.beginPath();ctx.ellipse(x+w/2,y+h*0.86,w*0.20,h*0.10,0,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(10,10,18,.55)';ctx.lineWidth=1.8*DPR;
-  ctx.beginPath();ctx.moveTo(x+w*0.14,y+h*0.52);
-  ctx.lineTo(x+w*0.86,y+h*0.52);ctx.stroke();
-  ctx.strokeStyle='rgba(139,233,255,.8)';ctx.lineWidth=2.4*DPR;
-  const rw=w*(0.62+Math.sin(t*18+e.t)*0.08);
-  ctx.beginPath();ctx.moveTo(x+w/2-rw,y+h*0.10);
-  ctx.lineTo(x+w/2+rw,y+h*0.10);ctx.stroke()}
- else{ /* turret: ceiling mount, armoured housing, barrel */
-  ctx.fillStyle='#26355e';ctx.fillRect(x+w*0.30,y-h*0.16,w*0.40,h*0.18);
-  ctx.strokeStyle='#14141f';ctx.lineWidth=2*DPR;
-  ctx.strokeRect(x+w*0.30,y-h*0.16,w*0.40,h*0.18);
-  ctx.fillStyle=flash?'#ffffff':def.wall;
-  ctx.fillRect(x+w*0.18,y,w*0.64,h*0.62);
-  ctx.strokeStyle=def.accent;ctx.lineWidth=2*DPR;
-  ctx.strokeRect(x+w*0.18,y,w*0.64,h*0.62);
-  ctx.fillStyle='#ff3355';
-  ctx.beginPath();ctx.arc(x+w/2,y+h*0.34,h*0.15,0,7);ctx.fill();
-  const p=ship.p,ang=Math.atan2((p.y+p.h/2)-(e.y+e.h),
-   (p.x+p.w/2)-(e.x+e.w/2));
-  ctx.strokeStyle='#55637f';ctx.lineWidth=7*DPR;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(x+w/2,y+h*0.62);
-  ctx.lineTo(x+w/2+Math.cos(ang)*w*0.38,y+h*0.62+Math.sin(ang)*w*0.38);
-  ctx.stroke();
-  ctx.strokeStyle='#ffd23f';ctx.lineWidth=4*DPR;
-  ctx.beginPath();
-  ctx.moveTo(x+w/2+Math.cos(ang)*w*0.34,y+h*0.62+Math.sin(ang)*w*0.34);
-  ctx.lineTo(x+w/2+Math.cos(ang)*w*0.58,y+h*0.62+Math.sin(ang)*w*0.58);
-  ctx.stroke();
-  ctx.fillStyle='#ff3355';
-  ctx.beginPath();ctx.arc(x+w/2+Math.cos(ang)*w*0.60,
-   y+h*0.62+Math.sin(ang)*w*0.60,2.6*DPR,0,7);ctx.fill()}
- ctx.restore()}
-function drawExploreDecor(t){
- /* themed back-wall panels: each ship/station shows what it
-    was — cargo hold, medbay, archive, lab tanks, sugar
-    cocoons, throne, the Heart behind glass */
- const def=ship.def,cam=ship.cam;
- const spots=[def.rooms[1][0],def.rooms[2][0]];
- for(let si=0;si<spots.length;si++){
-  const x=(spots[si]-cam)*H;if(x<-H*0.45||x>W+H*0.45)continue;
-  const pw=H*0.44,ph=H*0.27,px=x-pw/2,py=H*0.315;
-  ctx.fillStyle='rgba(5,3,20,.72)';
-  rr(px,py,pw,ph,10*DPR);ctx.fill();
-  ctx.strokeStyle=def.accent;ctx.globalAlpha=0.55;
-  ctx.lineWidth=2*DPR;ctx.stroke();ctx.globalAlpha=1;
-  ctx.save();rr(px,py,pw,ph,10*DPR);ctx.clip();
-  const cx=x,cy=py+ph*0.58,u=H/500;
-  ctx.lineCap='round';
-  const tank=(tx,th,col)=>{
-   ctx.fillStyle='rgba(139,233,255,.16)';
-   rr(tx-26*u,cy-th,52*u,th,12*u);ctx.fill();
-   ctx.strokeStyle='#8be9ff';ctx.lineWidth=2.4*DPR;ctx.stroke();
-   ctx.fillStyle=col;ctx.globalAlpha=0.75;
-   rr(tx-21*u,cy-th*0.62,42*u,th*0.58,9*u);ctx.fill();
-   ctx.globalAlpha=1;
-   ctx.fillStyle='#55637f';
-   ctx.fillRect(tx-13*u,cy-th-9*u,26*u,10*u);
-   ctx.fillRect(tx-24*u,cy-4*u,48*u,8*u);
-   ctx.strokeStyle='rgba(147,165,196,.9)';ctx.lineWidth=2.6*DPR;
-   ctx.beginPath();ctx.moveTo(tx,cy-th-9*u);
-   ctx.lineTo(tx,cy-th-22*u);ctx.stroke();
-   ctx.fillStyle='rgba(255,255,255,.8)';
-   for(let i=0;i<4;i++){const by=cy-((t*22+i*17+tx)%(th*0.55));
-    ctx.beginPath();ctx.arc(tx-12*u+(i%3)*12*u,by,2.6*u,0,7);ctx.fill()}
-   ctx.fillStyle='#fff3d6';ctx.beginPath();
-   ctx.arc(tx+17*u,cy-th+15*u,6.5*u,0,7);ctx.fill();
-   ctx.strokeStyle='#ff3355';ctx.lineWidth=1.8*DPR;
-   ctx.beginPath();ctx.moveTo(tx+17*u,cy-th+15*u);
-   ctx.lineTo(tx+21*u,cy-th+11*u);ctx.stroke()};
-  const plant=(tx,s)=>{
-   ctx.strokeStyle='#39ff88';ctx.lineWidth=3.4*DPR;
-   ctx.beginPath();ctx.moveTo(tx,cy+ph*0.30);
-   ctx.quadraticCurveTo(tx+8*u*s,cy,tx,cy-ph*0.28);ctx.stroke();
-   ctx.fillStyle='#39ff88';
-   for(let i=0;i<4;i++){const ly=cy-ph*0.05-i*ph*0.07;
-    ctx.beginPath();ctx.ellipse(tx+(i%2?13:-13)*u*s,ly,15*u,6*u,
-     (i%2?-0.6:0.6),0,7);ctx.fill()}};
-  switch(def.decor){
-   case 'cargo':
-    for(let i=0;i<3;i++)for(let j=0;j<2;j++){
-     const bx=px+pw*0.14+i*pw*0.26,by=cy-ph*0.05-j*ph*0.30;
-     ctx.fillStyle=['#4a3418','#223c63','#4e1e30'][(i+j+si)%3];
-     ctx.fillRect(bx,by,pw*0.23,ph*0.27);
-     ctx.strokeStyle='rgba(223,233,255,.5)';ctx.lineWidth=1.6*DPR;
-     for(let k=1;k<4;k++){ctx.beginPath();
-      ctx.moveTo(bx+pw*0.23*k/4,by+3*DPR);
-      ctx.lineTo(bx+pw*0.23*k/4,by+ph*0.27-3*DPR);ctx.stroke()}
-     ctx.fillStyle='rgba(255,210,63,.9)';
-     ctx.fillRect(bx+pw*0.075,by+ph*0.11,pw*0.08,3.4*DPR);
-     ctx.strokeStyle=def.accent2;ctx.lineWidth=2*DPR;
-     ctx.strokeRect(bx,by,pw*0.23,ph*0.27)}break;
-   case 'med':
-    ctx.fillStyle='#dfe9ff';
-    rr(px+pw*0.14,cy+ph*0.10,pw*0.72,ph*0.14,6*u);ctx.fill();
-    rr(px+pw*0.14,cy-ph*0.02,pw*0.20,ph*0.14,6*u);ctx.fill();
-    ctx.fillStyle='#ff3355';
-    ctx.fillRect(cx-7*u,cy-ph*0.34,14*u,44*u);
-    ctx.fillRect(cx-22*u,cy-ph*0.34+15*u,44*u,14*u);break;
-   case 'archive':
-    for(let r2=0;r2<3;r2++)for(let i=0;i<7;i++){
-     ctx.fillStyle=['#ff4fa3','#35b6ff','#ffd23f','#39ff88','#8b7bff'][(i+r2*2+si)%5];
-     ctx.globalAlpha=0.8;
-     ctx.fillRect(px+pw*0.13+i*pw*0.105,
-      cy-ph*0.36+r2*ph*0.27,pw*0.075,ph*0.23)}
-    ctx.globalAlpha=1;break;
-   case 'engine':case 'storm':{
-    ctx.strokeStyle=def.accent;ctx.lineWidth=6*DPR;
-    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.30,0,7);ctx.stroke();
-    ctx.strokeStyle=def.accent2;ctx.lineWidth=3*DPR;
-    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.20,t*1.4,t*1.4+4.4);ctx.stroke();
-    const pu=0.6+Math.sin(t*5+si)*0.4;
-    ctx.fillStyle=def.accent;ctx.globalAlpha=pu;
-    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.11,0,7);ctx.fill();
-    ctx.globalAlpha=1;
-    if(def.decor==='storm'){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2.6*DPR;
-     ctx.beginPath();let lx=cx-ph*0.3,ly=cy-ph*0.36;ctx.moveTo(lx,ly);
-     for(let i=0;i<5;i++){lx+=ph*0.12;ly+=(i%2?-1:1)*ph*0.07;
-      ctx.lineTo(lx,ly)}ctx.stroke()}}break;
-   case 'hydro':case 'lab':
-    tank(cx-pw*0.22,ph*0.72,def.decor==='lab'?'#35b6ff':'#19c8b9');
-    tank(cx+pw*0.22,ph*0.58,'#ff4fa3');
-    if(def.decor==='hydro')plant(cx,1);break;
-   case 'bridge':{
-    ctx.fillStyle='rgba(53,182,255,.18)';
-    rr(px+pw*0.16,py+ph*0.14,pw*0.68,ph*0.52,8*u);ctx.fill();
-    ctx.strokeStyle='#35b6ff';ctx.lineWidth=2.4*DPR;ctx.stroke();
-    ctx.strokeStyle='#ffd23f';
-    ctx.beginPath();ctx.arc(cx,cy-ph*0.10,ph*0.16,0,7);ctx.stroke();
-    for(let i=0;i<9;i++){const a=i/9*Math.PI*2;
-     ctx.fillStyle=i===si?'#ff3355':'#8be9ff';
-     ctx.beginPath();ctx.arc(cx+Math.cos(a)*ph*0.16,
-      cy-ph*0.10+Math.sin(a)*ph*0.16,3.4*u,0,7);ctx.fill()}
-    ctx.fillStyle='#26355e';
-    rr(px+pw*0.24,cy+ph*0.16,pw*0.52,ph*0.16,6*u);ctx.fill()}break;
-   case 'throne':{
-    ctx.fillStyle='#7a1e3a';
-    rr(cx-pw*0.11,cy-ph*0.42,pw*0.22,ph*0.62,10*u);ctx.fill();
-    ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;ctx.stroke();
-    ctx.fillStyle='#ffd23f';
-    ctx.beginPath();ctx.arc(cx,cy-ph*0.48,13*u,0,7);ctx.fill();
-    for(const sx of[-1,1]){ctx.fillStyle='rgba(255,47,179,.75)';
-     ctx.fillRect(cx+sx*pw*0.34-pw*0.05,py+ph*0.10,pw*0.10,ph*0.62);
-     ctx.fillStyle='#ffd23f';
-     ctx.beginPath();ctx.arc(cx+sx*pw*0.34,py+ph*0.30,8*u,0,7);ctx.fill()}}break;
-   case 'crystal':
-    for(let i=0;i<5;i++){const bx=px+pw*(0.2+i*0.15),
-      bh=ph*(0.34+((i*37)%10)/10*0.36);
-     ctx.fillStyle=i%2?def.accent:def.accent2;ctx.globalAlpha=0.8;
-     ctx.beginPath();ctx.moveTo(bx,cy+ph*0.30);
-     ctx.lineTo(bx+pw*0.045,cy+ph*0.30-bh);
-     ctx.lineTo(bx+pw*0.09,cy+ph*0.30);ctx.closePath();ctx.fill()}
-    ctx.globalAlpha=1;break;
-   case 'drill':{
-    ctx.strokeStyle='#e0a458';ctx.lineWidth=5*DPR;
-    ctx.beginPath();ctx.moveTo(cx-pw*0.2,cy+ph*0.32);
-    ctx.lineTo(cx,cy-ph*0.38);ctx.lineTo(cx+pw*0.2,cy+ph*0.32);ctx.stroke();
-    ctx.fillStyle='#8a5a24';
-    ctx.beginPath();ctx.moveTo(cx-16*u,cy-ph*0.05);
-    ctx.lineTo(cx+16*u,cy-ph*0.05);ctx.lineTo(cx,cy+ph*0.34);
-    ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#ffd23f';ctx.lineWidth=2.4*DPR;
-    for(let i=0;i<3;i++){ctx.beginPath();
-     ctx.moveTo(cx-14*u+i*3*u,cy+ph*0.02+i*ph*0.09);
-     ctx.lineTo(cx+14*u-i*3*u,cy+ph*0.02+i*ph*0.09);ctx.stroke()}}break;
-   case 'eggs':
-    for(let i=0;i<4;i++){const ex=px+pw*(0.22+i*0.19),
-      ey=cy+ph*0.18,pu=1+Math.sin(t*2.6+i*1.7)*0.05;
-     ctx.fillStyle='rgba(255,122,200,.55)';
-     ctx.beginPath();ctx.ellipse(ex,ey,pw*0.075*pu,ph*0.24*pu,0,0,7);
-     ctx.fill();
-     ctx.strokeStyle=def.accent;ctx.lineWidth=2.2*DPR;ctx.stroke();
-     ctx.fillStyle='rgba(58,20,80,.85)';
-     ctx.beginPath();ctx.ellipse(ex,ey-ph*0.03,pw*0.032,ph*0.11,
-      Math.sin(t*1.8+i)*0.3,0,7);ctx.fill()}break;
-   case 'heart':{
-    const pu=1+Math.sin(t*3.4)*0.07;
-    ctx.fillStyle='rgba(255,51,85,.28)';
-    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.36*pu,0,7);ctx.fill();
-    ctx.fillStyle='#ff3355';
-    ctx.beginPath();
-    ctx.moveTo(cx,cy+ph*0.24*pu);
-    ctx.bezierCurveTo(cx-pw*0.30,cy-ph*0.02,cx-pw*0.16,cy-ph*0.40,
-     cx,cy-ph*0.16);
-    ctx.bezierCurveTo(cx+pw*0.16,cy-ph*0.40,cx+pw*0.30,cy-ph*0.02,
-     cx,cy+ph*0.24*pu);ctx.fill();
-    ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;
-    ctx.beginPath();ctx.arc(cx,cy-ph*0.05,ph*0.34,0,7);ctx.stroke()}break;
-   default:
-    tank(cx,ph*0.66,def.accent)}
-  ctx.restore()}}
-/* ===== Another World exploration rendering =====
+ const spaced=banner.txt.split('').join(' ');
+ let fs=Math.min(19,W*0.026);
+ ctx.font='600 '+Math.round(fs)+'px ui-monospace,monospace';
+ while(fs>10&&ctx.measureText(spaced).width>W*0.94){fs-=1;
+  ctx.font='600 '+Math.round(fs)+'px ui-monospace,monospace'}
+ ctx.fillStyle='#e8ecf4';
+ ctx.shadowColor='#000';ctx.shadowBlur=5*DPR;
+ ctx.fillText(spaced,W/2,H*0.135);
+ ctx.shadowBlur=0;ctx.globalAlpha=1}
+/* ===== Exploration rendering =====
    Flat-shaded polygons, a muted palette with one accent,
-   letterbox bars, foreground silhouettes sliding past, dust
-   and grain — Chahi's rotoscoped stillness instead of the
-   arcade pixel interior. Alice is bigger here, her gun
-   lowered, and the ship is mostly empty: the scenery and
-   the traces carry the story. */
+   letterbox bars, foreground silhouettes, dust and grain —
+   Another World stillness, Dead Space bulkheads and RIG
+   lights, Alien: Isolation darkness: only the compartment
+   Alice stands in is lit, by failing emergency light and the
+   lamp on her suit. She is small against the ship, her gun
+   lowered, and the traces carry the story. */
 function awPoly(pts,col){
  ctx.fillStyle=col;ctx.beginPath();
  ctx.moveTo(pts[0][0],pts[0][1]);
@@ -6525,117 +6032,483 @@ function awProp(decor,x,baseY,u,col,accent){
   awPoly([[-72*u,0],[-72*u,-64*u],[72*u,-64*u],[72*u,0]],col);
   ctx.fillStyle=accent;ctx.fillRect(-72*u,-68*u,144*u,4*u)}
  ctx.restore()}
+function awIK(hx,hy,fx,fy,l1,l2,bend){
+ /* two-bone IK: knee/elbow toward bend (+1 forward) */
+ let dx=fx-hx,dy=fy-hy,d=Math.hypot(dx,dy)||1;
+ const maxD=(l1+l2)*0.999;
+ if(d>maxD){dx*=maxD/d;dy*=maxD/d;d=maxD;fx=hx+dx;fy=hy+dy}
+ const a=(l1*l1-l2*l2+d*d)/(2*d);
+ const h=Math.sqrt(Math.max(0,l1*l1-a*a));
+ const mx=hx+dx/d*a,my=hy+dy/d*a;
+ return[mx-dy/d*h*bend,my+dx/d*h*bend,fx,fy]}
 function drawShipLisaAW(t){
  const p=ship.p;
  if(p.inv>0&&Math.floor(t*11)%2)return;
- const x=(p.x+p.w/2-ship.cam)*H,y=(p.y+p.h)*H,u=H/560;
- const run=p.ground&&Math.abs(p.vx)>0.05;
+ const x=(p.x+p.w/2-ship.cam)*H,y=(p.y+p.h)*H,u=H/820;
+ const spd=Math.abs(p.vx);
+ const run=p.ground&&spd>0.04&&!p.crouch;
  const air=!p.ground&&!p.climb;
- const ph=p.anim;
+ const ph=p.anim,speedFrac=Math.min(1,spd/0.30);
  /* soft shadow on the deck below her */
- ctx.fillStyle='rgba(0,0,0,.42)';
- ctx.beginPath();ctx.ellipse(x,y+3*u,26*u,5*u,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.45)';
+ ctx.beginPath();ctx.ellipse(x,y+3*u,(run?20:16)*u,4.4*u,0,0,7);ctx.fill();
  ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);
- const bob=run?Math.abs(Math.sin(ph))*3*u:
-  p.ground&&!p.climb?Math.sin(t*1.7)*1.1*u:0;
- ctx.translate(0,-bob);
- const crouch=p.crouch?16*u:0;
- const hipY=-52*u+crouch,shoY=-88*u+crouch*0.8;
- const SUIT='#c75b21',SUITD='#9c4416',CLOTH='#e6dfd0',DARK='#232936';
- /* legs: rotoscope walk, climb, crouch, fall */
- let f1,f2,k1,k2;
+ const SUIT='#c75b21',SUITD='#8f3d12',CLOTH='#e6dfd0',DARK='#232936';
+ /* proportions: long legs, small helmet — a girl in a suit,
+    dwarfed by the bulkheads, not a mascot on half the screen */
+ const crouch=p.crouch?18*u:0;
+ const bob=run?Math.sin(ph*2)*1.7*u:
+  p.ground&&!p.climb?Math.sin(t*1.6)*0.8*u:0;
+ const hipY=-64*u+crouch+bob,shoY=-100*u+crouch*0.82+bob*0.7;
+ const lean=(run?3+speedFrac*6:p.pushing>0?11:p.climb?2:1)*u;
+ /* --- legs --- */
+ const A=(p.stride||0.04)*820*u; /* half-stride, in draw units */
+ const gait=c=>{c=((c%1)+1)%1;
+  if(c<0.58){const s=c/0.58; /* stance: flat, deck-speed */
+   return[A*(1-2*s),-Math.max(0,s-0.85)/0.15*3.5*u]}
+  const s=(c-0.58)/0.42; /* swing: lift, knee leads, heel strike */
+  return[A*(-1+2*(s*s*(3-2*s))),
+   -Math.sin(s*Math.PI)*(9+9*speedFrac)*u]};
+ let f1,f2;
  if(p.climb){
   const s=Math.sin(ph);
-  f1=[-8*u,-8*u-Math.max(0,s)*16*u];k1=[-13*u,-30*u];
-  f2=[9*u,-8*u-Math.max(0,-s)*16*u];k2=[13*u,-30*u]}
- else if(p.crouch){f1=[-16*u,-2*u];k1=[2*u,-24*u];
-  f2=[17*u,-2*u];k2=[18*u,-26*u]}
- else if(run){
-  const s1=Math.sin(ph),s2=Math.sin(ph+Math.PI);
-  f1=[s1*24*u,-2*u-Math.max(0,Math.cos(ph))*11*u];
-  k1=[s1*11*u+6*u,-28*u];
-  f2=[s2*24*u,-2*u-Math.max(0,-Math.cos(ph))*11*u];
-  k2=[s2*11*u+6*u,-28*u]}
+  f1=[-7*u,-6*u-Math.max(0,s)*15*u];
+  f2=[8*u,-6*u-Math.max(0,-s)*15*u]}
+ else if(p.crouch){f1=[-15*u,-2*u];f2=[16*u,-2*u]}
+ else if(run){f1=gait(ph/TAU);f2=gait(ph/TAU+0.5);
+  f1[1]-=2*u;f2[1]-=2*u}
  else if(air){
   const rise=p.vy<0;
-  f1=[-13*u,rise?-18*u:-6*u];k1=[2*u,-32*u];
-  f2=[16*u,rise?-10*u:-22*u];k2=[14*u,-34*u]}
- else{f1=[-10*u,-2*u];k1=[-6*u,-28*u];
-  f2=[11*u,-2*u];k2=[8*u,-28*u]}
- awLimb(-3*u,hipY,k1[0],k1[1],13*u,SUITD);
- awLimb(k1[0],k1[1],f1[0],f1[1],11*u,SUITD);
- awLimb(4*u,hipY,k2[0],k2[1],13*u,SUIT);
- awLimb(k2[0],k2[1],f2[0],f2[1],11*u,SUIT);
- for(const f of[f1,f2]) /* boots */
-  awPoly([[f[0]-7*u,f[1]-6*u],[f[0]+11*u,f[1]-6*u],
-   [f[0]+13*u,f[1]],[f[0]-7*u,f[1]]],CLOTH);
- /* backpack, flat tank with one stripe */
- awPoly([[-24*u,shoY+4*u],[-13*u,shoY],[-12*u,hipY+6*u],
-  [-23*u,hipY+10*u]],CLOTH);
- ctx.fillStyle=SUIT;ctx.fillRect(-22*u,shoY+10*u,5*u,30*u);
- /* torso: one leaning polygon, chest panel */
- const lean=run?5*u:p.climb?2*u:1*u;
- awPoly([[-11*u,hipY+4*u],[-9*u+lean,shoY],[13*u+lean,shoY+3*u],
-  [12*u,hipY+4*u]],SUIT);
- awPoly([[-4*u+lean,shoY+6*u],[11*u+lean,shoY+8*u],
-  [10*u,hipY-8*u],[-3*u,hipY-8*u]],CLOTH);
- ctx.fillStyle=DARK;ctx.fillRect(-11*u,hipY-2*u,24*u,6*u);
- /* arms + gun: lowered while she looks around, raised
-    only while firing — the Another World tell */
+  f1=[-11*u,rise?-20*u:-8*u];f2=[13*u,rise?-12*u:-24*u]}
+ else{const sway=Math.sin(t*0.9)*1.2*u;
+  f1=[-9*u+sway,-2*u];f2=[10*u+sway,-2*u]}
+ const leg=(hx,f,col)=>{
+  const k=awIK(hx,hipY,f[0],f[1],34*u,34*u,1);
+  awLimb(hx,hipY,k[0],k[1],11.5*u,col);
+  awLimb(k[0],k[1],k[2],k[3],9.5*u,col);
+  /* knee pad */
+  ctx.fillStyle=DARK;ctx.beginPath();
+  ctx.arc(k[0]+2*u,k[1],4.6*u,0,7);ctx.fill();
+  /* boot: toe forward, heel block */
+  awPoly([[k[2]-6*u,k[3]-7*u],[k[2]+4*u,k[3]-7*u],
+   [k[2]+11*u,k[3]-2.5*u],[k[2]+11*u,k[3]],[k[2]-6*u,k[3]]],CLOTH);
+  ctx.fillStyle=SUIT;ctx.fillRect(k[2]-6*u,k[3]-7*u,4*u,7*u)};
+ leg(-3*u,f1,SUITD);
+ leg(4*u,f2,SUIT);
+ /* backpack with Dead Space RIG spine lights */
+ awPoly([[-21*u+lean*0.4,shoY+3*u],[-11*u+lean*0.4,shoY],
+  [-10*u,hipY+5*u],[-20*u,hipY+9*u]],CLOTH);
+ ctx.fillStyle=SUIT;ctx.fillRect(-20*u+lean*0.4,shoY+9*u,4.4*u,26*u);
+ const hpFrac=P?Math.max(0,Math.min(1,P.hp/(P.suit?P.suitMax:P.maxhp))):1;
+ for(let i=0;i<5;i++){
+  ctx.fillStyle=i/5<hpFrac?'rgba(110,235,190,.95)':'rgba(90,40,40,.8)';
+  ctx.fillRect(-15.5*u+lean*0.4,shoY+(8+i*6.4)*u,3.2*u,4.2*u)}
+ /* torso: leaning polygon, chest panel, hose, belt */
+ awPoly([[-10*u,hipY+4*u],[-8*u+lean,shoY],[12*u+lean,shoY+3*u],
+  [11*u,hipY+4*u]],SUIT);
+ awPoly([[-3*u+lean,shoY+6*u],[10*u+lean,shoY+8*u],
+  [9*u,hipY-7*u],[-2*u,hipY-7*u]],CLOTH);
+ ctx.strokeStyle='rgba(35,41,54,.85)';ctx.lineWidth=3.4*u;
+ ctx.beginPath();ctx.moveTo(-12*u+lean*0.5,shoY+14*u);
+ ctx.quadraticCurveTo(-2*u+lean,shoY+30*u,4*u+lean,shoY+22*u);ctx.stroke();
+ ctx.fillStyle=DARK;ctx.fillRect(-10*u,hipY-3*u,22*u,5.5*u);
+ ctx.fillStyle=SUITD;ctx.fillRect(6*u,hipY-2*u,6*u,8*u); /* pouch */
+ ctx.fillStyle='rgba(127,212,232,.9)';
+ ctx.fillRect(2*u+lean,shoY+12*u,5*u,3*u); /* chest light */
+ /* --- arms + gun --- */
  const firing=p.fireHeld||p.muzzleT>0;
+ const arm=(sx,sy,hx,hy,col)=>{
+  const e=awIK(sx,sy,hx,hy,21*u,21*u,-1);
+  awLimb(sx,sy,e[0],e[1],9*u,col);
+  awLimb(e[0],e[1],e[2],e[3],8*u,col);
+  ctx.fillStyle=DARK;ctx.beginPath();
+  ctx.arc(e[2],e[3],4.2*u,0,7);ctx.fill()}; /* glove */
+ const gun=(hx,hy,ang)=>{
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(ang);
+  awPoly([[-6*u,-4.4*u],[27*u,-3.4*u],[31*u,0],[27*u,4.4*u],
+   [-6*u,5.4*u]],DARK);
+  ctx.fillStyle='#7fd4e8';ctx.fillRect(7*u,-2*u,11*u,4*u);
+  ctx.fillStyle=SUIT;ctx.fillRect(-2*u,3*u,7*u,6*u); /* grip */
+  if(p.muzzleT>0)
+   awPoly([[31*u,-6*u],[50*u,0],[31*u,6*u]],'rgba(255,230,160,.95)');
+  ctx.restore()};
  if(p.climb){
   const s=Math.sin(ph);
-  awLimb(-4*u,shoY+6*u,-14*u,shoY-16*u-Math.max(0,s)*12*u,10*u,SUITD);
-  awLimb(8*u,shoY+6*u,15*u,shoY-16*u-Math.max(0,-s)*12*u,10*u,SUIT);
-  /* gun slung on her back */
-  awPoly([[-26*u,shoY+16*u],[-16*u,shoY+10*u],[-8*u,hipY-2*u],
-   [-17*u,hipY+4*u]],DARK)}
+  arm(-4*u+lean,shoY+6*u,-13*u,shoY-18*u-Math.max(0,s)*13*u,SUITD);
+  arm(8*u+lean,shoY+6*u,14*u,shoY-18*u-Math.max(0,-s)*13*u,SUIT);
+  gun(-16*u,hipY-6*u,2.5)} /* slung on her back */
  else if(firing){
-  const aim=p.aim,hx=(10+Math.cos(aim)*24)*u,
-   hy=shoY+8*u+Math.sin(aim)*24*u;
-  awLimb(6*u+lean,shoY+8*u,hx,hy,10*u,SUIT);
-  awLimb(-4*u,shoY+8*u,hx+Math.cos(aim)*14*u,
-   hy+Math.sin(aim)*14*u+4*u,9*u,SUITD);
-  ctx.save();ctx.translate(hx,hy);ctx.rotate(aim);
-  awPoly([[-6*u,-5*u],[30*u,-4*u],[34*u,0],[30*u,5*u],[-6*u,6*u]],DARK);
-  ctx.fillStyle='#7fd4e8';ctx.fillRect(8*u,-2.4*u,12*u,4.8*u);
-  if(p.muzzleT>0){ctx.fillStyle='rgba(255,230,160,.95)';
-   awPoly([[34*u,-6*u],[52*u,0],[34*u,6*u]],'rgba(255,230,160,.95)')}
-  ctx.restore()}
+  const aim=p.aim,hx=(10+Math.cos(aim)*22)*u+lean,
+   hy=shoY+9*u+Math.sin(aim)*22*u;
+  arm(-4*u+lean,shoY+8*u,hx+Math.cos(aim)*13*u,
+   hy+Math.sin(aim)*13*u+4*u,SUITD);
+  arm(7*u+lean,shoY+8*u,hx,hy,SUIT);
+  gun(hx,hy,aim)}
+ else if(p.pushing>0){
+  arm(-4*u+lean,shoY+8*u,24*u,hipY-16*u,SUITD);
+  arm(7*u+lean,shoY+8*u,27*u,hipY-8*u,SUIT);
+  gun(2*u,hipY+10*u,1.3)}
  else{
-  const swing=run?Math.sin(ph)*9*u:0;
-  awLimb(-4*u,shoY+8*u,-12*u-swing*0.6,hipY+8*u,10*u,SUITD);
-  const hx=15*u+swing*0.5,hy=hipY+12*u;
-  awLimb(8*u+lean,shoY+8*u,hx,hy,10*u,SUIT);
-  /* blaster pointing at the deck */
-  ctx.save();ctx.translate(hx,hy);ctx.rotate(1.15);
-  awPoly([[-5*u,-4*u],[26*u,-3*u],[29*u,0],[26*u,4*u],[-5*u,5*u]],DARK);
-  ctx.fillStyle='rgba(127,212,232,.7)';ctx.fillRect(7*u,-1.8*u,10*u,3.6*u);
-  ctx.restore()}
- /* helmet: pale shell, dark visor, a hint of the girl */
- const hcx=4*u+lean,hcy=shoY-17*u,hr=19*u;
+  /* back arm swings against its leg; gun hand rides low */
+  const swing=run?Math.sin(ph)*A*0.52:Math.sin(t*1.6)*1.6*u;
+  arm(-4*u+lean,shoY+8*u,-11*u+swing,hipY+9*u,SUITD);
+  const hx=14*u+lean-swing*0.35,hy=hipY+11*u;
+  arm(7*u+lean,shoY+8*u,hx,hy,SUIT);
+  gun(hx,hy,1.12+(run?Math.sin(ph)*0.08:0))}
+ /* helmet: pale shell, orange cap, dark visor, the girl inside */
+ const hcx=4*u+lean*1.15,hcy=shoY-15*u,hr=15.5*u;
  ctx.fillStyle=CLOTH;ctx.beginPath();ctx.arc(hcx,hcy,hr,0,7);ctx.fill();
  ctx.fillStyle=SUIT;ctx.beginPath();
- ctx.arc(hcx,hcy,hr,Math.PI*1.05,Math.PI*1.85);ctx.lineTo(hcx,hcy);
+ ctx.arc(hcx,hcy,hr,Math.PI*1.02,Math.PI*1.82);ctx.lineTo(hcx,hcy);
  ctx.closePath();ctx.fill();
- awPoly([[hcx+2*u,hcy-13*u],[hcx+16*u,hcy-8*u],[hcx+17*u,hcy+7*u],
-  [hcx+4*u,hcy+13*u],[hcx-2*u,hcy+4*u]],'#1b2436');
+ ctx.fillStyle=SUITD;ctx.beginPath(); /* ear disc */
+ ctx.arc(hcx-9*u,hcy+3*u,4.4*u,0,7);ctx.fill();
+ awPoly([[hcx+1*u,hcy-11*u],[hcx+13*u,hcy-7*u],[hcx+14*u,hcy+6*u],
+  [hcx+3*u,hcy+11*u],[hcx-2*u,hcy+3*u]],'#141c2c');
  ctx.fillStyle='#e8c39a';ctx.beginPath();
- ctx.ellipse(hcx+8*u,hcy+2*u,6*u,8*u,0,0,7);ctx.fill();
- ctx.fillStyle='#5a54a8';awPoly([[hcx+1*u,hcy-9*u],[hcx+13*u,hcy-10*u],
-  [hcx+14*u,hcy-1*u],[hcx+8*u,hcy-5*u],[hcx+3*u,hcy]],'#5a54a8');
- ctx.fillStyle='rgba(190,225,245,.35)';ctx.beginPath();
- ctx.ellipse(hcx+12*u,hcy-6*u,4*u,8*u,0.5,0,7);ctx.fill();
+ ctx.ellipse(hcx+6.5*u,hcy+2*u,5*u,6.8*u,0,0,7);ctx.fill();
+ awPoly([[hcx,hcy-8*u],[hcx+11*u,hcy-8.6*u],[hcx+12*u,hcy-1*u],
+  [hcx+6*u,hcy-4.4*u],[hcx+1.6*u,hcy]],'#5a54a8'); /* violet bob */
+ ctx.fillStyle='#24102e';ctx.beginPath();
+ ctx.arc(hcx+9.4*u,hcy+1.4*u,1.15*u,0,7);ctx.fill(); /* eye */
+ ctx.fillStyle='rgba(190,225,245,.38)';ctx.beginPath();
+ ctx.ellipse(hcx+10*u,hcy-5*u,3*u,6.4*u,0.5,0,7);ctx.fill();
+ /* suit lamp on the helmet rim — the light she carries */
+ ctx.fillStyle='#fff6d8';ctx.beginPath();
+ ctx.arc(hcx+13.5*u,hcy-6*u,2.5*u,0,7);ctx.fill();
  ctx.restore()}
+function awHash(n){const v=Math.sin(n*127.1+311.7)*43758.5453;
+ return v-Math.floor(v)}
+/* Interior dressing, compartment by compartment: panel seams
+   and rivets, ceiling pipes and cable trays, vents, portholes,
+   dead screens, stencils, lockers, bunks, tanks, debris,
+   glaze drips — the ship remembers being lived in. Everything
+   is seeded from the hull, so each ship/station differs and
+   nothing shimmers between frames. */
+function awInterior(t,X,Y,u,def){
+ const seed=(def.hull||1)*17+(ship.kind==='base'?101:7);
+ const edge='rgba(190,205,225,.34)',dark='rgba(9,12,20,.88)';
+ const comps=ship.comps||ship.roomsAW;
+ comps.forEach((c,ci)=>{
+  const x0=X(c.x0),x1=X(c.x1),w=x1-x0;
+  if(x1<-40||x0>W+40)return;
+  const h1=awHash(seed+ci*3.1),h2=awHash(seed+ci*7.7),
+   h3=awHash(seed+ci*13.3);
+  /* wall panels: alternating shade, seams, rivets, rails */
+  const pw=0.29*H;
+  for(let px=x0-((c.x0/0.29)%1)*pw,i=0;px<x1;px+=pw,i++){
+   ctx.fillStyle=(i+ci)%2?'rgba(255,255,255,.028)':'rgba(0,0,0,.14)';
+   ctx.fillRect(Math.max(px,x0),Y(0.10),
+    Math.min(px+pw,x1)-Math.max(px,x0),Y(0.82)-Y(0.10));
+   ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(px,Y(0.10),2.2*u,Y(0.72));
+   ctx.fillStyle=edge;
+   for(const ry of[0.16,0.48,0.80]){
+    ctx.beginPath();ctx.arc(px+7*u,Y(ry),1.7*u,0,7);ctx.fill()}}
+  ctx.fillStyle='rgba(0,0,0,.42)';
+  ctx.fillRect(x0,Y(0.285),w,3*u);ctx.fillRect(x0,Y(0.625),w,3*u);
+  ctx.fillStyle=edge;ctx.fillRect(x0,Y(0.285),w,1.1*u);
+  /* ceiling: beams, cable tray, twin pipes with flanges */
+  ctx.fillStyle=dark;ctx.fillRect(x0,Y(0.055),w,Y(0.115)-Y(0.055));
+  ctx.fillStyle=edge;ctx.fillRect(x0,Y(0.115),w,1.6*u);
+  for(let bx=x0+0.22*H;bx<x1;bx+=0.44*H){
+   ctx.fillStyle='rgba(16,21,34,.95)';
+   ctx.fillRect(bx,Y(0.055),13*u,Y(0.155)-Y(0.055));
+   ctx.fillStyle=edge;ctx.fillRect(bx,Y(0.155),13*u,1.6*u)}
+  for(const[py,pr,pc]of[[0.168,5.5,'#2b3549'],[0.198,4,'#232c40']]){
+   ctx.fillStyle=pc;ctx.fillRect(x0,Y(py)-pr*u,w,pr*2*u);
+   ctx.fillStyle='rgba(220,232,248,.30)';
+   ctx.fillRect(x0,Y(py)-pr*u,w,1.8*u);
+   ctx.fillStyle=dark;
+   for(let fx=x0+0.3*H;fx<x1;fx+=0.46*H)
+    ctx.fillRect(fx,Y(py)-pr*1.35*u,5*u,pr*2.7*u)}
+  /* valve wheel on the fat pipe */
+  {const vx=x0+w*(0.24+h1*0.5),vy=Y(0.205);
+   ctx.strokeStyle='#a83a2e';ctx.lineWidth=3*u;
+   ctx.beginPath();ctx.arc(vx,vy,10*u,0,7);ctx.stroke();
+   ctx.beginPath();
+   for(let i=0;i<3;i++){const a=i*Math.PI/3+0.4;
+    ctx.moveTo(vx-Math.cos(a)*10*u,vy-Math.sin(a)*10*u);
+    ctx.lineTo(vx+Math.cos(a)*10*u,vy+Math.sin(a)*10*u)}ctx.stroke();
+   ctx.fillStyle=dark;ctx.fillRect(vx-2.4*u,Y(0.168),4.8*u,vy-Y(0.168))}
+  /* hanging cable, swaying almost imperceptibly */
+  {const cx0=x0+w*(0.12+h2*0.3),cx1=cx0+w*0.34,
+    sway=Math.sin(t*0.7+ci*2.1)*3*u;
+   ctx.strokeStyle='rgba(6,8,14,.9)';ctx.lineWidth=3.4*u;
+   ctx.beginPath();ctx.moveTo(cx0,Y(0.12));
+   ctx.quadraticCurveTo((cx0+cx1)/2+sway,Y(0.30),cx1,Y(0.12));
+   ctx.stroke();
+   ctx.strokeStyle='rgba(190,205,225,.22)';ctx.lineWidth=1.2*u;
+   ctx.beginPath();ctx.moveTo(cx0,Y(0.12)-1.6*u);
+   ctx.quadraticCurveTo((cx0+cx1)/2+sway,Y(0.30)-1.6*u,cx1,Y(0.12)-1.6*u);
+   ctx.stroke()}
+  /* vent grille with slats */
+  {const vx=x0+w*(0.62+h3*0.22),vy=Y(0.225);
+   ctx.fillStyle=dark;ctx.fillRect(vx,vy,58*u,34*u);
+   ctx.strokeStyle=edge;ctx.lineWidth=1.6*u;
+   ctx.strokeRect(vx,vy,58*u,34*u);
+   ctx.fillStyle='rgba(150,168,195,.5)';
+   for(let i=0;i<4;i++)ctx.fillRect(vx+5*u,vy+(5+i*7.4)*u,48*u,2.6*u)}
+  /* porthole: stars and a limb of planet, or planetoid rock */
+  {const px=x0+w*(0.30+h2*0.42),py=Y(0.375),pr=H*0.052;
+   ctx.fillStyle='#05070e';ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.fill();
+   ctx.save();ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.clip();
+   if(ship.kind==='base'){
+    const gg=ctx.createLinearGradient(0,py-pr,0,py+pr);
+    gg.addColorStop(0,'#1c2438');gg.addColorStop(0.62,'#3a2c22');
+    gg.addColorStop(1,'#17100b');ctx.fillStyle=gg;
+    ctx.fillRect(px-pr,py-pr,pr*2,pr*2);
+    awPoly([[px-pr,py+pr*0.55],[px-pr*0.3,py+pr*0.18],
+     [px+pr*0.35,py+pr*0.42],[px+pr,py+pr*0.25],
+     [px+pr,py+pr],[px-pr,py+pr]],'rgba(10,7,5,.85)')}
+   else{
+    for(let i=0;i<14;i++){const sx=px+(awHash(seed+ci+i)-0.5)*pr*1.8,
+      sy=py+(awHash(seed+ci*3+i*7)-0.5)*pr*1.8;
+     ctx.fillStyle='rgba(225,238,255,.85)';
+     ctx.fillRect(sx,sy,1.8*u,1.8*u)}
+    ctx.fillStyle=def.accent;ctx.globalAlpha=0.55;
+    ctx.beginPath();ctx.arc(px+pr*0.95,py+pr*1.05,pr*0.92,0,7);ctx.fill();
+    ctx.globalAlpha=1}
+   ctx.restore();
+   ctx.strokeStyle='rgba(170,188,214,.8)';ctx.lineWidth=4.4*u;
+   ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.stroke();
+   ctx.fillStyle=edge;
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;
+    ctx.beginPath();ctx.arc(px+Math.cos(a)*(pr+5*u),
+     py+Math.sin(a)*(pr+5*u),1.9*u,0,7);ctx.fill()}
+   /* frost creeping from the frame */
+   ctx.fillStyle='rgba(205,228,245,.16)';
+   ctx.beginPath();ctx.ellipse(px-pr*0.55,py+pr*0.72,pr*0.5,pr*0.24,
+    0.5,0,7);ctx.fill()}
+  /* dead wall screen: graph frozen mid-sentence */
+  {const sx=x0+w*(0.08+h1*0.2),sy=Y(0.655);
+   ctx.fillStyle=dark;ctx.fillRect(sx-3*u,sy-3*u,74*u,50*u);
+   ctx.fillStyle='rgba(16,34,44,.92)';ctx.fillRect(sx,sy,68*u,44*u);
+   ctx.strokeStyle=def.accent;ctx.globalAlpha=0.75;ctx.lineWidth=2*u;
+   ctx.beginPath();
+   for(let i=0;i<=8;i++){const gx=sx+5*u+i*7.2*u,
+     gy=sy+34*u-awHash(seed+ci*5+i)*26*u;
+    i?ctx.lineTo(gx,gy):ctx.moveTo(gx,gy)}ctx.stroke();
+   ctx.globalAlpha=1;ctx.fillStyle='rgba(190,225,245,.5)';
+   for(let i=0;i<3;i++)ctx.fillRect(sx+5*u,sy+(5+i*6)*u,(26-i*6)*u,2.4*u);
+   if(Math.sin(t*2.2+ci*3)>0.55){
+    ctx.fillStyle='rgba(255,120,120,.9)';
+    ctx.fillRect(sx+56*u,sy+5*u,7*u,7*u)}}
+  /* stencil code, direction arrow, worn warning sign */
+  ctx.fillStyle='rgba(226,232,242,.30)';ctx.textAlign='left';
+  ctx.font='700 '+Math.round(H*0.052)+'px ui-monospace,monospace';
+  ctx.fillText(c.code||'',x0+16*u,Y(0.505));
+  ctx.font='600 '+Math.round(10.5*DPR)+'px ui-monospace,monospace';
+  ctx.fillStyle='rgba(226,232,242,.42)';
+  ctx.fillText((c.label||'').split('').join(' '),x0+18*u,Y(0.535));
+  {const wx=x0+w*(0.78+h2*0.12),wy=Y(0.68);
+   ctx.save();ctx.translate(wx,wy);ctx.rotate((h3-0.5)*0.07);
+   ctx.fillStyle='rgba(232,200,106,.78)';
+   awPoly([[0,-15*u],[14*u,11*u],[-14*u,11*u]],'rgba(232,200,106,.78)');
+   ctx.fillStyle='#14100a';ctx.textAlign='center';
+   ctx.font='700 '+Math.round(15*u)+'px ui-monospace,monospace';
+   ctx.fillText('!',0,8*u);ctx.restore()}
+  /* extinguisher + junction box with a patient LED */
+  {const ex=x0+w*(0.90-h1*0.1),ey=Y(0.86);
+   ctx.fillStyle='#8f2a22';rr(ex-6*u,ey-34*u,12*u,34*u,5*u);ctx.fill();
+   ctx.fillStyle=dark;ctx.fillRect(ex-2*u,ey-41*u,4*u,8*u);
+   ctx.fillStyle='rgba(240,240,235,.8)';
+   ctx.fillRect(ex-4*u,ey-26*u,8*u,9*u);
+   const jx=x0+w*0.045,jy=Y(0.70);
+   ctx.fillStyle='#1d2536';ctx.fillRect(jx,jy,26*u,36*u);
+   ctx.strokeStyle=edge;ctx.lineWidth=1.4*u;ctx.strokeRect(jx,jy,26*u,36*u);
+   ctx.fillStyle=Math.sin(t*1.4+ci*2.4)>0?'#7fe0aa':'rgba(127,224,170,.25)';
+   ctx.beginPath();ctx.arc(jx+8*u,jy+9*u,2.6*u,0,7);ctx.fill();
+   ctx.fillStyle='rgba(255,180,90,.8)';
+   ctx.beginPath();ctx.arc(jx+18*u,jy+9*u,2.6*u,0,7);ctx.fill()}
+  /* furniture of a lived-in hull, seeded per compartment */
+  const fy=Y(0.86),fx=x0+w*(0.16+h3*0.14);
+  const sil='rgba(26,34,52,.94)';
+  const kindF=ci===2?'lockers':
+   ['bunk','lockers','table','tanks','shelves'][Math.floor(h1*5)%5];
+  if(kindF==='lockers'){
+   for(let i=0;i<4;i++){const lx=fx+i*34*u;
+    ctx.fillStyle=i===2&&ci!==2?'rgba(5,7,12,.96)':sil;
+    ctx.fillRect(lx,fy-118*u,31*u,118*u);
+    ctx.strokeStyle=edge;ctx.lineWidth=1.4*u;
+    ctx.strokeRect(lx,fy-118*u,31*u,118*u);
+    ctx.fillStyle='rgba(150,168,195,.45)';
+    for(let v=0;v<3;v++)ctx.fillRect(lx+6*u,fy-(108-v*7)*u,19*u,2.4*u);
+    ctx.fillRect(lx+24*u,fy-62*u,3*u,14*u)}
+   if(ci===2){ /* a spare suit hangs in the open locker */
+    awPoly([[fx+74*u,fy-104*u],[fx+88*u,fy-104*u],[fx+90*u,fy-58*u],
+     [fx+86*u,fy-20*u],[fx+78*u,fy-20*u],[fx+72*u,fy-58*u]],
+     'rgba(120,70,34,.85)');
+    ctx.fillStyle='rgba(230,223,208,.75)';
+    ctx.beginPath();ctx.arc(fx+81*u,fy-112*u,8*u,0,7);ctx.fill()}}
+  else if(kindF==='bunk'){
+   for(const by of[fy-34*u,fy-84*u]){
+    ctx.fillStyle=sil;ctx.fillRect(fx,by,132*u,12*u);
+    ctx.fillRect(fx,by-16*u,26*u,16*u);
+    ctx.fillStyle='rgba(120,130,155,.5)';
+    ctx.fillRect(fx+3*u,by-13*u,20*u,9*u);
+    ctx.fillStyle=def.accent;ctx.globalAlpha=0.35;
+    ctx.fillRect(fx+30*u,by-6*u,96*u,6*u);ctx.globalAlpha=1}
+   ctx.fillStyle=sil;
+   ctx.fillRect(fx,fy-104*u,6*u,104*u);ctx.fillRect(fx+126*u,fy-104*u,6*u,104*u);
+   ctx.fillStyle='rgba(230,223,208,.85)';
+   ctx.fillRect(fx+140*u,fy-96*u,22*u,28*u);
+   ctx.fillStyle=def.accent;ctx.fillRect(fx+144*u,fy-92*u,14*u,12*u)}
+  else if(kindF==='table'){
+   ctx.fillStyle=sil;ctx.fillRect(fx,fy-52*u,118*u,7*u);
+   ctx.fillRect(fx+8*u,fy-45*u,6*u,45*u);ctx.fillRect(fx+104*u,fy-45*u,6*u,45*u);
+   for(const sx2 of[fx+24*u,fx+78*u]){
+    ctx.fillStyle=sil;ctx.fillRect(sx2,fy-30*u,26*u,5*u);
+    ctx.fillRect(sx2+3*u,fy-25*u,4*u,25*u);ctx.fillRect(sx2+19*u,fy-25*u,4*u,25*u)}
+   ctx.fillStyle='rgba(230,223,208,.9)';
+   ctx.fillRect(fx+52*u,fy-61*u,9*u,9*u); /* the mug */
+   ctx.fillStyle='rgba(190,205,225,.55)';
+   ctx.fillRect(fx+70*u,fy-57*u,26*u,4*u)} /* papers */
+  else if(kindF==='tanks'){
+   for(let i=0;i<3;i++){const tx=fx+i*42*u;
+    ctx.fillStyle=sil;rr(tx,fy-112*u,34*u,112*u,15*u);ctx.fill();
+    ctx.strokeStyle=edge;ctx.lineWidth=1.4*u;
+    rr(tx,fy-112*u,34*u,112*u,15*u);ctx.stroke();
+    ctx.fillStyle='rgba(220,232,248,.75)';
+    ctx.beginPath();ctx.arc(tx+17*u,fy-88*u,7*u,0,7);ctx.fill();
+    ctx.strokeStyle='#8f2a22';ctx.lineWidth=2*u;ctx.beginPath();
+    ctx.moveTo(tx+17*u,fy-88*u);
+    ctx.lineTo(tx+17*u+Math.cos(2.4+i)*5.4*u,
+     fy-88*u+Math.sin(2.4+i)*5.4*u);ctx.stroke();
+    ctx.fillStyle=def.accent;ctx.globalAlpha=0.6;
+    ctx.fillRect(tx+4*u,fy-52*u,26*u,5*u);ctx.globalAlpha=1}}
+  else{ /* shelves of boxes and bottles */
+   for(let r2=0;r2<3;r2++){const sy2=fy-(34+r2*38)*u;
+    ctx.fillStyle=sil;ctx.fillRect(fx,sy2,138*u,6*u);
+    for(let i=0;i<5;i++){const bx2=fx+6*u+i*27*u,
+      bh=(16+awHash(seed+ci+i*3+r2)*14)*u;
+     ctx.fillStyle=i%2?'rgba(52,44,34,.92)':'rgba(34,44,60,.92)';
+     ctx.fillRect(bx2,sy2-bh,21*u,bh);
+     ctx.fillStyle=edge;ctx.fillRect(bx2,sy2-bh,21*u,1.6*u)}}}
+  /* floor: plate seams, grating, puddle, debris, glaze */
+  ctx.fillStyle='rgba(0,0,0,.5)';
+  for(let px=x0+0.12*H;px<x1;px+=0.24*H)
+   ctx.fillRect(px,Y(0.865),2.4*u,H*0.055);
+  {const gx=x0+w*(0.36+h2*0.3);
+   ctx.fillStyle='rgba(5,7,12,.9)';ctx.fillRect(gx,Y(0.872),86*u,13*u);
+   ctx.fillStyle='rgba(150,168,195,.4)';
+   for(let i=0;i<7;i++)ctx.fillRect(gx+(5+i*12)*u,Y(0.872),3*u,13*u)}
+  {const px2=x0+w*(0.55+h1*0.3);
+   ctx.fillStyle='rgba(140,190,225,.13)';
+   ctx.beginPath();ctx.ellipse(px2,Y(0.888),44*u,5.4*u,0,0,7);ctx.fill();
+   ctx.fillStyle='rgba(220,240,255,.20)';
+   ctx.beginPath();ctx.ellipse(px2-12*u,Y(0.886),18*u,2.4*u,0,0,7);ctx.fill()}
+  for(let i=0;i<6;i++){
+   const dx=x0+awHash(seed+ci*11+i*3)*w,dy=Y(0.862)+awHash(seed+i+ci)*H*0.02;
+   ctx.fillStyle=i%2?'rgba(200,208,222,.4)':'rgba(20,26,40,.9)';
+   ctx.save();ctx.translate(dx,dy);ctx.rotate(awHash(seed+i*7)*0.9-0.45);
+   ctx.fillRect(-6*u,-1.6*u,12*u,3.2*u);ctx.restore()}
+  if(h2>0.45){ /* sugar glaze stalactite + the drip below */
+   const gx2=x0+w*(0.2+h3*0.6);
+   awPoly([[gx2-7*u,Y(0.12)],[gx2+7*u,Y(0.12)],[gx2,Y(0.12)+44*u]],
+    'rgba(240,190,215,.5)');
+   ctx.fillStyle='rgba(240,190,215,.28)';
+   ctx.beginPath();ctx.ellipse(gx2,Y(0.884),20*u,3.6*u,0,0,7);ctx.fill()}
+  /* scorch / claw marks where the raid came through */
+  if(h3>0.55){
+   ctx.strokeStyle='rgba(4,4,7,.75)';ctx.lineWidth=5*u;ctx.lineCap='round';
+   const sx3=x0+w*(0.66+h1*0.2),sy3=Y(0.60);
+   for(let i=0;i<3;i++){ctx.beginPath();
+    ctx.moveTo(sx3+i*13*u,sy3);
+    ctx.quadraticCurveTo(sx3+(i*13-9)*u,sy3+34*u,
+     sx3+(i*13-16)*u,sy3+64*u);ctx.stroke()}}
+ })}
+let awLightCv=null;
+/* Darkness: only the current compartment is lit — failing
+   emergency light over the whole compartment, a pool around
+   Alice, the cone of her suit lamp, small glows at terminals,
+   the airlock, the artifact, and one red eye in the dark. */
+function awLighting(t,X,Y,u,def){
+ if(!awLightCv)awLightCv=document.createElement('canvas');
+ if(awLightCv.width!==W||awLightCv.height!==H){
+  awLightCv.width=W;awLightCv.height=H}
+ const g=awLightCv.getContext('2d');
+ g.globalCompositeOperation='source-over';
+ g.clearRect(0,0,W,H);
+ g.fillStyle='rgba(1,3,9,.92)';g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='destination-out';
+ const pool=(cx,cy,r,str)=>{
+  if(str<=0.01||r<=0)return;
+  const rg=g.createRadialGradient(cx,cy,1,cx,cy,r);
+  rg.addColorStop(0,'rgba(0,0,0,'+Math.min(1,str)+')');
+  rg.addColorStop(0.55,'rgba(0,0,0,'+(str*0.55)+')');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(cx,cy,r,0,7);g.fill()};
+ /* emergency light flicker: rare dips, slow breathing */
+ const dip=awHash(Math.floor(t*18)*1.37)>0.93?0.45:1;
+ const breathe=0.92+0.08*Math.sin(t*0.9);
+ const compPool=(c,str)=>{
+  if(!c||str<=0.01)return;
+  const cx=X((c.x0+c.x1)/2),cy=Y(0.52),r=(c.x1-c.x0)*H*0.60;
+  g.save();g.translate(cx,cy);g.scale(1,0.66);
+  pool(0,0,r,str);g.restore();
+  pool(cx,Y(0.20),H*0.34,str*0.8)}; /* ceiling fixture */
+ const comps=ship.comps||[];
+ compPool(comps[ship.awRoom],0.72*dip*breathe);
+ if(ship.roomT<0.45&&ship.prevRoom!==ship.awRoom)
+  compPool(comps[ship.prevRoom],0.72*(1-ship.roomT/0.45));
+ const p=ship.p,px=X(p.x+p.w/2),py=Y(p.y+p.h*0.42);
+ /* suit-lamp cone, following facing (or the gun while firing) */
+ const firing=p.fireHeld||p.muzzleT>0;
+ const ang=firing?(p.face>0?p.aim:Math.PI-p.aim):
+  (p.face>0?0.10:Math.PI-0.10);
+ const lx=px+p.face*13*u,ly=py-H*0.055,len=H*0.92,half=0.34;
+ const lg=g.createLinearGradient(lx,ly,
+  lx+Math.cos(ang)*len,ly+Math.sin(ang)*len);
+ lg.addColorStop(0,'rgba(0,0,0,.92)');
+ lg.addColorStop(0.6,'rgba(0,0,0,.55)');
+ lg.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=lg;g.beginPath();g.moveTo(lx,ly);
+ g.lineTo(lx+Math.cos(ang-half)*len,ly+Math.sin(ang-half)*len);
+ g.lineTo(lx+Math.cos(ang+half)*len,ly+Math.sin(ang+half)*len);
+ g.closePath();g.fill();
+ pool(px,py,H*0.54,0.97); /* her own pool of light */
+ if(p.muzzleT>0)pool(px+p.face*H*0.06,py,H*0.55,1);
+ /* small practicals inside the lit compartment */
+ const cur=comps[ship.awRoom];
+ const inCur=wx=>!cur||(wx>=cur.x0&&wx<cur.x1);
+ for(const lg2 of ship.logs)if(inCur(lg2.x))
+  pool(X(lg2.x),Y(lg2.y),H*0.20,0.55);
+ if(inCur(ship.entryX))pool(X(ship.entryX),Y(0.71),H*0.34,0.72);
+ if(!ship.artifact.taken&&inCur(ship.artifact.x))
+  pool(X(ship.artifact.x),Y(ship.artifact.y),H*0.26,
+   0.62+Math.sin(t*2.2)*0.12);
+ for(const d of ship.doors)if(inCur(d.x+d.w/2))
+  pool(X(d.x+d.w/2),Y(d.y),H*0.17,0.5);
+ for(const e of ship.enemies)if(e.hp>0)
+  pool(X(e.x+e.w/2),Y(e.y+e.h*0.42),H*0.11,0.85); /* the eye */
+ /* rotating amber beacon when the bot is near: Alien dread */
+ const botNear=ship.enemies.some(e=>e.hp>0&&
+  Math.abs(e.x-p.x)<0.85);
+ if(botNear&&cur){
+  const bx=X((cur.x0+cur.x1)/2);
+  pool(bx,Y(0.16),H*0.5,0.30+0.30*Math.max(0,Math.sin(t*4.2)))}
+ ctx.drawImage(awLightCv,0,0);
+ /* the beam itself, faint in the dust */
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ const bg2=ctx.createLinearGradient(lx,ly,
+  lx+Math.cos(ang)*len,ly+Math.sin(ang)*len);
+ bg2.addColorStop(0,'rgba(190,225,255,.14)');
+ bg2.addColorStop(1,'rgba(190,225,255,0)');
+ ctx.fillStyle=bg2;ctx.beginPath();ctx.moveTo(lx,ly);
+ ctx.lineTo(lx+Math.cos(ang-half*0.8)*len,
+  ly+Math.sin(ang-half*0.8)*len);
+ ctx.lineTo(lx+Math.cos(ang+half*0.8)*len,
+  ly+Math.sin(ang+half*0.8)*len);
+ ctx.closePath();ctx.fill();ctx.restore()}
 function drawShipAW(t){
  const cam=ship.cam,def=ship.def,aspect=W/H,u=H/560;
  const X=wx=>(wx-cam)*H,Y=wy=>wy*H;
  /* muted backdrop: the def palette under a grey-blue veil */
  const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,'#141926');g.addColorStop(0.6,def.wall);
- g.addColorStop(1,'#0a0d16');
+ g.addColorStop(0,'#0b0f18');g.addColorStop(0.6,def.wall);
+ g.addColorStop(1,'#05070d');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.fillStyle='rgba(18,22,34,.40)';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(8,11,20,.58)';ctx.fillRect(0,0,W,H);
  /* far layer: vast arches / planetoid rock, slow parallax */
  for(let i=-1;i<5;i++){
   const fx=((i*0.42-cam*0.045)%2.1+2.1)%2.1*W-W*0.3;
@@ -6645,9 +6518,9 @@ function drawShipAW(t){
    awPoly([[fx+W*0.10,H*0.34],[fx+W*0.24,H*0.20],[fx+W*0.30,H*0.55],
     [fx+W*0.16,H*0.70]],'rgba(84,62,46,.26)')}
   else{
-   ctx.strokeStyle='rgba(150,165,190,.16)';ctx.lineWidth=26*u;
+   ctx.strokeStyle='rgba(150,165,190,.08)';ctx.lineWidth=26*u;
    ctx.beginPath();ctx.arc(fx+W*0.18,H*0.78,W*0.20,Math.PI,0);ctx.stroke();
-   ctx.fillStyle='rgba(5,8,16,.75)';
+   ctx.fillStyle='rgba(5,8,16,.45)';
    ctx.beginPath();ctx.arc(fx+W*0.18,H*0.78,W*0.155,Math.PI,0);
    ctx.lineTo(fx+W*0.335,H*0.78);ctx.closePath();ctx.fill();
    for(let s2=0;s2<9;s2++){ctx.fillStyle='rgba(220,232,255,.7)';
@@ -6662,18 +6535,49 @@ function drawShipAW(t){
   ctx.fillStyle='rgba(226,232,242,.5)';ctx.textAlign='center';
   ctx.font='600 '+Math.round(12*DPR)+'px ui-monospace,monospace';
   ctx.fillText(rm.label.split('').join(' '),(x0+x1)/2,H*0.205)});
+ awInterior(t,X,Y,u,def);
  /* background props: the place remembers its purpose */
  const propCol='rgba(22,28,44,.78)',propAcc=def.accent;
  awProp(def.decor,X(1.00),Y(0.90),u,propCol,propAcc);
  awProp(def.decor,X(6.30),Y(0.86),u,propCol,propAcc);
- /* bulkhead arches between wings */
- for(const bx of[2.72,4.48]){
-  const x=X(bx+0.045);
-  awPoly([[x-34*u,Y(0.56)],[x-34*u,Y(0.12)],[x+34*u,Y(0.12)],
-   [x+34*u,Y(0.56)],[x+22*u,Y(0.56)],[x+22*u,Y(0.24)],
-   [x-22*u,Y(0.24)],[x-22*u,Y(0.56)]],'rgba(10,13,22,.78)');
-  ctx.fillStyle=def.accent;ctx.globalAlpha=0.65;
-  ctx.fillRect(x-34*u,Y(0.12),68*u,3*u);ctx.globalAlpha=1}
+ /* bulkheads: the walls between compartments. Pillars, a top
+    beam, rivets, hazard threshold, a warning lamp — crossing
+    one is crossing into another pool of light. */
+ for(const bx of[1.55,2.72,4.48,5.65]){
+  const x=X(bx+(bx===2.72||bx===4.48?0.045:0));
+  if(x<-70*u||x>W+70*u)continue;
+  const isDoor=bx===2.72||bx===4.48;
+  ctx.fillStyle='rgba(7,10,17,.96)';
+  ctx.fillRect(x-34*u,Y(0.055),15*u,Y(0.90)-Y(0.055));
+  ctx.fillRect(x+19*u,Y(0.055),15*u,Y(0.90)-Y(0.055));
+  ctx.fillRect(x-34*u,Y(0.055),68*u,Y(0.185)-Y(0.055));
+  ctx.fillStyle='rgba(190,205,225,.4)';
+  ctx.fillRect(x-19*u,Y(0.185),2.2*u,Y(0.90)-Y(0.185));
+  ctx.fillRect(x+17*u,Y(0.185),2.2*u,Y(0.90)-Y(0.185));
+  ctx.fillRect(x-34*u,Y(0.185),68*u,2.2*u);
+  ctx.fillStyle=def.accent;ctx.globalAlpha=0.55;
+  ctx.fillRect(x-34*u,Y(0.115),68*u,3*u);ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(190,205,225,.55)';
+  for(let ry=0.24;ry<0.88;ry+=0.09){
+   ctx.beginPath();ctx.arc(x-26.5*u,Y(ry),1.8*u,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(x+26.5*u,Y(ry),1.8*u,0,7);ctx.fill()}
+  /* hazard threshold at the deck */
+  for(let i=0;i<5;i++){
+   ctx.fillStyle=i%2?'rgba(20,16,8,.9)':'rgba(232,200,106,.75)';
+   ctx.save();ctx.translate(x-19*u+i*7.6*u,Y(0.858));
+   ctx.transform(1,0,-0.5,1,0,0);ctx.fillRect(0,0,7.6*u,7*u);
+   ctx.restore()}
+  /* warning lamp over the passage */
+  const near=Math.abs(ship.p.x+ship.p.w/2-bx)<0.55;
+  ctx.fillStyle=dark2();ctx.fillRect(x-7*u,Y(0.185),14*u,9*u);
+  ctx.fillStyle=near?(Math.sin(t*6)>0?'#ffb45a':'#7a4a12'):
+   'rgba(255,180,90,.45)';
+  ctx.beginPath();ctx.arc(x,Y(0.185)+4.5*u,3.4*u,0,7);ctx.fill();
+  if(!isDoor){
+   ctx.fillStyle='rgba(226,232,242,.4)';ctx.textAlign='center';
+   ctx.font='600 '+Math.round(9.5*DPR)+'px ui-monospace,monospace';
+   ctx.fillText('О Т С Е К',x,Y(0.155))}}
+ function dark2(){return 'rgba(9,12,20,.95)'}
  /* entry airlock: the way home, always open */
  {const x=X(ship.entryX),cy=Y(0.71),r=H*0.145;
   ctx.fillStyle='#070a12';ctx.beginPath();ctx.arc(x,cy,r,0,7);ctx.fill();
@@ -6701,7 +6605,7 @@ function drawShipAW(t){
   if(s.kind==='wall'){
    awPoly([[x,y],[x+w,y],[x+w*0.7,y+h],[x+w*0.3,y+h]],
     'rgba(10,13,22,.9)');continue}
-  ctx.fillStyle=s.kind==='floor'?'#1a1f2c':'#232a3a';
+  ctx.fillStyle=s.kind==='floor'?'#232b3e':'#2b3550';
   ctx.fillRect(x,y,w,s.kind==='floor'?h:9*u);
   ctx.fillStyle='rgba(226,232,242,.75)';ctx.fillRect(x,y,w,2.6*u);
   if(s.kind==='plat'){
@@ -6715,23 +6619,43 @@ function drawShipAW(t){
  /* ladders */
  for(const l of ship.ladders){
   const x=X(l.x),y0=Y(l.top),y1=Y(l.bottom);
-  ctx.strokeStyle='rgba(205,216,232,.85)';ctx.lineWidth=3.4*u;
+  ctx.strokeStyle='rgba(205,216,232,.55)';ctx.lineWidth=3.4*u;
   ctx.beginPath();
   ctx.moveTo(x-11*u,y0-6*u);ctx.lineTo(x-11*u,y1);
   ctx.moveTo(x+11*u,y0-6*u);ctx.lineTo(x+11*u,y1);ctx.stroke();
   ctx.lineWidth=2.6*u;ctx.beginPath();
   for(let y=y0+8*u;y<y1-4*u;y+=15*u){
    ctx.moveTo(x-11*u,y);ctx.lineTo(x+11*u,y)}ctx.stroke()}
- /* doors: quiet slabs that sigh aside */
+ /* doors: heavy slabs that sigh aside, slit window, stripes */
  for(const d of ship.doors){
   const x=X(d.x),y=Y(d.y),w=d.w*H,h=d.h*H;
-  ctx.fillStyle='rgba(8,10,18,.9)';ctx.fillRect(x-4*u,y-6*u,w+8*u,h+6*u);
-  ctx.fillStyle='#3a4560';
-  ctx.fillRect(x,y,w,h*(1-d.open));
-  ctx.fillStyle=def.accent;ctx.globalAlpha=0.8;
-  ctx.fillRect(x,y+h*(1-d.open)-3*u,w,3*u);ctx.globalAlpha=1;
+  if(x+w<-40||x>W+40)continue;
+  ctx.fillStyle='rgba(6,8,14,.95)';ctx.fillRect(x-6*u,y-8*u,w+12*u,h+8*u);
+  const dh=h*(1-d.open);
+  if(dh>2){
+   const dg=ctx.createLinearGradient(x,y,x+w,y);
+   dg.addColorStop(0,'#2c3650');dg.addColorStop(0.5,'#3d4a68');
+   dg.addColorStop(1,'#232c42');
+   ctx.fillStyle=dg;ctx.fillRect(x,y,w,dh);
+   ctx.strokeStyle='rgba(8,11,19,.8)';ctx.lineWidth=2*u;
+   ctx.strokeRect(x+4*u,y+4*u,w-8*u,Math.max(0,dh-8*u));
+   ctx.beginPath();ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+dh);ctx.stroke();
+   /* slit window, lit from the other side */
+   if(dh>h*0.45){
+    ctx.fillStyle='rgba(190,225,245,.85)';
+    ctx.fillRect(x+w*0.30,y+h*0.16,w*0.40,7*u);
+    ctx.fillStyle='rgba(8,11,19,.9)';
+    ctx.fillRect(x+w*0.30,y+h*0.16,w*0.40,1.8*u)}
+   ctx.fillStyle=def.accent;ctx.globalAlpha=0.8;
+   ctx.fillRect(x,y+dh-4*u,w,4*u);ctx.globalAlpha=1;
+   for(let i=0;i<4;i++){
+    ctx.fillStyle=i%2?'rgba(20,16,8,.85)':'rgba(232,200,106,.7)';
+    ctx.fillRect(x+i*w/4,y+dh-13*u,w/4,6*u)}}
   ctx.fillStyle=d.open>0.7?'#7fe0aa':'#e8c86a';
-  ctx.beginPath();ctx.arc(x+w/2,y-13*u,3.4*u,0,7);ctx.fill()}
+  ctx.beginPath();ctx.arc(x+w/2,y-15*u,3.6*u,0,7);ctx.fill();
+  ctx.fillStyle='rgba(226,232,242,.55)';ctx.textAlign='center';
+  ctx.font='600 '+Math.round(9.5*DPR)+'px ui-monospace,monospace';
+  ctx.fillText(d.label.split('').join(' '),x+w/2,y-24*u)}
  /* traces of the crew */
  for(const tr of ship.traces){
   const x=X(tr.x),base=Y(tr.y+0.08);
@@ -6840,10 +6764,12 @@ function drawShipAW(t){
   const dx=((i*0.173-cam*0.12+t*0.004*(1+i%3))%1+1)%1*W;
   const dy=((i*0.291+Math.sin(t*0.3+i)*0.01)%1)*H;
   ctx.fillRect(dx,dy,1.8*DPR,1.8*DPR)}
+ /* darkness falls: only her compartment stays lit */
+ awLighting(t,X,Y,u,def);
  /* foreground silhouettes sliding past: depth, Chahi-style */
  for(let i=-1;i<5;i++){
   const fx=((i*0.55-cam*0.16)%2.4+2.4)%2.4*W-W*0.35;
-  ctx.fillStyle='rgba(4,6,11,.36)';
+  ctx.fillStyle='rgba(3,5,9,.52)';
   ctx.fillRect(fx,0,20*u,H);
   ctx.fillRect(fx+20*u,H*0.30,7*u,H*0.4)}
  /* vignette + grain + letterbox */
@@ -6870,6 +6796,17 @@ function drawShipAW(t){
   'px ui-monospace,monospace';
  ctx.fillStyle='rgba(226,232,242,.78)';
  ctx.fillText(shipObjective(),W/2,H*0.925);
+ if(ship.roomLabelT>0&&ship.comps){
+  const c=ship.comps[ship.awRoom];
+  const a=Math.min(1,ship.roomLabelT/0.7,(2.8-ship.roomLabelT)/0.35);
+  ctx.globalAlpha=Math.max(0,a);
+  ctx.textAlign='left';
+  ctx.fillStyle=def.accent;ctx.fillRect(24*DPR,H*0.158,34*DPR,2.4*DPR);
+  ctx.fillStyle='#e8ecf4';
+  ctx.font='600 '+Math.round(14*DPR)+'px ui-monospace,monospace';
+  ctx.fillText((c.code+' · '+c.label).split('').join(' '),
+   24*DPR,H*0.158+22*DPR);
+  ctx.globalAlpha=1}
  if(ship.prompt&&state==='ship'){
   const p=ship.p,px=X(p.x+p.w/2),py=Y(p.y-0.045);
   ctx.font='600 '+Math.round(12.5*DPR)+'px ui-monospace,monospace';
@@ -6888,423 +6825,7 @@ function drawShipAW(t){
    ctx.fillStyle=p.c;const s=p.s*DPR;
    ctx.fillRect(p.x*W-s/2,p.y*H-s/2,s,s);ctx.globalAlpha=1}}
  drawShipBanner()}
-function drawShip(t){
- if(ship.mode==='aw'){drawShipAW(t);return}
- /* interior: dead hull / station panels in the def's own
-    palette, windows to space (or planetoid rock), pipes,
-    flickering lights — a small Metroid room-chain */
- const cam=ship.cam,aspect=W/H,def=ship.def;
- const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,def.wall);g.addColorStop(0.55,'#0a0f28');
- g.addColorStop(1,'#05030f');
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- if(ship.kind==='base'){ /* planetoid rock strata behind panels */
-  for(let i=0;i<6;i++){const y=(0.16+i*0.14)*H;
-   ctx.fillStyle=i%2?'rgba(122,84,50,.20)':'rgba(84,56,32,.24)';
-   ctx.fillRect(0,y,W,H*0.05)}
-  for(let i=0;i<22;i++){const x=((i*0.173-cam*0.05)%1+1)%1*W,
-    y=((i*37)%10)/10*H,r=(2+(i%3))*DPR;
-   ctx.fillStyle=def.accent2;ctx.globalAlpha=0.4;
-   ctx.beginPath();ctx.moveTo(x,y-r*2);ctx.lineTo(x+r,y);
-   ctx.lineTo(x,y+r*2);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill()}
-  ctx.globalAlpha=1}
- /* wall ribs + panels */
- for(let wx=Math.floor(cam/0.55)*0.55;wx<cam+aspect+0.6;wx+=0.55){
-  const x=(wx-cam)*H;
-  ctx.fillStyle=def.wall;ctx.globalAlpha=0.75;
-  ctx.fillRect(x,H*0.14,10*DPR,H*0.72);
-  ctx.globalAlpha=1;ctx.fillStyle=def.accent;ctx.globalAlpha=0.30;
-  ctx.fillRect(x+10*DPR,H*0.14,2*DPR,H*0.72);ctx.globalAlpha=1;
-  for(let i=0;i<4;i++){ctx.fillStyle='rgba(223,233,255,.35)';
-   ctx.beginPath();ctx.arc(x+5*DPR,H*(0.20+i*0.18),2*DPR,0,7);ctx.fill()}}
- /* hull panel seams, vents, stencils, grime: a real ship's
-    bulkhead, not a flat backdrop */
- for(let wx=Math.floor(cam/0.55)*0.55;wx<cam+aspect+0.6;wx+=0.55){
-  const x=(wx-cam)*H,seed=Math.round(wx*10);
-  ctx.strokeStyle='rgba(10,10,18,.5)';ctx.lineWidth=1.6*DPR;
-  ctx.strokeRect(x+14*DPR,H*0.17,0.55*H-26*DPR,H*0.30);
-  ctx.strokeRect(x+14*DPR,H*0.50,0.55*H-26*DPR,H*0.32);
-  ctx.fillStyle='rgba(223,233,255,.4)';
-  for(const ry of[0.19,0.45,0.52,0.80])
-   for(let i=0;i<4;i++)
-    ctx.fillRect(x+18*DPR+i*(0.55*H-34*DPR)/3,H*ry,2.4*DPR,2.4*DPR);
-  if(seed%2===0){ /* vent grille */
-   ctx.fillStyle='rgba(5,3,15,.65)';
-   ctx.fillRect(x+0.30*H,H*0.54,0.17*H,H*0.10);
-   ctx.fillStyle='rgba(147,165,196,.8)';
-   for(let i=0;i<4;i++)
-    ctx.fillRect(x+0.30*H+3*DPR,H*(0.555+i*0.022),0.17*H-6*DPR,2.4*DPR)}
-  else{ /* stencil marking + warning plate */
-   ctx.fillStyle='rgba(223,233,255,.55)';
-   ctx.font='bold '+Math.round(10*DPR)+'px ui-monospace,monospace';
-   ctx.textAlign='left';
-   ctx.fillText('S-'+String(Math.abs(seed)%40+10),x+0.32*H,H*0.60);
-   ctx.fillStyle=def.accent;ctx.globalAlpha=0.75;
-   ctx.fillRect(x+0.32*H,H*0.62,0.13*H,3*DPR);ctx.globalAlpha=1}
-  /* grime streak under the seam */
-  const gr=ctx.createLinearGradient(0,H*0.47,0,H*0.72);
-  gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=gr;
-  ctx.fillRect(x+0.10*H,H*0.47,0.05*H,H*0.25)}
- /* windows with stars */
- for(const wx of def.rooms.map(r=>r[0])){
-  const x=(wx-cam)*H;if(x<-H*0.3||x>W+H*0.3)continue;
-  ctx.fillStyle='#030014';
-  rr(x-H*0.10,H*0.175,H*0.20,H*0.115,9*DPR);ctx.fill();
-  ctx.strokeStyle=def.accent;ctx.lineWidth=3*DPR;ctx.stroke();
-  for(let i=0;i<14;i++){
-   ctx.fillStyle=i%3?'#dfe9ff':'#8be9ff';
-   ctx.fillRect(x-H*0.08+((i*37)%100)/100*H*0.16,
-    H*0.19+((i*53)%100)/100*H*0.085,2*DPR,2*DPR)}}
- /* ceiling pipes + cables */
- ctx.strokeStyle=def.floorCol;ctx.lineWidth=7*DPR;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(0,H*0.155);ctx.lineTo(W,H*0.155);ctx.stroke();
- ctx.strokeStyle=def.accent;ctx.lineWidth=3*DPR;
- ctx.beginPath();
- for(let x=0;x<=W;x+=W/24){
-  const y=H*0.185+Math.sin(x/W*9+cam*4)*H*0.012;
-  if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
- ctx.stroke();
- /* pipe joints, drops and valve wheels */
- for(let wx=Math.floor(cam/0.9)*0.9;wx<cam+aspect+0.9;wx+=0.9){
-  const x=(wx-cam)*H;
-  ctx.fillStyle=def.floorCol;
-  ctx.fillRect(x-5*DPR,H*0.14,10*DPR,H*0.05);
-  ctx.strokeStyle=def.floorCol;ctx.lineWidth=5*DPR;
-  ctx.beginPath();ctx.moveTo(x,H*0.155);ctx.lineTo(x,H*0.30);ctx.stroke();
-  ctx.strokeStyle='#ff3355';ctx.lineWidth=2.6*DPR;
-  ctx.beginPath();ctx.arc(x,H*0.325,9*DPR,0,7);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(x-9*DPR,H*0.325);ctx.lineTo(x+9*DPR,H*0.325);
-  ctx.moveTo(x,H*0.325-9*DPR);ctx.lineTo(x,H*0.325+9*DPR);ctx.stroke()}
- /* flickering lamps */
- for(let wx=0.45;wx<ship.worldW;wx+=0.9){
-  const x=(wx-cam)*H;if(x<-60||x>W+60)continue;
-  const on=Math.sin(t*13+wx*7)>-0.75;
-  ctx.fillStyle=on?'rgba(255,240,190,.10)':'rgba(255,240,190,.03)';
-  ctx.beginPath();ctx.ellipse(x,H*0.28,H*0.09,H*0.11,0,0,7);ctx.fill();
-  ctx.fillStyle=on?'#fff3d6':'#5a5a72';
-  ctx.fillRect(x-16*DPR,H*0.135,32*DPR,6*DPR)}
- drawExploreDecor(t);
- /* room signs */
- ctx.textAlign='center';
- ctx.font='bold '+Math.round(12*DPR)+'px ui-monospace,monospace';
- for(const sg of def.rooms){
-  const x=(sg[0]-cam)*H;if(x<-80||x>W+80)continue;
-  ctx.fillStyle='rgba(10,5,48,.75)';
-  rr(x-52*DPR,H*0.272,104*DPR,20*DPR,5*DPR);ctx.fill();
-  ctx.strokeStyle='rgba(139,233,255,.5)';ctx.lineWidth=1.4*DPR;ctx.stroke();
-  ctx.fillStyle='#8be9ff';ctx.fillText(sg[1],x,H*0.272+14*DPR)}
- /* solids */
- for(const s of ship.solids){
-  const x=(s.x-cam)*H,y=s.y*H,w=s.w*H,h=s.h*H;
-  if(x+w<-20||x>W+20)continue;
-  if(s.kind==='ceil'){ctx.fillStyle='#1a2447';ctx.fillRect(x,y,w,h);
-   ctx.fillStyle=def.wall;ctx.fillRect(x,y+h-5*DPR,w,5*DPR);continue}
-  if(s.kind==='wall'){ctx.fillStyle=def.wall;ctx.fillRect(x,y,w,h);
-   ctx.fillStyle=def.floorCol;ctx.fillRect(x,y,4*DPR,h);
-   ctx.fillStyle='rgba(255,210,63,.65)';
-   for(let yy=y+8*DPR;yy<y+h-8*DPR;yy+=22*DPR)
-    ctx.fillRect(x+w/2-3*DPR,yy,6*DPR,10*DPR);
-   continue}
-  if(s.kind==='pipe'){ /* round service pipe, one-way */
-   ctx.fillStyle=def.floorCol;rr(x,y,w,h,h/2);ctx.fill();
-   ctx.fillStyle=def.accent2;rr(x,y,w,3.4*DPR,2*DPR);ctx.fill();
-   ctx.fillStyle='rgba(255,210,63,.7)';
-   for(let xx=x+10*DPR;xx<x+w-8*DPR;xx+=30*DPR)
-    ctx.fillRect(xx,y+h*0.45,5*DPR,h*0.4);
-   continue}
-  /* floor / platform / pipe */
-  ctx.fillStyle=s.kind==='floor'?def.wall:def.floorCol;
-  ctx.fillRect(x,y,w,h);
-  ctx.fillStyle=def.accent2;ctx.fillRect(x,y,w,3.4*DPR);
-  ctx.fillStyle='rgba(255,210,63,.55)';
-  for(let xx=x+6*DPR;xx<x+w-8*DPR;xx+=26*DPR)
-   ctx.fillRect(xx,y+5*DPR,12*DPR,3.4*DPR);
-  if(s.kind==='plat'){ /* truss under the walkway + end lights */
-   ctx.strokeStyle='rgba(147,165,196,.42)';ctx.lineWidth=2*DPR;
-   ctx.beginPath();
-   for(let xx=x+6*DPR;xx<x+w-10*DPR;xx+=26*DPR){
-    ctx.moveTo(xx,y+h);ctx.lineTo(xx+13*DPR,y+h+8*DPR);
-    ctx.lineTo(xx+26*DPR,y+h)}
-   ctx.stroke();
-   ctx.fillStyle='#39ff88';
-   ctx.fillRect(x+2*DPR,y+2*DPR,4*DPR,4*DPR);
-   ctx.fillRect(x+w-6*DPR,y+2*DPR,4*DPR,4*DPR)}
-  if(s.kind==='floor'){ /* deck grating, seams, edge lights */
-   ctx.fillStyle='rgba(5,3,15,.5)';
-   for(let xx=x+10*DPR;xx<x+w;xx+=30*DPR)
-    ctx.fillRect(xx,y+8*DPR,3*DPR,Math.min(h-12*DPR,H*0.07));
-   ctx.strokeStyle='rgba(10,10,18,.6)';ctx.lineWidth=2*DPR;
-   ctx.beginPath();ctx.moveTo(x,y+H*0.055);ctx.lineTo(x+w,y+H*0.055);
-   ctx.stroke();
-   for(let xx=x+16*DPR;xx<x+w-8*DPR;xx+=52*DPR){
-    ctx.fillStyle=(Math.floor(xx/DPR)%104<52)?'#39ff88':'#ffd23f';
-    ctx.globalAlpha=0.75+Math.sin(t*3+xx)*0.25;
-    ctx.fillRect(xx,y+4.5*DPR,7*DPR,3*DPR);ctx.globalAlpha=1}}}
- /* pushable crates: sci-fi cargo, arrows say "shove me" */
- for(const c of ship.crates){
-  const x=(c.x-cam)*H,y=c.y*H,w=c.w*H,h=c.h*H;
-  if(x+w<-20||x>W+20)continue;
-  ctx.fillStyle='rgba(0,0,0,.4)';
-  ctx.beginPath();ctx.ellipse(x+w/2,y+h+3*DPR,w*0.52,5*DPR,0,0,7);ctx.fill();
-  const tilt=c.pushT>0?Math.sin(t*40)*0.012:0;
-  ctx.save();ctx.translate(x+w/2,y+h);ctx.rotate(tilt);
-  ctx.translate(-w/2,-h);
-  ctx.fillStyle='#3a4a66';ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#55637f';ctx.fillRect(0,0,w,h*0.26);
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,h*0.78,w,h*0.22);
-  ctx.strokeStyle='#14141f';ctx.lineWidth=2.8*DPR;
-  ctx.strokeRect(1.5*DPR,1.5*DPR,w-3*DPR,h-3*DPR);
-  ctx.strokeStyle='rgba(147,165,196,.85)';ctx.lineWidth=2.2*DPR;
-  for(let i=1;i<4;i++){ctx.beginPath();
-   ctx.moveTo(w*i/4,3*DPR);ctx.lineTo(w*i/4,h-3*DPR);ctx.stroke()}
-  ctx.fillStyle=def.accent;ctx.fillRect(w*0.30,h*0.34,w*0.40,h*0.20);
-  ctx.fillStyle='#14141f';ctx.textAlign='center';
-  ctx.font='bold '+Math.round(Math.min(11,H*0.022))+'px ui-monospace,monospace';
-  ctx.fillText('CARGO',w/2,h*0.49);
-  ctx.fillStyle='#ffd23f';
-  ctx.fillRect(w*0.06,h*0.06,7*DPR,7*DPR);
-  ctx.fillRect(w*0.94-7*DPR,h*0.06,7*DPR,7*DPR);
-  ctx.fillStyle='rgba(255,243,214,.95)';
-  ctx.font='bold '+Math.round(Math.min(15,H*0.030))+'px ui-monospace,monospace';
-  ctx.fillText('◀ ▶',w/2,h*0.76);
-  ctx.restore()}
- /* entrance airlock */
- {const x=(0.16-cam)*H;
-  ctx.strokeStyle='#39ff88';ctx.lineWidth=5*DPR;
-  ctx.beginPath();ctx.arc(x,H*0.71,H*0.095,0,7);ctx.stroke();
-  ctx.strokeStyle='#dfe9ff';ctx.lineWidth=2.2*DPR;
-  ctx.beginPath();ctx.arc(x,H*0.71,H*0.075,0,7);ctx.stroke();
-  ctx.fillStyle='rgba(57,255,136,.16)';
-  ctx.beginPath();ctx.arc(x,H*0.71,H*0.073,0,7);ctx.fill()}
- /* doors */
- for(const d of ship.doors){
-  const x=(d.x-cam)*H,y=d.y*H,w=d.w*H,h=d.h*H;
-  const openH=h*d.open;
-  ctx.fillStyle='#141c3d';ctx.fillRect(x,y,w,h);
-  ctx.fillStyle=d.id==='bulk'?def.wall:'#1e5e4a';
-  ctx.fillRect(x,y+openH,w,h-openH);
-  ctx.strokeStyle=def.accent2;ctx.lineWidth=2.6*DPR;
-  ctx.strokeRect(x,y,w,h);
-  ctx.fillStyle='rgba(255,210,63,.8)';
-  for(let yy=y+openH+10*DPR;yy<y+h-8*DPR;yy+=24*DPR)
-   ctx.fillRect(x+4*DPR,yy,w-8*DPR,5*DPR);
-  /* hazard frame, locking wheel, hydraulic pistons */
-  ctx.save();ctx.beginPath();ctx.rect(x-7*DPR,y-7*DPR,w+14*DPR,7*DPR);
-  ctx.clip();ctx.fillStyle='#14141f';ctx.fillRect(x-7*DPR,y-7*DPR,w+14*DPR,7*DPR);
-  ctx.fillStyle='#ffd23f';
-  for(let i=-1;i<6;i++){ctx.beginPath();
-   ctx.moveTo(x-7*DPR+i*12*DPR,y);ctx.lineTo(x-2*DPR+i*12*DPR,y);
-   ctx.lineTo(x+3*DPR+i*12*DPR,y-7*DPR);ctx.lineTo(x-2*DPR+i*12*DPR,y-7*DPR);
-   ctx.closePath();ctx.fill()}
-  ctx.restore();
-  if(d.open<0.85){
-   ctx.strokeStyle='#dfe9ff';ctx.lineWidth=2.6*DPR;
-   ctx.beginPath();ctx.arc(x+w/2,y+openH+(h-openH)*0.5,w*0.30,0,7);ctx.stroke();
-   ctx.beginPath();
-   ctx.moveTo(x+w/2-w*0.30,y+openH+(h-openH)*0.5);
-   ctx.lineTo(x+w/2+w*0.30,y+openH+(h-openH)*0.5);
-   ctx.moveTo(x+w/2,y+openH+(h-openH)*0.5-w*0.30);
-   ctx.lineTo(x+w/2,y+openH+(h-openH)*0.5+w*0.30);ctx.stroke()}
-  ctx.strokeStyle='#93a5c4';ctx.lineWidth=3.4*DPR;
-  ctx.beginPath();ctx.moveTo(x-4*DPR,y+6*DPR);
-  ctx.lineTo(x-4*DPR,y+openH+14*DPR);
-  ctx.moveTo(x+w+4*DPR,y+6*DPR);
-  ctx.lineTo(x+w+4*DPR,y+openH+14*DPR);ctx.stroke();
-  const ok=d.id==='bulk'?ship.hasKey:ship.hasArtifact;
-  ctx.fillStyle=d.open>0.7?'#39ff88':(ok?'#ffd23f':'#ff3355');
-  ctx.beginPath();ctx.arc(x+w/2,y-12*DPR,6*DPR,0,7);ctx.fill();
-  ctx.fillStyle='#dfe9ff';ctx.textAlign='center';
-  ctx.font='bold '+Math.round(10.5*DPR)+'px ui-monospace,monospace';
-  ctx.fillText(d.label,x+w/2,y-24*DPR)}
- /* logs: glowing terminals */
- for(const lg of ship.logs){
-  const x=(lg.x-cam)*H,y=lg.y*H;
-  if(x<-60||x>W+60)continue;
-  ctx.fillStyle=def.wall;rr(x-17*DPR,y-10*DPR,34*DPR,42*DPR,5*DPR);ctx.fill();
-  ctx.strokeStyle='rgba(139,233,255,.6)';ctx.lineWidth=1.6*DPR;ctx.stroke();
-  ctx.fillStyle=lg.read?'#39ff88':'#8be9ff';
-  ctx.globalAlpha=0.65+Math.sin(t*4+lg.x*5)*0.35;
-  ctx.fillRect(x-12*DPR,y-5*DPR,24*DPR,18*DPR);ctx.globalAlpha=1;
-  ctx.fillStyle='#05030f';
-  for(let i=0;i<3;i++)ctx.fillRect(x-8*DPR,y+(0+i*5.5)*DPR,16*DPR,2.2*DPR);
-  ctx.strokeStyle=lg.read?'#39ff88':'#8be9ff';ctx.lineWidth=1.6*DPR;
-  ctx.beginPath();ctx.moveTo(x-11*DPR,y+10*DPR);
-  ctx.lineTo(x-4*DPR,y+5*DPR);ctx.lineTo(x+2*DPR,y+9*DPR);
-  ctx.lineTo(x+10*DPR,y+3*DPR);ctx.stroke();
-  ctx.fillStyle='#55637f';ctx.fillRect(x-14*DPR,y+20*DPR,28*DPR,7*DPR);
-  ctx.fillStyle='#dfe9ff';
-  for(let i=0;i<6;i++)ctx.fillRect(x-11*DPR+i*4.4*DPR,y+22*DPR,3*DPR,3*DPR);
-  ctx.fillStyle=lg.read?'#39ff88':'#8be9ff';ctx.textAlign='center';
-  ctx.font='bold '+Math.round(10*DPR)+'px ui-monospace,monospace';
-  ctx.fillText(lg.read?'ЖУРНАЛ ✓':'ЖУРНАЛ',x,y-18*DPR)}
- /* pickups */
- for(const pk of ship.pickups){if(pk.taken)continue;
-  const x=(pk.x-cam)*H,y=(pk.y+Math.sin(t*3+pk.x*4)*0.008)*H;
-  if(x<-50||x>W+50)continue;
-  const s=H*0.05;
-  ctx.fillStyle='rgba(10,5,48,.92)';
-  rr(x-s/2,y-s/2,s,s,s*0.28);ctx.fill();
-  ctx.strokeStyle=pk.type==='health'?'#ff3355':pk.type==='insulin'?'#ff4fa3':
-   pk.type==='laser'?'#8be9ff':pk.type==='rocket'?'#ff9a4d':'#ffd23f';
-  ctx.lineWidth=2.6*DPR;ctx.stroke();
-  ctx.textAlign='center';ctx.fillStyle='#ffffff';
-  ctx.font='bold '+Math.round(s*0.52)+'px ui-monospace,monospace';
-  ctx.fillText(pk.type==='health'?'✚':pk.type==='insulin'?'💉':
-   pk.type==='laser'?'⚡':pk.type==='rocket'?'▲':'●',x,y+s*0.19)}
- /* key-card */
- if(!ship.key.taken){
-  const x=(ship.key.x-cam)*H,y=(ship.key.y+Math.sin(t*4)*0.01)*H;
-  ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*3)*0.16);
-  ctx.fillStyle='#39ff88';rr(-19*DPR,-12*DPR,38*DPR,24*DPR,5*DPR);ctx.fill();
-  ctx.fillStyle='#05030f';ctx.fillRect(-19*DPR,-4*DPR,38*DPR,6*DPR);
-  ctx.fillStyle='#ffffff';ctx.textAlign='center';
-  ctx.font='bold '+Math.round(10*DPR)+'px ui-monospace,monospace';
-  ctx.fillText('KEY',0,8*DPR);ctx.restore();
-  ctx.fillStyle='#39ff88';ctx.textAlign='center';
-  ctx.font='bold '+Math.round(11*DPR)+'px ui-monospace,monospace';
-  ctx.fillText(def.keyName.toUpperCase(),x,y-24*DPR)}
- /* artifact */
- if(!ship.artifact.taken){
-  const x=(ship.artifact.x-cam)*H,
-   y=(ship.artifact.y+Math.sin(t*2.6)*0.012)*H;
-  const pu=0.6+Math.sin(t*5)*0.4;
-  const rg=ctx.createRadialGradient(x,y,1,x,y,H*0.11);
-  rg.addColorStop(0,'rgba(255,210,63,'+(0.55*pu)+')');
-  rg.addColorStop(1,'rgba(255,210,63,0)');
-  ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,H*0.11,0,7);ctx.fill();
-  if(def.artKind==='core'){
-   ctx.fillStyle=def.accent;
-   ctx.beginPath();ctx.arc(x,y,H*0.038,0,7);ctx.fill();
-   ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;
-   ctx.beginPath();ctx.ellipse(x,y,H*0.055,H*0.022,t*1.6,0,7);ctx.stroke();
-   ctx.fillStyle='#ffffff';
-   ctx.beginPath();ctx.arc(x-H*0.012,y-H*0.012,H*0.012,0,7);ctx.fill()}
-  else if(def.artKind==='compass'){
-   ctx.fillStyle='#26355e';
-   ctx.beginPath();ctx.arc(x,y,H*0.042,0,7);ctx.fill();
-   ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*DPR;ctx.stroke();
-   ctx.strokeStyle='#ff3355';ctx.lineWidth=3.4*DPR;ctx.lineCap='round';
-   ctx.beginPath();ctx.moveTo(x,y);
-   ctx.lineTo(x+Math.cos(t*0.9)*H*0.034,y+Math.sin(t*0.9)*H*0.034);ctx.stroke();
-   ctx.fillStyle='#ffd23f';
-   ctx.beginPath();ctx.arc(x,y,4*DPR,0,7);ctx.fill()}
-  else{
-   ctx.fillStyle=def.accent;
-   ctx.beginPath();ctx.moveTo(x,y-H*0.055);ctx.lineTo(x+H*0.032,y);
-   ctx.lineTo(x,y+H*0.055);ctx.lineTo(x-H*0.032,y);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#fff3d6';
-   ctx.beginPath();ctx.moveTo(x,y-H*0.055);ctx.lineTo(x+H*0.016,y-H*0.01);
-   ctx.lineTo(x,y+H*0.02);ctx.lineTo(x-H*0.016,y-H*0.01);
-   ctx.closePath();ctx.fill()}
-  ctx.fillStyle='#ffd23f';ctx.textAlign='center';
-  ctx.font='bold '+Math.round(11*DPR)+'px ui-monospace,monospace';
-  ctx.fillText(def.artifact.toUpperCase(),x,y-H*0.085)}
- for(const e of ship.enemies)if(e.hp>0)drawShipEnemy(e,t);
- /* soft lock-on bracket: the enemy the blaster is corrected
-    onto, with a dotted bead from the muzzle while firing */
- if(ship.lock&&ship.lock.hp>0&&state==='ship'){
-  const e=ship.lock,ex=(e.x-cam)*H,ey=e.y*H,ew=e.w*H,eh=e.h*H;
-  const pad=7*DPR,cl=11*DPR;
-  const pu=0.72+Math.sin(t*9)*0.28;
-  ctx.strokeStyle=ship.manualLock===e?'#ffd23f':'#39ff88';
-  ctx.globalAlpha=pu;ctx.lineWidth=2.6*DPR;ctx.lineCap='round';
-  ctx.beginPath();
-  for(const c of[[ex-pad,ey-pad,1,1],[ex+ew+pad,ey-pad,-1,1],
-   [ex-pad,ey+eh+pad,1,-1],[ex+ew+pad,ey+eh+pad,-1,-1]]){
-   ctx.moveTo(c[0]+c[2]*cl,c[1]);ctx.lineTo(c[0],c[1]);
-   ctx.lineTo(c[0],c[1]+c[3]*cl)}
-  ctx.stroke();ctx.globalAlpha=1;
-  if(ship.p.fireHeld){
-   const p=ship.p,wa=p.face>0?p.aim:Math.PI-p.aim;
-   const mx=(p.x+p.w/2+p.face*0.010+Math.cos(wa)*0.062-cam)*H;
-   const my=(p.y+p.h*0.34+Math.sin(wa)*0.062)*H;
-   ctx.strokeStyle='rgba(255,210,63,.55)';ctx.lineWidth=1.8*DPR;
-   ctx.setLineDash([3*DPR,7*DPR]);
-   ctx.beginPath();ctx.moveTo(mx,my);
-   ctx.lineTo(ex+ew/2,ey+eh/2);ctx.stroke();ctx.setLineDash([])}}
- /* bullets + enemy shots */
- for(const b of ship.bullets){
-  const x=(b.x-cam)*H,y=b.y*H;
-  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(b.vy,b.vx));
-  ctx.fillStyle='#35b6ff';ctx.fillRect(-9*DPR,-2.6*DPR,18*DPR,5.2*DPR);
-  ctx.fillStyle='#ffffff';ctx.fillRect(-4*DPR,-1.5*DPR,11*DPR,3*DPR);
-  ctx.restore()}
- for(const sh of ship.shots){
-  const x=(sh.x-cam)*H,y=sh.y*H,pu=1+Math.sin(t*14+sh.x*20)*0.25;
-  ctx.fillStyle='rgba(255,79,163,.35)';
-  ctx.beginPath();ctx.arc(x,y,8*DPR*pu,0,7);ctx.fill();
-  ctx.fillStyle='#ff4fa3';
-  ctx.fillRect(x-4.4*DPR*pu,y-4.4*DPR*pu,8.8*DPR*pu,8.8*DPR*pu)}
- drawShipLisa(t);
- /* particles (screen-space, shared with flight) */
- for(const p of parts){
-  if(p.kind==='text'){ctx.globalAlpha=Math.min(1,p.l/p.max*1.8);
-   ctx.fillStyle=p.c;ctx.textAlign='center';
-   ctx.font='bold '+Math.round(15*DPR)+'px ui-monospace,monospace';
-   ctx.fillText(p.txt,p.x*W,p.y*H);ctx.globalAlpha=1}
-  else if(p.kind==='chunk'){ctx.globalAlpha=Math.min(1,p.l/p.max*1.6);
-   ctx.fillStyle=p.c;const s=p.s*DPR;
-   ctx.fillRect(p.x*W-s/2,p.y*H-s/2,s,s);ctx.globalAlpha=1}
-  else if(p.kind==='flash'&&OPT.flash){
-   ctx.globalAlpha=p.l/p.max*0.8;ctx.fillStyle=p.c||'#fff7d6';
-   ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r*W*(1.4-p.l/p.max),0,7);
-   ctx.fill();ctx.globalAlpha=1}}
- /* objective + prompt + minimap */
- ctx.textAlign='center';
- ctx.font='bold '+Math.round(Math.max(12,Math.min(16,W*0.018)))+'px ui-monospace,monospace';
- const obj=shipObjective(),ow=ctx.measureText(obj).width+28*DPR;
- ctx.fillStyle='rgba(10,5,48,.72)';
- rr(W/2-ow/2,H*0.085,ow,26*DPR,13*DPR);ctx.fill();
- ctx.strokeStyle='rgba(139,233,255,.55)';ctx.lineWidth=1.4*DPR;ctx.stroke();
- ctx.fillStyle='#dfe9ff';ctx.fillText(obj,W/2,H*0.085+18*DPR);
- if(ship.prompt&&state==='ship'){
-  const p=ship.p,px=(p.x+p.w/2-cam)*H,py=(p.y-0.055)*H;
-  ctx.font='bold '+Math.round(13*DPR)+'px ui-monospace,monospace';
-  const pw2=ctx.measureText(ship.prompt).width+24*DPR;
-  ctx.fillStyle='rgba(10,5,48,.88)';
-  rr(px-pw2/2,py-24*DPR,pw2,24*DPR,8*DPR);ctx.fill();
-  ctx.strokeStyle='#39ff88';ctx.lineWidth=1.8*DPR;ctx.stroke();
-  ctx.fillStyle='#baffd9';ctx.fillText(ship.prompt,px,py-7*DPR)}
- /* minimap: rooms, Lisa, key, artifact */
- {const mw=Math.min(W*0.30,300*DPR),mh=34*DPR,
-   mx=W-mw-14*DPR,my=H*0.145;
-  ctx.fillStyle='rgba(5,3,20,.72)';
-  rr(mx,my,mw,mh,8*DPR);ctx.fill();
-  ctx.strokeStyle='rgba(139,233,255,.45)';ctx.lineWidth=1.2*DPR;ctx.stroke();
-  const X=wx=>mx+8*DPR+(wx/ship.worldW)*(mw-16*DPR);
-  ctx.fillStyle='rgba(139,233,255,.30)';
-  ctx.fillRect(X(0.1),my+mh*0.38,X(ship.doorX)-X(0.1),mh*0.30);
-  ctx.fillRect(X(ship.doorX+0.1),my+mh*0.38,
-   X(ship.exitX)-X(ship.doorX+0.1),mh*0.30);
-  ctx.fillRect(X(ship.exitX+0.1),my+mh*0.38,
-   X(ship.worldW-0.05)-X(ship.exitX+0.1),mh*0.30);
-  if(!ship.key.taken){ctx.fillStyle='#39ff88';
-   ctx.fillRect(X(ship.key.x)-3*DPR,my+mh*0.62,6*DPR,6*DPR)}
-  if(!ship.artifact.taken){ctx.fillStyle='#ffd23f';
-   ctx.beginPath();ctx.arc(X(ship.artifact.x),my+mh*0.50,4.4*DPR,0,7);ctx.fill()}
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath();ctx.arc(X(ship.p.x+ship.p.w/2),my+mh*0.50,5.5*DPR,0,7);ctx.fill();
-  ctx.strokeStyle='#ff7a1a';ctx.lineWidth=2.4*DPR;ctx.stroke();
-  ctx.fillStyle='#dfe9ff';ctx.textAlign='left';
-  ctx.font='bold '+Math.round(9.5*DPR)+'px ui-monospace,monospace';
-  ctx.fillText((ship.kind==='base'?'🪐 ':'🚀 ')+def.name.toUpperCase(),mx+8*DPR,my+12*DPR)}
- /* floating joystick (drag on the field): ring + knob + aim */
- if(shipStick&&shipStick.mode==='float'&&state==='ship'){
-  const ax=shipStick.ax*W,ay=shipStick.ay*H;
-  const gx=ax+shipStick.dx*52*DPR,gy=ay+shipStick.dy*52*DPR;
-  ctx.strokeStyle='rgba(139,233,255,.75)';ctx.lineWidth=2.2*DPR;
-  ctx.beginPath();ctx.arc(ax,ay,52*DPR,0,7);ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.35)';
-  ctx.beginPath();ctx.arc(ax,ay,20*DPR,0,7);ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.9)';
-  ctx.beginPath();ctx.arc(gx,gy,16*DPR,0,7);ctx.fill();
-  ctx.fillStyle='#8be9ff';ctx.textAlign='center';
-  ctx.font='bold '+Math.round(13*DPR)+'px ui-monospace,monospace';
-  ctx.fillText(shipStick.dy<-0.55?'▲ ПРИЦЕЛ ВВЕРХ':
-   shipStick.dy>0.55?'▼ ПРИЦЕЛ ВНИЗ':'',ax,ay-64*DPR)}
- drawShipBanner()}
-
+function drawShip(t){drawShipAW(t)}
 function drawBG(t){
  const L=LEVELS[level-1],kind=loc?loc.kind:'orbit';
  if(kind==='inside'){
