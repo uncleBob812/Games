@@ -2891,7 +2891,7 @@ function showBriefing(){state='story';locBanner=false;ov.className='';ov.style.d
  ${cw?'<li>Волна 3: носитель с оружием <b>'+WEAPON_INFO[cw].name+'</b> (иконка над головой) — охота за ним по твоему выбору.</li>':''}
  <li>Глюкозу держать ниже 300: убийства −2, инсулин −55.</li></ul>
  <h3>INSTRUCTIONS</h3>
- <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком — исследование трёх палуб туннелем: наверху мостик и рубка связи, в середине каюты, раздевалка и шлюз, внизу моторный отсек. Виден лишь текущий отсек в свете фонаря; рубильник энергии на мостике включает свет — и защитные турели, ключ-карта лежит внизу в темноте, артефакт за запертой гермодверью. Уйти через шлюз можно в любой момент; слева круглый джойстик — ходьба и лестницы, справа огонь и небольшой прыжок. Астероиды — укрытие для обеих сторон: вражеские выстрелы тоже разбиваются о камни. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
+ <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком — исследование трёх палуб туннелем: наверху мостик и рубка связи, в середине каюты, раздевалка и шлюз, внизу моторный отсек. Виден лишь текущий отсек в свете фонаря; рубильник энергии на мостике включает свет — и защитные турели, ключ-карта лежит внизу в темноте, артефакт за запертой гермодверью. Уйти через шлюз можно в любой момент; лестницы между палубами смещены — одной шахтой все три не пройти, на средней пересадка; слева круглый джойстик — ходьба и лестницы, справа огонь и небольшой прыжок. Астероиды — укрытие для обеих сторон: вражеские выстрелы тоже разбиваются о камни. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
  <h3>АРСЕНАЛ ЛИСЫ</h3>
  <p class="loadout">${loadout}</p>
  <p class="diary">${STORY[level-1].intro}</p>
@@ -4990,8 +4990,9 @@ function offerExplore(){
  каюты, раздевалка и шлюз, внизу моторный отсек. Рубильник энергии — на
  мостике: включишь свет, но проснутся защитные турели. Ключ-карта лежит
  внизу в темноте, артефакт — за запертой гермодверью на средней палубе.
- Порядок — твой; уйти через шлюз можно в любой момент. Джойстик — ходьба
- и лестницы, ▲ у терминала — читать и осматривать.${def.grav<0.9?' Гравитация слабая.':''}</small></p>
+ Порядок — твой; уйти через шлюз можно в любой момент. Лестницы смещены:
+ одной шахтой все три палубы не пройти — на средней палубе пересадка.
+ Джойстик — ходьба и лестницы, ▲ у терминала — читать и осматривать.${def.grav<0.9?' Гравитация слабая.':''}</small></p>
  <button onclick="dockToExplore()">${base?'ПРИЗЕМЛИТЬСЯ · ИССЛЕДОВАТЬ СТАНЦИЮ':'ПРИСТЫКОВАТЬСЯ · ИССЛЕДОВАТЬ КОРАБЛЬ'} ▶</button>
  <button onclick="skipExplore()">ЛЕТЕТЬ ДАЛЬШЕ — НЕ ОТВЕЧАТЬ НА СИГНАЛ</button></div>`;
  const ocv=document.getElementById('offerCv');
@@ -5061,8 +5062,11 @@ function awHoldLabel(def){
    observatory. Main deck: cabins, the locker room, the
    airlock in the middle, cabins, and the locked hold with
    the artifact. Lower deck: the engine room with the
-   key-card, technical tunnels, the reactor. Two ladder
-   shafts (left and right) join all three decks. */
+   key-card, technical tunnels, the reactor. The ladders
+   are staggered: no single shaft runs through all three
+   decks — the up-ladders and down-ladders sit at different
+   x, so changing decks twice means stepping off onto the
+   middle-deck landing and walking to the other shaft. */
 function awDeckPlan(def,kind,artSide){
  const base=kind==='base',hold=awHoldLabel(def);
  const zones=[[0.10,1.55],[1.55,2.72],[2.72,4.48],[4.48,5.65],[5.65,7.10]];
@@ -5108,8 +5112,10 @@ function syncShipControlsMode(){
    both — key-card and power — and power wakes the ship's
    defence turrets, so the order is a real choice: feel your
    way down in the dark first, or light the ship and fight
-   the turrets. Two ladder shafts join the decks; every
-   compartment has a named door at each end. */
+   the turrets. Staggered ladder shafts join the decks —
+   up-shafts outboard, down-shafts inboard, a landing walk
+   on the middle deck between them; every compartment has
+   a named door at each end. */
 function beginExploreAW(kind,def){
  const U=0.34,M=0.60,L=0.92,worldW=7.2,entryX=3.6;
  const artSide=def.hull%2===0?-1:1,keySide=-artSide;
@@ -5120,9 +5126,15 @@ function beginExploreAW(kind,def){
  solids.push({x:7.10,y:0.06,w:0.08,h:0.90,kind:'wall'});
  /* deck slabs with hatch openings over the ladder shafts;
     a grating hatch (one-way) covers each opening, so she
-    walks over it on deck and climbs through it on the ladder */
- const shafts=[2.15,5.05];
- for(const fy of[U,M]){
+    walks over it on deck and climbs through it on the ladder.
+    The shafts are staggered: the upper slab opens only over
+    the up-ladders, the middle slab only over the down-ladders,
+    half a compartment apart — no shaft pierces all three
+    decks, and the slab over a down-ladder (under an up-ladder)
+    is solid, so the middle deck is a real landing, not a
+    pass-through. */
+ const upShafts=[1.98,5.22],downShafts=[2.50,4.70];
+ for(const[fy,shafts]of[[U,upShafts],[M,downShafts]]){
   let segs=[[-0.2,7.4]];
   for(const sx of shafts){
    const out=[];
@@ -5162,7 +5174,14 @@ function beginExploreAW(kind,def){
   roomsAW:comps,comps:comps,artSide:artSide,
   awRoom:7,prevRoom:7,roomT:9,roomLabelT:3.2,
   power:false,powerSwitch:{x:3.98,y:U-0.08},
-  ladders:shafts.flatMap(sx=>[{x:sx,top:U,bottom:M},{x:sx,top:M,bottom:L}]),
+  /* signSide points each shaft's deck signs at the landing
+     between the pair, where the choice is made */
+  ladders:upShafts.map((sx,i)=>({x:sx,top:U,bottom:M,
+    topDeck:1,bottomDeck:2,signSide:i? -1:1}))
+   .concat(downShafts.map((sx,i)=>({x:sx,top:M,bottom:L,
+    topDeck:2,bottomDeck:3,signSide:i?1:-1}))),
+  shaftPairs:[[upShafts[0],downShafts[0]],
+   [downShafts[1],upShafts[1]]],
   p:{x:entryX-0.019,y:M-0.145,w:0.038,h:0.145,vx:0,vy:0,face:1,stride:0.026,
      ground:true,groundKind:'floor',coyote:0,jumpBuf:0,dropT:0,fastFall:0,
      fireT:0,inv:0,anim:0,aim:0.62,squash:0,pushing:0,pushContact:0,
@@ -5184,11 +5203,11 @@ function beginExploreAW(kind,def){
    dir:artSide<0?-1:1,min:artSide<0?5.78:0.72,max:artSide<0?6.55:1.42,
    baseY:M-0.055,t:0,shoot:9,guardian:false,dormant:true}]:[]),
   pickups:[{type:'health',x:artSide<0?6.58:0.62,y:U-0.07,taken:false},
-   {type:'health',x:2.45,y:M-0.07,taken:false},
+   {type:'health',x:2.24,y:M-0.07,taken:false}, /* on the landing */
    {type:'insulin',x:keySide<0?1.18:6.02,y:L-0.07,taken:false},
    {type:'coins',x:4.82,y:M-0.07,taken:false},
    {type:'coins',x:3.60,y:L-0.07,taken:false}],
-  logs:def.logs.map((lg,i)=>({x:[1.95,3.28,3.92][i],
+  logs:def.logs.map((lg,i)=>({x:[1.76,3.28,3.92][i],
    y:[M-0.08,U-0.08,L-0.08][i],read:false,title:lg[0],text:lg[1]})),
   traces:awTraces(def,kind,artSide),tracesRead:0,
   key:{x:keySide<0?0.62:6.58,y:L-0.08,taken:false},
@@ -5321,7 +5340,8 @@ function shipInteract(){
    return}
  /* the central airlock lets her leave whenever she wants —
     with the artifact, with only the story, or with nothing */
- if(aw&&Math.abs(cx-ship.entryX)<0.20&&p.ground){
+ if(aw&&Math.abs(cx-ship.entryX)<0.20&&p.ground&&
+  Math.abs(p.y+p.h-0.60)<0.05){ /* the airlock is on the middle deck only */
   finishShip(ship.hasArtifact,false);return}
  for(const d of ship.doors)
   if(Math.abs(cx-(d.x+d.w/2))<0.19&&cy>d.y-0.12&&cy<d.y+d.h+0.12){
@@ -5525,7 +5545,7 @@ function updateShip(dt){
    Math.abs(pcx0-tr.x)<0.17&&Math.abs(p.y+p.h/2-tr.y)<0.22)||
   (ship.powerSwitch&&Math.abs(pcx0-ship.powerSwitch.x)<0.17&&
    Math.abs(p.y+p.h/2-ship.powerSwitch.y)<0.22)||
-  Math.abs(pcx0-ship.entryX)<0.20;
+  (Math.abs(pcx0-ship.entryX)<0.20&&Math.abs(feet-0.60)<0.05);
  if(upNow&&!p.upLatch&&p.ground&&nearReadable)shipInteractQueued=true;
  p.upLatch=upNow;
  if(shipJumpQueued){shipJumpQueued=false;
@@ -5867,8 +5887,10 @@ function updateShip(dt){
       !ship.hasKey?'🔒 НУЖНА КЛЮЧ-КАРТА · ВНИЗУ ▼':'🔑 ОТКРЫВАЕТСЯ';
    if(!ship.prompt&&ladder&&p.ground)
     ship.prompt=Math.abs((p.y+p.h)-ladder.top)<0.05?
-     '▼ ДЖОЙСТИК ВНИЗ · ЛЕСТНИЦА':'▲ ДЖОЙСТИК ВВЕРХ · ЛЕСТНИЦА';
-   if(!ship.prompt&&Math.abs(pcx-ship.entryX)<0.20&&p.ground)
+     '▼ ЛЕСТНИЦА · ПАЛУБА '+(ladder.bottomDeck||''):
+     '▲ ЛЕСТНИЦА · ПАЛУБА '+(ladder.topDeck||'');
+   if(!ship.prompt&&Math.abs(pcx-ship.entryX)<0.20&&p.ground&&
+    Math.abs(p.y+p.h-0.60)<0.05)
     ship.prompt=ship.hasArtifact?
      '▲ ШЛЮЗ · УЙТИ С АРТЕФАКТОМ':'▲ ШЛЮЗ · УЙТИ МОЖНО В ЛЮБОЙ МОМЕНТ';
    if(!ship.prompt)for(const c of ship.crates)
@@ -6548,18 +6570,90 @@ function awCompProp(c,x0,x1,fy,u,def,t){
   awPoly([[chx-dir*13*u,fy-34*u],[chx-dir*16*u,fy-66*u],
    [chx-dir*4*u,fy-66*u],[chx-dir*2*u,fy-34*u]],sil2)};
  if(c.prop==='bridge'){
-  /* panoramic window with stars over the console row */
-  const wy=fy-118*u;
-  ctx.fillStyle='#05070e';ctx.fillRect(cx-150*u,wy,300*u,52*u);
-  for(let i=0;i<22;i++){ctx.fillStyle='rgba(225,238,255,.85)';
-   ctx.fillRect(cx-142*u+awHash(i*3.7)*284*u,wy+5*u+awHash(i*9.1)*42*u,
-    1.8*u,1.8*u)}
-  ctx.fillStyle=acc;ctx.globalAlpha=0.5;
-  ctx.beginPath();ctx.arc(cx+118*u,wy+58*u,34*u,0,7);ctx.fill();
-  ctx.globalAlpha=1;ctx.strokeStyle=edge;ctx.lineWidth=3*u;
-  ctx.strokeRect(cx-150*u,wy,300*u,52*u);
-  ctx.beginPath();ctx.moveTo(cx-50*u,wy);ctx.lineTo(cx-50*u,wy+52*u);
-  ctx.moveTo(cx+50*u,wy);ctx.lineTo(cx+50*u,wy+52*u);ctx.stroke();
+  /* panoramic window over the console row: the derelict
+     still drifts, so the stars slide past in two slow
+     layers — faster once the power (and the drive) is on */
+  const wy=fy-124*u,ww=300*u,wh=56*u,wx=cx-150*u;
+  ctx.save();ctx.beginPath();ctx.rect(wx,wy,ww,wh);ctx.clip();
+  const sky=ctx.createLinearGradient(wx,wy,wx,wy+wh);
+  sky.addColorStop(0,'#04060f');sky.addColorStop(1,'#0a1226');
+  ctx.fillStyle=sky;ctx.fillRect(wx,wy,ww,wh);
+  /* nebula wash, tinted by the ship's own accent */
+  ctx.globalAlpha=0.16;ctx.fillStyle=acc;
+  ctx.beginPath();ctx.ellipse(wx+ww*0.30,wy+wh*0.30,ww*0.34,wh*0.55,
+   -0.35,0,7);ctx.fill();
+  ctx.globalAlpha=0.10;
+  ctx.beginPath();ctx.ellipse(wx+ww*0.72,wy+wh*0.75,ww*0.26,wh*0.45,
+   0.3,0,7);ctx.fill();ctx.globalAlpha=1;
+  const drift=t*(ship.power?5.2:1.6);
+  for(const[layer,spd,sz,al]of[[0,0.35,1.3,0.5],[1,1,2.0,0.9]]){
+   for(let i=0;i<26;i++){
+    const sx=wx+((awHash(i*3.7+layer*17.3)*300-
+     drift*spd)%300+300)%300*u;
+    const sy=wy+(4+awHash(i*9.1+layer*5.9)*44)*u;
+    const tw=0.65+0.35*Math.sin(t*1.7+i*2.3+layer*4);
+    ctx.fillStyle='rgba(225,238,255,'+(al*tw)+')';
+    ctx.fillRect(sx,sy,sz*u,sz*u);
+    if(layer&&i%9===0){ /* a few stars with cross glints */
+     ctx.fillStyle='rgba(225,238,255,'+(0.35*tw)+')';
+     ctx.fillRect(sx-3*u,sy+0.6*u,8*u,0.9*u);
+     ctx.fillRect(sx+0.6*u,sy-3*u,0.9*u,8*u)}}}
+  /* a ringed planet centred over the sill — the captain's
+     chair silhouetted against it — terminator on it */
+  const plx=wx+ww*0.5,ply=wy+wh*0.98,plr=27*u;
+  ctx.strokeStyle='rgba(210,222,240,.4)';ctx.lineWidth=3*u;
+  ctx.beginPath();ctx.ellipse(plx,ply,plr*1.65,plr*0.34,-0.28,
+   Math.PI*0.95,Math.PI*2.05);ctx.stroke();
+  ctx.fillStyle=acc;ctx.globalAlpha=0.75;
+  ctx.beginPath();ctx.arc(plx,ply,plr,0,7);ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle='rgba(4,6,14,.55)';
+  ctx.beginPath();ctx.ellipse(plx-plr*0.45,ply-plr*0.2,plr*0.85,
+   plr*1.02,0.35,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.16)';
+  ctx.beginPath();ctx.ellipse(plx+plr*0.35,ply-plr*0.45,plr*0.5,
+   plr*0.22,-0.4,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(210,222,240,.55)';ctx.lineWidth=3*u;
+  ctx.beginPath();ctx.ellipse(plx,ply,plr*1.65,plr*0.34,-0.28,
+   -Math.PI*0.05,Math.PI*0.95);ctx.stroke();
+  /* distant wreck silhouette, barely moving */
+  const wrx=wx+ww*0.16-((t*0.55)%40)*u,wry=wy+wh*0.34;
+  ctx.fillStyle='rgba(10,14,24,.9)';
+  awPoly([[wrx-26*u,wry],[wrx+18*u,wry-5*u],[wrx+30*u,wry],
+   [wrx+18*u,wry+5*u],[wrx-14*u,wry+5*u]],'rgba(10,14,24,.9)');
+  ctx.fillRect(wrx-4*u,wry-13*u,5*u,9*u);
+  if(Math.sin(t*1.3)>0.55){ctx.fillStyle='rgba(255,90,80,.9)';
+   ctx.beginPath();ctx.arc(wrx+2*u,wry-14*u,1.8*u,0,7);ctx.fill()}
+  /* holo route over the glass once the ship has power */
+  if(ship.power){
+   ctx.strokeStyle='rgba(127,212,232,.65)';ctx.lineWidth=1.8*u;
+   ctx.setLineDash([5*u,5*u]);ctx.lineDashOffset=-t*14*u;
+   ctx.beginPath();
+   for(let i=0;i<=6;i++){const hx=wx+18*u+i*(ww-90*u)/6,
+     hy=wy+wh*0.72-Math.sin(i*0.9)*wh*0.34;
+    i?ctx.lineTo(hx,hy):ctx.moveTo(hx,hy)}ctx.stroke();
+   ctx.setLineDash([]);
+   ctx.strokeStyle='rgba(255,120,120,.9)';ctx.lineWidth=2*u;
+   ctx.beginPath();ctx.arc(wx+ww-56*u,wy+wh*0.40,8*u,0,7);ctx.stroke();
+   ctx.fillStyle='#ffd23f';ctx.beginPath();
+   ctx.arc(wx+18*u,wy+wh*0.72,3*u,0,7);ctx.fill()}
+  /* glass reflection + frost in the corners */
+  ctx.fillStyle='rgba(200,225,250,.07)';
+  awPoly([[wx+ww*0.08,wy+wh],[wx+ww*0.30,wy],[wx+ww*0.44,wy],
+   [wx+ww*0.22,wy+wh]],'rgba(200,225,250,.07)');
+  awPoly([[wx+ww*0.52,wy+wh],[wx+ww*0.66,wy],[wx+ww*0.72,wy],
+   [wx+ww*0.58,wy+wh]],'rgba(200,225,250,.05)');
+  ctx.fillStyle='rgba(215,235,250,.20)';
+  for(const[fx,fy2]of[[wx,wy],[wx+ww,wy],[wx,wy+wh],[wx+ww,wy+wh]]){
+   ctx.beginPath();ctx.ellipse(fx,fy2,26*u,13*u,0,0,7);ctx.fill()}
+  ctx.restore();
+  ctx.strokeStyle=edge;ctx.lineWidth=3*u;
+  ctx.strokeRect(wx,wy,ww,wh);
+  ctx.beginPath();ctx.moveTo(cx-50*u,wy);ctx.lineTo(cx-50*u,wy+wh);
+  ctx.moveTo(cx+50*u,wy);ctx.lineTo(cx+50*u,wy+wh);ctx.stroke();
+  ctx.fillStyle='rgba(190,205,225,.6)';
+  for(let i=0;i<=6;i++){ctx.beginPath();
+   ctx.arc(wx+i*ww/6,wy-4*u,1.8*u,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(wx+i*ww/6,wy+wh+4*u,1.8*u,0,7);ctx.fill()}
   awPoly([[cx-170*u,fy],[cx-150*u,fy-44*u],[cx+150*u,fy-44*u],
    [cx+170*u,fy]],sil);
   scr(cx-128*u,fy-84*u,64*u,36*u);scr(cx+64*u,fy-84*u,64*u,36*u);
@@ -6616,10 +6710,23 @@ function awCompProp(c,x0,x1,fy,u,def,t){
   chair(cx-70*u,1);chair(cx+70*u,-1)}
  else if(c.prop==='observatory'){
   const px=cx-60*u,py=fy-72*u,pr=46*u;
-  ctx.fillStyle='#05070e';ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.fill();
-  for(let i=0;i<16;i++){ctx.fillStyle='rgba(225,238,255,.85)';
-   ctx.fillRect(px+(awHash(i*4.3)-0.5)*pr*1.7,py+(awHash(i*8.9)-0.5)*pr*1.7,
-    1.8*u,1.8*u)}
+  ctx.save();ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.clip();
+  ctx.fillStyle='#05070e';ctx.fillRect(px-pr,py-pr,pr*2,pr*2);
+  /* same slow drift as the bridge panorama */
+  const odr=t*(ship.power?3.4:1.1);
+  for(let i=0;i<22;i++){
+   const sx=px-pr+((awHash(i*4.3)*92-odr)%92+92)%92*u;
+   const sy=py+(awHash(i*8.9)-0.5)*pr*1.7;
+   ctx.fillStyle='rgba(225,238,255,'+
+    (0.45+0.45*Math.sin(t*1.5+i*1.9))+')';
+   ctx.fillRect(sx,sy,1.8*u,1.8*u)}
+  /* planet limb rising at the bottom of the glass */
+  ctx.fillStyle=acc;ctx.globalAlpha=0.5;
+  ctx.beginPath();ctx.arc(px+pr*0.55,py+pr*1.55,pr*1.05,0,7);ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle='rgba(215,235,250,.14)';
+  awPoly([[px-pr*0.7,py+pr],[px-pr*0.1,py-pr],[px+pr*0.12,py-pr],
+   [px-pr*0.48,py+pr]],'rgba(215,235,250,.14)');
+  ctx.restore();
   ctx.strokeStyle='rgba(170,188,214,.8)';ctx.lineWidth=5*u;
   ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.stroke();
   /* telescope on a tripod, still aimed */
@@ -6678,6 +6785,63 @@ function awCompProp(c,x0,x1,fy,u,def,t){
   ctx.fillStyle='rgba(230,223,208,.9)';
   ctx.fillRect(cx-16*u,fy-53*u,10*u,9*u)}
  else if(c.prop==='engine'){
+  /* drive turbine in its housing, left of the motor: blades
+     barely creep on residual pressure, spin up with power */
+  {const tx=cx-218*u,ty=fy-80*u,tr=62*u;
+   ctx.fillStyle=sil;ctx.beginPath();ctx.arc(tx,ty,tr,0,7);ctx.fill();
+   ctx.strokeStyle=edge;ctx.lineWidth=2.4*u;
+   ctx.beginPath();ctx.arc(tx,ty,tr,0,7);ctx.stroke();
+   ctx.fillStyle='rgba(190,205,225,.55)';
+   for(let i=0;i<10;i++){const a=i*Math.PI/5;
+    ctx.beginPath();ctx.arc(tx+Math.cos(a)*(tr-7*u),
+     ty+Math.sin(a)*(tr-7*u),2.2*u,0,7);ctx.fill()}
+   ctx.fillStyle='#070b13';ctx.beginPath();
+   ctx.arc(tx,ty,tr-14*u,0,7);ctx.fill();
+   const spin=t*(ship.power?2.6:0.22);
+   for(let i=0;i<9;i++){const a=spin+i*Math.PI*2/9;
+    const bx=tx+Math.cos(a)*13*u,by=ty+Math.sin(a)*13*u;
+    const ex=tx+Math.cos(a+0.55)*(tr-19*u),
+     ey=ty+Math.sin(a+0.55)*(tr-19*u);
+    const mx2=tx+Math.cos(a+0.28)*(tr-30*u),
+     my2=ty+Math.sin(a+0.28)*(tr-30*u);
+    awPoly([[bx,by],[mx2,my2],[ex,ey],
+     [tx+Math.cos(a+0.16)*(tr-22*u),
+      ty+Math.sin(a+0.16)*(tr-22*u)]],
+     i%2?'rgba(96,112,142,.95)':'rgba(74,88,116,.95)')}
+   const hub=ship.power?0.8+Math.sin(t*3.1)*0.18:0.22;
+   const hg=ctx.createRadialGradient(tx,ty,1,tx,ty,20*u);
+   hg.addColorStop(0,'rgba(200,248,255,'+hub+')');
+   hg.addColorStop(0.5,'rgba(90,200,240,'+(hub*0.5)+')');
+   hg.addColorStop(1,'rgba(40,120,200,0)');
+   ctx.fillStyle=hg;ctx.beginPath();ctx.arc(tx,ty,20*u,0,7);ctx.fill();
+   ctx.fillStyle=sil2;ctx.beginPath();ctx.arc(tx,ty,9*u,0,7);ctx.fill();
+   ctx.strokeStyle=edge;ctx.lineWidth=1.6*u;
+   ctx.beginPath();ctx.arc(tx,ty,9*u,0,7);ctx.stroke();
+   ctx.fillStyle='rgba(226,232,242,.55)';ctx.textAlign='center';
+   ctx.font='600 '+Math.round(8.5*DPR)+'px ui-monospace,monospace';
+   ctx.fillText('ТУРБИНА ПРИВОДА',tx,fy-6*u)}
+  /* feed pipe along the ceiling, turbine to core, with
+     flow lights running when the ship has power */
+  ctx.strokeStyle='rgba(90,104,132,.9)';ctx.lineWidth=7*u;
+  ctx.beginPath();ctx.moveTo(cx-218*u,fy-140*u);
+  ctx.lineTo(cx+168*u,fy-140*u);ctx.stroke();
+  ctx.strokeStyle='rgba(220,232,248,.30)';ctx.lineWidth=1.8*u;
+  ctx.beginPath();ctx.moveTo(cx-218*u,fy-143*u);
+  ctx.lineTo(cx+168*u,fy-143*u);ctx.stroke();
+  if(ship.power){ctx.fillStyle='rgba(140,230,255,.9)';
+   for(let i=0;i<6;i++){const fx=cx-218*u+
+     ((t*90+i*64)%386)*u;
+    ctx.beginPath();ctx.arc(fx,fy-140*u,2.6*u,0,7);ctx.fill()}}
+  /* chain hoist over the motor, hook swaying a degree */
+  {const hx=cx-24*u,sway=Math.sin(t*0.7)*4*u;
+   ctx.strokeStyle='rgba(170,188,214,.65)';ctx.lineWidth=2.2*u;
+   ctx.setLineDash([4*u,3*u]);ctx.beginPath();
+   ctx.moveTo(hx,fy-148*u);ctx.lineTo(hx+sway,fy-112*u);ctx.stroke();
+   ctx.setLineDash([]);
+   ctx.fillStyle=sil2;ctx.fillRect(hx+sway-7*u,fy-116*u,14*u,12*u);
+   ctx.strokeStyle='rgba(205,216,232,.8)';ctx.lineWidth=3*u;
+   ctx.beginPath();ctx.arc(hx+sway+3*u,fy-98*u,7*u,
+    Math.PI*0.9,Math.PI*2.15);ctx.stroke()}
   /* the motor itself: block, cylinders, exhaust pipes */
   awPoly([[cx-170*u,fy],[cx-170*u,fy-78*u],[cx+60*u,fy-78*u],
    [cx+96*u,fy]],sil);
@@ -6701,11 +6865,88 @@ function awCompProp(c,x0,x1,fy,u,def,t){
   ctx.fillStyle=acc;ctx.globalAlpha=0.65;
   ctx.fillRect(cx-170*u,fy-24*u,240*u,5*u);ctx.globalAlpha=1;
   /* tool bench */
-  ctx.fillStyle=sil2;ctx.fillRect(cx+120*u,fy-46*u,110*u,7*u);
-  ctx.fillRect(cx+128*u,fy-39*u,6*u,39*u);
-  ctx.fillRect(cx+216*u,fy-39*u,6*u,39*u);
+  ctx.fillStyle=sil2;ctx.fillRect(cx+100*u,fy-46*u,72*u,7*u);
+  ctx.fillRect(cx+108*u,fy-39*u,6*u,39*u);
+  ctx.fillRect(cx+158*u,fy-39*u,6*u,39*u);
   ctx.fillStyle='rgba(190,205,225,.6)';
-  for(let i=0;i<4;i++)ctx.fillRect(cx+(132+i*24)*u,fy-56*u,14*u,9*u)}
+  for(let i=0;i<4;i++)ctx.fillRect(cx+(108+i*17)*u,fy-56*u,12*u,9*u);
+  /* steam sighing from the exhaust joint */
+  for(let i=0;i<5;i++){
+   const ph=(t*0.16+i*0.2)%1;
+   ctx.fillStyle='rgba(205,225,245,'+
+    ((ship.power?0.20:0.10)*(1-ph))+')';
+   ctx.beginPath();ctx.ellipse(cx+(96+ph*36)*u,
+    fy-(92+ph*44)*u,(8+ph*17)*u,(5+ph*10)*u,0,0,7);ctx.fill()}
+  /* the energy core in its glass column, right of the motor:
+     a plasma thread that thickens and brightens with power,
+     bubbles of coolant rising past it */
+  {const kx=cx+196*u,ktop=fy-128*u,kbot=fy-12*u;
+   const pulse=ship.power?0.78+Math.sin(t*2.9)*0.2:0.20;
+   ctx.fillStyle='rgba(90,200,240,'+(pulse*0.16)+')';
+   ctx.beginPath();ctx.ellipse(kx,fy-4*u,52*u,8*u,0,0,7);ctx.fill();
+   ctx.fillStyle='rgba(16,26,40,.92)';
+   rr(kx-23*u,ktop,46*u,kbot-ktop,12*u);ctx.fill();
+   const kg=ctx.createLinearGradient(kx,ktop,kx,kbot);
+   kg.addColorStop(0,'rgba(190,245,255,'+pulse+')');
+   kg.addColorStop(0.5,'rgba(90,200,240,'+(pulse*0.75)+')');
+   kg.addColorStop(1,'rgba(60,140,230,'+pulse+')');
+   ctx.fillStyle=kg;
+   const kw=(ship.power?9+Math.sin(t*4.3)*2.4:4.5)*u;
+   rr(kx-kw/2,ktop+8*u,kw,kbot-ktop-16*u,kw/2);ctx.fill();
+   ctx.fillStyle='rgba(240,252,255,'+(pulse*0.9)+')';
+   rr(kx-1.8*u,ktop+10*u,3.6*u,kbot-ktop-20*u,1.8*u);ctx.fill();
+   for(let i=0;i<7;i++){ /* coolant bubbles */
+    const by=kbot-10*u-((t*(ship.power?26:7)+i*17)%96)*u;
+    ctx.fillStyle='rgba(200,240,255,.5)';
+    ctx.beginPath();ctx.arc(kx+(awHash(i*6.1)-0.5)*30*u,by,
+     (1.6+awHash(i*2.7)*2)*u,0,7);ctx.fill()}
+   ctx.strokeStyle='rgba(170,205,235,.75)';ctx.lineWidth=2.2*u;
+   rr(kx-23*u,ktop,46*u,kbot-ktop,12*u);ctx.stroke();
+   ctx.fillStyle=sil2;
+   for(const ry of[ktop-4*u,fy-72*u,kbot-2*u])
+    ctx.fillRect(kx-28*u,ry,56*u,8*u);
+   ctx.strokeStyle=edge;ctx.lineWidth=1.3*u;
+   for(const ry of[ktop-4*u,fy-72*u,kbot-2*u])
+    ctx.strokeRect(kx-28*u,ry,56*u,8*u);
+   /* cables core -> motor, core -> ceiling bus */
+   ctx.strokeStyle='rgba(24,30,46,.95)';ctx.lineWidth=5*u;
+   ctx.beginPath();ctx.moveTo(kx-24*u,fy-40*u);
+   ctx.quadraticCurveTo(cx+120*u,fy-26*u,cx+88*u,fy-44*u);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(kx,fy-132*u);
+   ctx.lineTo(kx,fy-140*u);ctx.stroke();
+   ctx.fillStyle='rgba(226,232,242,.55)';ctx.textAlign='center';
+   ctx.font='600 '+Math.round(8.5*DPR)+'px ui-monospace,monospace';
+   ctx.fillText('ЭНЕРГОЯДРО',kx,fy-2*u)}
+  /* hydro coolant tank feeding the core: liquid, bubbles,
+     a sight glass and a pipe across */
+  {const hx2=cx+272*u,htop=fy-114*u,hbot=fy-12*u;
+   ctx.fillStyle=sil;rr(hx2-27*u,htop,54*u,hbot-htop,16*u);ctx.fill();
+   ctx.save();rr(hx2-27*u,htop,54*u,hbot-htop,16*u);ctx.clip();
+   const lvl=hbot-(hbot-htop)*0.62+Math.sin(t*1.1)*1.6*u;
+   ctx.fillStyle='rgba(46,160,170,.72)';
+   ctx.fillRect(hx2-27*u,lvl,54*u,hbot-lvl);
+   ctx.fillStyle='rgba(170,240,245,.8)';
+   ctx.fillRect(hx2-27*u,lvl,54*u,2.4*u);
+   for(let i=0;i<6;i++){
+    const by=hbot-6*u-((t*11+i*13)%52)*u;
+    ctx.fillStyle='rgba(220,250,252,.55)';
+    ctx.beginPath();ctx.arc(hx2+(awHash(i*4.9)-0.5)*38*u,by,
+     (1.4+awHash(i*3.3)*1.8)*u,0,7);ctx.fill()}
+   ctx.restore();
+   ctx.strokeStyle=edge;ctx.lineWidth=2*u;
+   rr(hx2-27*u,htop,54*u,hbot-htop,16*u);ctx.stroke();
+   ctx.fillStyle='rgba(220,232,248,.85)';
+   for(let i=0;i<4;i++)ctx.fillRect(hx2+18*u,htop+(16+i*20)*u,6*u,2*u);
+   ctx.strokeStyle='rgba(90,104,132,.95)';ctx.lineWidth=6*u;
+   ctx.beginPath();ctx.moveTo(hx2-27*u,fy-96*u);
+   ctx.quadraticCurveTo(cx+232*u,fy-104*u,cx+220*u,fy-92*u);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(hx2-27*u,fy-30*u);
+   ctx.quadraticCurveTo(cx+234*u,fy-22*u,cx+222*u,fy-34*u);ctx.stroke();
+   ctx.fillStyle='rgba(6,8,14,.8)';
+   rr(hx2-30*u,fy-66*u,60*u,15*u,3*u);ctx.fill();
+   ctx.fillStyle='#bfe8ec';ctx.textAlign='center';
+   ctx.font='600 '+Math.round(8*DPR)+'px ui-monospace,monospace';
+   ctx.fillText('ГИДРО',hx2,fy-55*u)}}
  else if(c.prop==='reactor'){
   const rx=cx,ry=fy-62*u;
   ctx.fillStyle=sil;rr(rx-58*u,fy-124*u,116*u,124*u,26*u);ctx.fill();
@@ -6719,6 +6960,54 @@ function awCompProp(c,x0,x1,fy,u,def,t){
   ctx.fillStyle=rg;ctx.beginPath();ctx.arc(rx,ry,44*u,0,7);ctx.fill();
   ctx.strokeStyle='rgba(170,188,214,.7)';ctx.lineWidth=4*u;
   ctx.beginPath();ctx.arc(rx,ry,34*u,0,7);ctx.stroke();
+  /* containment rings turning around the core, plasma arcs
+     snapping to them when the reactor is awake */
+  ctx.fillStyle='rgba(90,200,240,'+(core*0.14)+')';
+  ctx.beginPath();ctx.ellipse(rx,fy-4*u,86*u,9*u,0,0,7);ctx.fill();
+  for(const[rot,spd,al]of[[0.5,0.55,0.75],[-0.4,-0.38,0.5]]){
+   ctx.strokeStyle='rgba(140,225,250,'+(ship.power?al:al*0.35)+')';
+   ctx.lineWidth=2.6*u;ctx.beginPath();
+   ctx.ellipse(rx,ry,52*u,17*u,t*spd+rot,0,7);ctx.stroke();
+   for(let i=0;i<4;i++){const a=t*spd+rot+i*Math.PI/2;
+    ctx.fillStyle='rgba(200,245,255,'+(ship.power?0.95:0.35)+')';
+    ctx.beginPath();ctx.arc(rx+Math.cos(a)*52*u,
+     ry+Math.sin(a)*17*u,3*u,0,7);ctx.fill()}}
+  if(ship.power)for(let i=0;i<3;i++){
+   if(awHash(Math.floor(t*11)+i*7.3)<0.45)continue;
+   const a=awHash(Math.floor(t*11)*1.7+i*3.1)*Math.PI*2;
+   ctx.strokeStyle='rgba(190,242,255,.85)';ctx.lineWidth=1.7*u;
+   ctx.beginPath();ctx.moveTo(rx,ry);
+   for(let s2=1;s2<=4;s2++){const rr2=s2/4;
+    ctx.lineTo(rx+Math.cos(a)*46*u*rr2+
+     (awHash(i*13+s2*3+Math.floor(t*11))-0.5)*13*u,
+     ry+Math.sin(a)*40*u*rr2+
+     (awHash(i*7+s2*5+Math.floor(t*11))-0.5)*13*u)}
+   ctx.stroke()}
+  /* vertical plasma thread through the housing */
+  ctx.fillStyle='rgba(190,245,255,'+(core*0.55)+')';
+  rr(rx-2.4*u,fy-120*u,4.8*u,112*u,2.4*u);ctx.fill();
+  /* hydro coolant columns flanking the housing */
+  for(const side of[-1,1]){
+   const hx3=rx+side*86*u;
+   ctx.fillStyle='rgba(16,26,40,.92)';
+   rr(hx3-11*u,fy-112*u,22*u,100*u,9*u);ctx.fill();
+   ctx.save();rr(hx3-11*u,fy-112*u,22*u,100*u,9*u);ctx.clip();
+   const lvl2=fy-12*u-58*u+Math.sin(t*1.3+side)*2*u;
+   ctx.fillStyle='rgba(46,160,170,.68)';
+   ctx.fillRect(hx3-11*u,lvl2,22*u,fy-12*u-lvl2);
+   for(let i=0;i<4;i++){
+    const by=fy-16*u-((t*(ship.power?20:6)+i*15)%50)*u;
+    ctx.fillStyle='rgba(220,250,252,.5)';
+    ctx.beginPath();ctx.arc(hx3+(awHash(i*5.7+side)-0.5)*12*u,by,
+     1.7*u,0,7);ctx.fill()}
+   ctx.restore();
+   ctx.strokeStyle=edge;ctx.lineWidth=1.8*u;
+   rr(hx3-11*u,fy-112*u,22*u,100*u,9*u);ctx.stroke();
+   ctx.strokeStyle='rgba(90,104,132,.95)';ctx.lineWidth=5*u;
+   ctx.beginPath();ctx.moveTo(hx3-side*11*u,fy-92*u);
+   ctx.lineTo(rx+side*56*u,fy-92*u);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(hx3-side*11*u,fy-28*u);
+   ctx.lineTo(rx+side*56*u,fy-28*u);ctx.stroke()}
   ctx.strokeStyle='rgba(90,104,132,.95)';ctx.lineWidth=10*u;
   ctx.beginPath();ctx.moveTo(rx-58*u,fy-96*u);
   ctx.quadraticCurveTo(rx-150*u,fy-112*u,rx-230*u,fy-100*u);
@@ -7025,24 +7314,78 @@ function drawShipAW(t){
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y+h-3*u,w,3*u);
   ctx.fillStyle='rgba(0,0,0,.35)';
   for(let xx=x+26*u;xx<x+w;xx+=74*u)ctx.fillRect(xx,y+6*u,3*u,h-9*u)}
- /* ladders in their shafts, with deck signs */
+ /* the middle-deck landings between each staggered pair:
+    a painted walkway with chevrons, so the eye reads
+    "step off here, walk to the other shaft" */
+ for(const pair of ship.shaftPairs||[]){
+  const xa=X(pair[0]),xb=X(pair[1]),yf=Y(0.60);
+  if(xb<-40*u||xa>W+40*u)continue;
+  ctx.fillStyle='rgba(232,200,106,.16)';
+  ctx.fillRect(xa,yf-4*u,xb-xa,4*u);
+  ctx.strokeStyle='rgba(232,200,106,.75)';ctx.lineWidth=2.4*u;
+  ctx.lineCap='round';ctx.beginPath();
+  for(let cxp=xa+26*u;cxp<xb-14*u;cxp+=30*u){
+   ctx.moveTo(cxp-6*u,yf-16*u);ctx.lineTo(cxp+4*u,yf-10*u);
+   ctx.lineTo(cxp-6*u,yf-4*u);
+   ctx.moveTo(cxp+16*u,yf-16*u);ctx.lineTo(cxp+6*u,yf-10*u);
+   ctx.lineTo(cxp+16*u,yf-4*u)}ctx.stroke();
+  const mid=(xa+xb)/2;
+  ctx.font='600 '+Math.round(9*DPR)+'px ui-monospace,monospace';
+  const lab='ПЕРЕСАДКА ▲▼',lw=ctx.measureText(lab).width+16*u;
+  ctx.fillStyle='rgba(6,8,14,.85)';
+  rr(mid-lw/2,yf-122*u,lw,16*u,3*u);ctx.fill();
+  ctx.strokeStyle='rgba(232,200,106,.55)';ctx.lineWidth=1.2*u;ctx.stroke();
+  ctx.fillStyle='#f2dfae';ctx.textAlign='center';
+  ctx.fillText(lab,mid,yf-110*u)}
+ /* ladders in their own shafts: a dark recess with riveted
+    pillars, grab rails rising through the hatch, hazard
+    frame where the shaft pierces the slab, and a deck sign
+    at each end pointing where this ladder — and only this
+    ladder — goes */
  for(const l of ship.ladders){
   const x=X(l.x),y0=Y(l.top),y1=Y(l.bottom);
-  if(x<-60*u||x>W+60*u)continue;
-  ctx.strokeStyle='rgba(205,216,232,.6)';ctx.lineWidth=3.4*u;
-  ctx.beginPath();
-  ctx.moveTo(x-11*u,y0-8*u);ctx.lineTo(x-11*u,y1);
-  ctx.moveTo(x+11*u,y0-8*u);ctx.lineTo(x+11*u,y1);ctx.stroke();
+  if(x<-90*u||x>W+90*u)continue;
+  ctx.fillStyle='rgba(4,6,11,.78)';
+  ctx.fillRect(x-19*u,y0-4*u,38*u,y1-y0+4*u);
+  ctx.fillStyle='rgba(16,21,34,.97)';
+  ctx.fillRect(x-25*u,y0-6*u,6*u,y1-y0+6*u);
+  ctx.fillRect(x+19*u,y0-6*u,6*u,y1-y0+6*u);
+  ctx.fillStyle='rgba(190,205,225,.45)';
+  for(let ry=y0+12*u;ry<y1-6*u;ry+=28*u){
+   ctx.beginPath();ctx.arc(x-22*u,ry,1.7*u,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(x+22*u,ry,1.7*u,0,7);ctx.fill()}
+  /* hazard frame at the hatch (top end) + base plate */
+  for(let i=0;i<5;i++){
+   ctx.fillStyle=i%2?'rgba(20,16,8,.9)':'rgba(232,200,106,.8)';
+   ctx.fillRect(x-25*u+i*10*u,y0-3*u,10*u,5*u)}
+  ctx.fillStyle='rgba(30,38,56,.95)';
+  ctx.fillRect(x-25*u,y1-4*u,50*u,4*u);
+  /* rails: grab handles above the hatch, feet on the deck */
+  ctx.strokeStyle='rgba(205,216,232,.68)';ctx.lineWidth=3.4*u;
+  ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(x-11*u,y0-30*u);ctx.lineTo(x-11*u,y1);
+  ctx.moveTo(x+11*u,y0-30*u);ctx.lineTo(x+11*u,y1);ctx.stroke();
   ctx.lineWidth=2.6*u;ctx.beginPath();
-  for(let y=y0+8*u;y<y1-4*u;y+=15*u){
+  for(let y=y0+10*u;y<y1-5*u;y+=15*u){
    ctx.moveTo(x-11*u,y);ctx.lineTo(x+11*u,y)}ctx.stroke();
-  const deckNo=l.top<0.4?1:2;
-  ctx.fillStyle='rgba(6,8,14,.85)';
-  rr(x+16*u,y1-34*u,74*u,17*u,3*u);ctx.fill();
-  ctx.strokeStyle='rgba(190,205,225,.5)';ctx.lineWidth=1.2*u;ctx.stroke();
-  ctx.fillStyle='#dfe9ff';ctx.textAlign='left';
-  ctx.font='600 '+Math.round(9.5*DPR)+'px ui-monospace,monospace';
-  ctx.fillText('▲ ПАЛУБА '+deckNo,x+21*u,y1-21*u)}
+  ctx.strokeStyle='rgba(240,246,255,.35)';ctx.lineWidth=1.1*u;
+  ctx.beginPath();
+  for(let y=y0+10*u;y<y1-5*u;y+=15*u){
+   ctx.moveTo(x-11*u,y-1.4*u);ctx.lineTo(x+11*u,y-1.4*u)}ctx.stroke();
+  /* deck signs at both ends, facing the landing */
+  const side=l.signSide||1;
+  const sign=(sy,txt)=>{
+   ctx.font='600 '+Math.round(9.5*DPR)+'px ui-monospace,monospace';
+   const sw=ctx.measureText(txt).width+16*u;
+   const sx=side>0?x+30*u:x-30*u-sw;
+   ctx.fillStyle='rgba(6,8,14,.88)';
+   rr(sx,sy-9*u,sw,18*u,3*u);ctx.fill();
+   ctx.strokeStyle='rgba(190,205,225,.55)';
+   ctx.lineWidth=1.2*u;ctx.stroke();
+   ctx.fillStyle='#dfe9ff';ctx.textAlign='center';
+   ctx.fillText(txt,sx+sw/2,sy+3.5*u)};
+  sign(y1-30*u,'▲ ПАЛУБА '+l.topDeck);
+  sign(y0-30*u,'▼ ПАЛУБА '+l.bottomDeck)}
  /* bulkhead doors: heavy twin panels in a riveted frame, a
     sign over each naming the compartments it joins, a lamp
     that tells the state — the locked hold door is red and
