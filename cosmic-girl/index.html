@@ -4979,11 +4979,12 @@ function beginExploreAW(kind,def){
   awRoom:2,prevRoom:2,roomT:9,roomLabelT:2.8,
   ladders:[[0.85,0.90],[2.45,deckY],[5.05,0.90],[6.55,deckY]]
    .map(l=>({x:l[0],top:galleryY,bottom:l[1]})),
-  p:{x:entryX-0.019,y:deckY-0.145,w:0.038,h:0.145,vx:0,vy:0,face:1,stride:0.04,
+  p:{x:entryX-0.019,y:deckY-0.145,w:0.038,h:0.145,vx:0,vy:0,face:1,stride:0.026,
      ground:true,groundKind:'floor',coyote:0,jumpBuf:0,dropT:0,fastFall:0,
      fireT:0,inv:0,anim:0,aim:0.62,squash:0,pushing:0,pushContact:0,
      fuel:1,jet:false,crouch:false,jumpT:9,upLatch:false,climb:false,
-     thrustT:0,muzzleT:0,fireHeld:false},
+     thrustT:0,muzzleT:0,fireHeld:false,turn:1,gait:0,airB:0,
+     crouchB:0,climbB:0},
   solids:solids,
   crates:[[1.68,0.76],[5.82,0.76]].map(c=>({x:c[0],y:c[1],w:0.10,h:0.10,
    vx:0,vy:0,ground:true,homeX:c[0],homeY:c[1],pushT:0})),
@@ -5278,10 +5279,10 @@ function updateShip(dt){
   else{
    move=0;p.vx=0;
    p.x+=(ladder.x-p.w/2-p.x)*Math.min(1,dt*10);
-   p.climbVy=Math.abs(stickY)<0.18?0:stickY*0.30;
+   p.climbVy=Math.abs(stickY)<0.18?0:stickY*0.22;
    p.vy=p.climbVy;p.ground=false;p.coyote=0;
    if(p.climbVy>0)p.dropT=0.25;
-   p.anim+=dt*Math.abs(p.climbVy)*24}}
+   p.anim+=dt*Math.abs(p.climbVy)*20}}
  /* stick pushed up near a terminal reads the log (edge only,
     so holding up to shoot a turret does not reopen it); in
     Another World up means climb unless something readable
@@ -5346,22 +5347,27 @@ function updateShip(dt){
  const fuelEl=document.getElementById('shipfuel');
  if(fuelEl)fuelEl.style.width=Math.round(p.fuel*100)+'%';
  /* --- movement + collision, sub-stepped so nothing tunnels --- */
- const maxSpeed=p.pushContact>0?0.17:0.30;
- const accel=p.ground?2.7:2.0;
+ const maxSpeed=p.pushContact>0?0.105:0.19;
+ const accel=p.ground?1.75:2.1;
  if(Math.abs(move)>0.03){
   const target=move*maxSpeed;
   const dv=target-p.vx,step=accel*dt;
   p.vx+=Math.max(-step,Math.min(step,dv))}
- else p.vx*=Math.exp(-(p.ground?11:1.6)*dt);
- /* gait locked to ground speed: stride length grows with
-    pace and the cycle rate is derived from it, so the stance
-    foot travels backward exactly as fast as the deck moves
-    forward under her — no skating, no moonwalk */
+ else p.vx*=Math.exp(-(p.ground?7.5:1.6)*dt);
+ /* Human walking, locked to the deck: a 62% stance phase
+    (double support, no running bounce), a half-stride a
+    girl's legs can actually reach, and a cycle rate derived
+    from both — the planted boot travels backward exactly as
+    fast as the deck moves forward under her. The old numbers
+    asked for a 39-unit half-stride on 64-unit legs at a
+    scampering cadence: a theropod, not a person. */
  const spd=Math.abs(p.vx);
- p.stride=0.030+0.018*Math.min(1,spd/0.30);
- if(spd>0.03&&p.ground&&!p.crouch&&!p.climb){
+ const strideTarget=0.020+0.0115*Math.min(1,spd/0.19);
+ p.stride=(p.stride||strideTarget)+
+  (strideTarget-(p.stride||strideTarget))*Math.min(1,dt*6);
+ if(spd>0.02&&p.ground&&!p.crouch&&!p.climb){
   const prevPh=p.anim;
-  p.anim+=dt*spd*Math.PI/(2*p.stride);
+  p.anim+=dt*spd*Math.PI*0.62/Math.max(0.012,p.stride);
   if(Math.floor(prevPh/Math.PI)!==Math.floor(p.anim/Math.PI)){
    noise(0.05,0.007); /* a boot on deck plate */
    shipSparks(p.x+p.w/2,p.y+p.h,'rgba(190,205,225,.8)',1)}}
@@ -5449,6 +5455,17 @@ function updateShip(dt){
    p.groundKind='floor'}}
  if(p.y>1.05){p.x=Math.max(0.3,p.x-0.5);p.y=0.50;p.vy=0;p.climb=false;
   hurtShip(8,'падение в трюм');if(!ship)return}
+ /* pose blends + a turn that passes through profile instead
+    of snapping mirror-wise: steps shorten as she stops,
+    feet settle, nothing pops between idle/walk/air/climb */
+ const blendTo=(cur,target,rate)=>
+  cur+(target-cur)*Math.min(1,dt*rate);
+ p.turn=blendTo(p.turn==null?p.face:p.turn,p.face,11);
+ p.gait=blendTo(p.gait||0,
+  p.ground&&!p.crouch&&!p.climb&&Math.abs(p.vx)>0.025?1:0,6.5);
+ p.airB=blendTo(p.airB||0,!p.ground&&!p.climb?1:0,8);
+ p.crouchB=blendTo(p.crouchB||0,p.crouch?1:0,9);
+ p.climbB=blendTo(p.climbB||0,p.climb?1:0,9);
  const blockers=shipShotBlockers();
  /* Blaster: fan grows with the blaster level, like in
     flight. With a lock, the centre bolt is corrected onto
@@ -6033,7 +6050,12 @@ function awProp(decor,x,baseY,u,col,accent){
   ctx.fillStyle=accent;ctx.fillRect(-72*u,-68*u,144*u,4*u)}
  ctx.restore()}
 function awIK(hx,hy,fx,fy,l1,l2,bend){
- /* two-bone IK: knee/elbow toward bend (+1 forward) */
+ /* two-bone IK. Screen y grows downward, so for a limb
+    reaching down the perpendicular (-dy,dx) points BACK:
+    bend=-1 puts a knee forward, bend=+1 an elbow back.
+    The signs used to be swapped — knees bent backward and
+    elbows forward, which is exactly how she got her
+    dinosaur walk. */
  let dx=fx-hx,dy=fy-hy,d=Math.hypot(dx,dy)||1;
  const maxD=(l1+l2)*0.999;
  if(d>maxD){dx*=maxD/d;dy*=maxD/d;d=maxD;fx=hx+dx;fy=hy+dy}
@@ -6046,66 +6068,97 @@ function drawShipLisaAW(t){
  if(p.inv>0&&Math.floor(t*11)%2)return;
  const x=(p.x+p.w/2-ship.cam)*H,y=(p.y+p.h)*H,u=H/820;
  const spd=Math.abs(p.vx);
- const run=p.ground&&spd>0.04&&!p.crouch;
- const air=!p.ground&&!p.climb;
- const ph=p.anim,speedFrac=Math.min(1,spd/0.30);
+ const gaitB=p.gait||0,crouchB=p.crouchB||0,
+  climbB=p.climbB||0,airB=p.airB||0;
+ const ph=p.anim,speedFrac=Math.min(1,spd/0.19);
  /* soft shadow on the deck below her */
  ctx.fillStyle='rgba(0,0,0,.45)';
- ctx.beginPath();ctx.ellipse(x,y+3*u,(run?20:16)*u,4.4*u,0,0,7);ctx.fill();
- ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);
+ ctx.beginPath();
+ ctx.ellipse(x,y+3*u,(16+5*gaitB)*u,4.4*u,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(x,y);ctx.scale(p.turn||p.face,1);
  const SUIT='#c75b21',SUITD='#8f3d12',CLOTH='#e6dfd0',DARK='#232936';
- /* proportions: long legs, small helmet — a girl in a suit,
-    dwarfed by the bulkheads, not a mascot on half the screen */
- const crouch=p.crouch?18*u:0;
- const bob=run?Math.sin(ph*2)*1.7*u:
-  p.ground&&!p.climb?Math.sin(t*1.6)*0.8*u:0;
- const hipY=-64*u+crouch+bob,shoY=-100*u+crouch*0.82+bob*0.7;
- const lean=(run?3+speedFrac*6:p.pushing>0?11:p.climb?2:1)*u;
- /* --- legs --- */
- const A=(p.stride||0.04)*820*u; /* half-stride, in draw units */
+ /* A girl in a suit, dwarfed by the bulkheads. Upright:
+    the old 14-degree forward lean, backpack low behind her
+    and helmet thrust ahead read as a theropod balancing on
+    its hips. Pelvis drops at each heel strike and rises
+    over the stance leg; shoulders and head stay steadier. */
+ const breath=p.ground&&!p.climb?
+  Math.sin(t*1.6)*0.7*u*(1-gaitB):0;
+ const pelvisDrop=gaitB*(0.5+0.5*Math.cos(ph*2))*
+  (3.6+1.2*speedFrac)*u;
+ const crouch=crouchB*17*u;
+ const hipY=-69*u+crouch+pelvisDrop+breath*0.35;
+ const shoY=-103*u+crouch*0.8+pelvisDrop*0.52+breath;
+ const lean=(0.8+(0.6+2.4*speedFrac)*gaitB+
+  (p.pushing>0?7:0)+climbB)*u;
+ /* --- legs: ankle targets + boot pitch, human style ---
+    The shin used to end AT the deck with a flat boot glued
+    on — digitigrade, like a dinosaur's metatarsus. Now the
+    ankle rides above the sole and the boot rolls: heel
+    strike toe-up, flat through midstance, heel rising to
+    toe-off, low clearance and a dorsiflexed foot in swing. */
+ const A=(p.stride||0.026)*820*u; /* half-stride, draw units */
+ const bootY=pitch=>-Math.max(
+  -6*Math.sin(pitch)+6.5*Math.cos(pitch),
+  11.5*Math.sin(pitch)+6.5*Math.cos(pitch))*u;
  const gait=c=>{c=((c%1)+1)%1;
-  if(c<0.58){const s=c/0.58; /* stance: flat, deck-speed */
-   return[A*(1-2*s),-Math.max(0,s-0.85)/0.15*3.5*u]}
-  const s=(c-0.58)/0.42; /* swing: lift, knee leads, heel strike */
-  return[A*(-1+2*(s*s*(3-2*s))),
-   -Math.sin(s*Math.PI)*(9+9*speedFrac)*u]};
- let f1,f2;
- if(p.climb){
+  if(c<0.62){const s=c/0.62; /* stance: planted, deck-speed */
+   const pitch=s<0.16?-0.34*(1-s/0.16):
+    s>0.74?0.52*Math.pow((s-0.74)/0.26,1.35):0;
+   return[A*(1-2*s),bootY(pitch),pitch]}
+  const s=(c-0.62)/0.38; /* swing: knee leads, foot low */
+  const m=0.45,r=m*s+(3-2*m)*s*s+(m-2)*s*s*s;
+  const pitch=s<0.22?0.52-0.62*(s/0.22):
+   -0.10-0.24*Math.max(0,(s-0.62)/0.38);
+  const clear=Math.pow(Math.sin(Math.PI*s),0.85)*
+   (2.8+2.2*speedFrac)*u;
+  return[A*(-1+2*r),bootY(pitch)-clear,pitch]};
+ const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,
+  a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+ const sway=Math.sin(t*0.9)*1.1*u*(1-gaitB);
+ let f1=mix([-8*u+sway,-6.5*u,0],gait(ph/TAU),gaitB);
+ let f2=mix([9*u+sway,-6.5*u,0],gait(ph/TAU+0.5),gaitB);
+ if(crouchB>0){
+  f1=mix(f1,[-15*u,-6.5*u,0],crouchB);
+  f2=mix(f2,[16*u,-6.5*u,0],crouchB)}
+ if(airB>0){
+  const k=Math.max(0,Math.min(1,0.5-p.vy*0.55));
+  f1=mix(f1,mix([-9*u,-14*u,0.38],[-10*u,-25*u,0.28],k),airB);
+  f2=mix(f2,mix([13*u,-29*u,-0.08],[12*u,-17*u,0.18],k),airB)}
+ if(climbB>0){
   const s=Math.sin(ph);
-  f1=[-7*u,-6*u-Math.max(0,s)*15*u];
-  f2=[8*u,-6*u-Math.max(0,-s)*15*u]}
- else if(p.crouch){f1=[-15*u,-2*u];f2=[16*u,-2*u]}
- else if(run){f1=gait(ph/TAU);f2=gait(ph/TAU+0.5);
-  f1[1]-=2*u;f2[1]-=2*u}
- else if(air){
-  const rise=p.vy<0;
-  f1=[-11*u,rise?-20*u:-8*u];f2=[13*u,rise?-12*u:-24*u]}
- else{const sway=Math.sin(t*0.9)*1.2*u;
-  f1=[-9*u+sway,-2*u];f2=[10*u+sway,-2*u]}
+  f1=mix(f1,[-7*u,-12.5*u-Math.max(0,s)*14*u,0],climbB);
+  f2=mix(f2,[8*u,-12.5*u-Math.max(0,-s)*14*u,0],climbB)}
  const leg=(hx,f,col)=>{
-  const k=awIK(hx,hipY,f[0],f[1],34*u,34*u,1);
-  awLimb(hx,hipY,k[0],k[1],11.5*u,col);
-  awLimb(k[0],k[1],k[2],k[3],9.5*u,col);
-  /* knee pad */
+  const k=awIK(hx,hipY,f[0],f[1],31.6*u,31.6*u,-1);
+  awLimb(hx,hipY,k[0],k[1],10.2*u,col);
+  awLimb(k[0],k[1],k[2],k[3],8.6*u,col);
+  /* knee pad, on the front of the knee where it belongs */
   ctx.fillStyle=DARK;ctx.beginPath();
-  ctx.arc(k[0]+2*u,k[1],4.6*u,0,7);ctx.fill();
-  /* boot: toe forward, heel block */
-  awPoly([[k[2]-6*u,k[3]-7*u],[k[2]+4*u,k[3]-7*u],
-   [k[2]+11*u,k[3]-2.5*u],[k[2]+11*u,k[3]],[k[2]-6*u,k[3]]],CLOTH);
-  ctx.fillStyle=SUIT;ctx.fillRect(k[2]-6*u,k[3]-7*u,4*u,7*u)};
- leg(-3*u,f1,SUITD);
- leg(4*u,f2,SUIT);
- /* backpack with Dead Space RIG spine lights */
- awPoly([[-21*u+lean*0.4,shoY+3*u],[-11*u+lean*0.4,shoY],
-  [-10*u,hipY+5*u],[-20*u,hipY+9*u]],CLOTH);
- ctx.fillStyle=SUIT;ctx.fillRect(-20*u+lean*0.4,shoY+9*u,4.4*u,26*u);
+  ctx.arc(k[0]+2.2*u,k[1],4.2*u,0,7);ctx.fill();
+  /* boot rolled around the ankle: heel, sole, toe */
+  const cs=Math.cos(f[2]),sn=Math.sin(f[2]);
+  const bp=pts=>pts.map(q=>[k[2]+(q[0]*cs-q[1]*sn)*u,
+   k[3]+(q[0]*sn+q[1]*cs)*u]);
+  awPoly(bp([[-6,-1],[2,-1],[5,2],[11,4.8],[11.5,6.5],
+   [-6,6.5]]),CLOTH);
+  awPoly(bp([[-6,-1],[-2.6,-1],[-2.6,6.5],[-6,6.5]]),SUIT);
+  awPoly(bp([[-6,5.4],[11.5,5.4],[11.5,6.5],[-6,6.5]]),DARK)};
+ /* pelvis counter-rotates against the shoulders */
+ leg(-3*u+Math.cos(ph)*1.8*u*gaitB,f1,SUITD);
+ leg(4*u-Math.cos(ph)*1.8*u*gaitB,f2,SUIT);
+ /* backpack with Dead Space RIG spine lights, riding high
+    on her back — not slung low behind her like a tail */
+ awPoly([[-19*u+lean*0.35,shoY+3*u],[-10*u+lean*0.35,shoY],
+  [-9*u,hipY+2*u],[-18*u,hipY+4*u]],CLOTH);
+ ctx.fillStyle=SUIT;ctx.fillRect(-18*u+lean*0.35,shoY+9*u,4.4*u,24*u);
  const hpFrac=P?Math.max(0,Math.min(1,P.hp/(P.suit?P.suitMax:P.maxhp))):1;
  for(let i=0;i<5;i++){
   ctx.fillStyle=i/5<hpFrac?'rgba(110,235,190,.95)':'rgba(90,40,40,.8)';
-  ctx.fillRect(-15.5*u+lean*0.4,shoY+(8+i*6.4)*u,3.2*u,4.2*u)}
- /* torso: leaning polygon, chest panel, hose, belt */
- awPoly([[-10*u,hipY+4*u],[-8*u+lean,shoY],[12*u+lean,shoY+3*u],
-  [11*u,hipY+4*u]],SUIT);
+  ctx.fillRect(-14.5*u+lean*0.35,shoY+(8+i*6.4)*u,3.2*u,4.2*u)}
+ /* torso: near-upright polygon, chest panel, hose, belt */
+ awPoly([[-9*u,hipY+3*u],[-7*u+lean,shoY],[11*u+lean,shoY+2*u],
+  [10*u,hipY+3*u]],SUIT);
  awPoly([[-3*u+lean,shoY+6*u],[10*u+lean,shoY+8*u],
   [9*u,hipY-7*u],[-2*u,hipY-7*u]],CLOTH);
  ctx.strokeStyle='rgba(35,41,54,.85)';ctx.lineWidth=3.4*u;
@@ -6117,10 +6170,16 @@ function drawShipLisaAW(t){
  ctx.fillRect(2*u+lean,shoY+12*u,5*u,3*u); /* chest light */
  /* --- arms + gun --- */
  const firing=p.fireHeld||p.muzzleT>0;
+ /* arms long enough to reach her hands — the old 21+21
+    segments fell short of every hand target, so the IK
+    clamped the glove away from the gun: little T-rex arms.
+    Elbows bend backward now (bend=+1, see awIK). */
+ const shoFarX=-4*u+lean-Math.cos(ph)*1.3*u*gaitB+(firing?6*u:0);
+ const shoNearX=7*u+lean+Math.cos(ph)*1.3*u*gaitB+(firing?2*u:0);
  const arm=(sx,sy,hx,hy,col)=>{
-  const e=awIK(sx,sy,hx,hy,21*u,21*u,-1);
-  awLimb(sx,sy,e[0],e[1],9*u,col);
-  awLimb(e[0],e[1],e[2],e[3],8*u,col);
+  const e=awIK(sx,sy,hx,hy,24.5*u,24.5*u,1);
+  awLimb(sx,sy,e[0],e[1],8*u,col);
+  awLimb(e[0],e[1],e[2],e[3],7.2*u,col);
   ctx.fillStyle=DARK;ctx.beginPath();
   ctx.arc(e[2],e[3],4.2*u,0,7);ctx.fill()}; /* glove */
  const gun=(hx,hy,ang)=>{
@@ -6134,29 +6193,34 @@ function drawShipLisaAW(t){
   ctx.restore()};
  if(p.climb){
   const s=Math.sin(ph);
-  arm(-4*u+lean,shoY+6*u,-13*u,shoY-18*u-Math.max(0,s)*13*u,SUITD);
-  arm(8*u+lean,shoY+6*u,14*u,shoY-18*u-Math.max(0,-s)*13*u,SUIT);
+  arm(shoFarX,shoY+6*u,-13*u,shoY-18*u-Math.max(0,s)*13*u,SUITD);
+  arm(shoNearX,shoY+6*u,14*u,shoY-18*u-Math.max(0,-s)*13*u,SUIT);
   gun(-16*u,hipY-6*u,2.5)} /* slung on her back */
  else if(firing){
-  const aim=p.aim,hx=(10+Math.cos(aim)*22)*u+lean,
-   hy=shoY+9*u+Math.sin(aim)*22*u;
-  arm(-4*u+lean,shoY+8*u,hx+Math.cos(aim)*13*u,
-   hy+Math.sin(aim)*13*u+4*u,SUITD);
-  arm(7*u+lean,shoY+8*u,hx,hy,SUIT);
+  const aim=p.aim,hx=(12+Math.cos(aim)*28)*u+lean,
+   hy=shoY+10*u+Math.sin(aim)*28*u;
+  arm(shoFarX,shoY+8*u,hx+Math.cos(aim)*11*u,
+   hy+Math.sin(aim)*11*u+4*u,SUITD);
+  arm(shoNearX,shoY+8*u,hx,hy,SUIT);
   gun(hx,hy,aim)}
  else if(p.pushing>0){
-  arm(-4*u+lean,shoY+8*u,24*u,hipY-16*u,SUITD);
-  arm(7*u+lean,shoY+8*u,27*u,hipY-8*u,SUIT);
+  arm(shoFarX,shoY+8*u,24*u,hipY-16*u,SUITD);
+  arm(shoNearX,shoY+8*u,27*u,hipY-8*u,SUIT);
   gun(2*u,hipY+10*u,1.3)}
  else{
-  /* back arm swings against its leg; gun hand rides low */
-  const swing=run?Math.sin(ph)*A*0.52:Math.sin(t*1.6)*1.6*u;
-  arm(-4*u+lean,shoY+8*u,-11*u+swing,hipY+9*u,SUITD);
-  const hx=14*u+lean-swing*0.35,hy=hipY+11*u;
-  arm(7*u+lean,shoY+8*u,hx,hy,SUIT);
-  gun(hx,hy,1.12+(run?Math.sin(ph)*0.08:0))}
+  /* far arm swings against its own leg — forward when that
+     leg is back. The old swing was a quarter-cycle late,
+     which is a large part of why the walk looked wrong.
+     The gun hand rides low with a small counter-swing. */
+  const swing=-Math.cos(ph)*A*0.34*gaitB+
+   Math.sin(t*1.6)*1.6*u*(1-gaitB);
+  arm(shoFarX,shoY+8*u,-11*u+swing,hipY+18*u,SUITD);
+  const hx=14*u+lean+Math.cos(ph)*3.2*u*gaitB;
+  const hy=hipY+15*u+Math.sin(ph*2)*0.8*u*gaitB;
+  arm(shoNearX,shoY+8*u,hx,hy,SUIT);
+  gun(hx,hy,1.12+Math.sin(ph)*0.05*gaitB)}
  /* helmet: pale shell, orange cap, dark visor, the girl inside */
- const hcx=4*u+lean*1.15,hcy=shoY-15*u,hr=15.5*u;
+ const hcx=3*u+lean*1.05,hcy=shoY-15*u,hr=15.5*u;
  ctx.fillStyle=CLOTH;ctx.beginPath();ctx.arc(hcx,hcy,hr,0,7);ctx.fill();
  ctx.fillStyle=SUIT;ctx.beginPath();
  ctx.arc(hcx,hcy,hr,Math.PI*1.02,Math.PI*1.82);ctx.lineTo(hcx,hcy);
