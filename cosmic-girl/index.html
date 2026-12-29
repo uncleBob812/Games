@@ -8117,10 +8117,6 @@ function draw(t){
    if(e.hp<e.maxhp){const bw=e.r*2*W;
     ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(e.x*W-bw/2,e.y*H-e.r*H*0.72,bw,4*DPR);
     ctx.fillStyle='#ff4fa3';ctx.fillRect(e.x*W-bw/2,e.y*H-e.r*H*0.72,bw*Math.max(0,e.hp/e.maxhp),4*DPR)}
-   if(e.og&&e.og.tint&&!e.og.cake){ctx.globalAlpha=0.5+Math.sin(t*4+e.phase)*0.18;
-    ctx.strokeStyle=e.og.tint;ctx.lineWidth=2.4*DPR;
-    ctx.beginPath();ctx.ellipse(e.x*W,e.y*H,(e.r+0.010)*W,(e.r+0.010)*H*1.25,0,0,7);
-    ctx.stroke();ctx.globalAlpha=1}
    if(e.og&&e.og.boss&&e.og.shellHp>0){ /* croissant shell ring */
     const sf=Math.max(0,e.og.shellHp/e.og.shellMax);
     ctx.strokeStyle='rgba(255,210,63,.9)';ctx.lineWidth=5*DPR;
