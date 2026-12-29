@@ -693,6 +693,56 @@ function drawBossCookie(g,f){const ph=f*Math.PI/2;
  circ(g,13+rec,60,5,'#0d2c5e');circ(g,13+rec,60,2.2,'#8be9ff');
  cannonL(g,2,84,22,4.4,0);cannonL(g,6,34,20,4.4,0)}
 
+/* Boss Cake (Figma bossCake): a round ring of 8 triangular slices
+   with a hollow middle. Every slice is pink with an eye, a red
+   crust on the outer rim, sprinkles and a grey cannon pointing
+   radially outward — 8 cannons in all. One wedge painter serves
+   the whole cake, the halves, the quarters and single slices. */
+function drawCakeWedge(g,cx,cy,R,a0,a1,seed,flash){
+ const rIn=R*0.34,gap=0.035;
+ const wedge=(ro,ri)=>{g.beginPath();
+  g.arc(cx,cy,ro,a0+gap,a1-gap);
+  g.arc(cx,cy,ri,a1-gap,a0+gap,true);g.closePath()};
+ wedge(R,rIn);
+ g.fillStyle=flash?'#ffffff':grad(g,cx-R,cy-R,cx+R,cy+R,
+  [[0,'#ffb3d9'],[0.55,'#ff7ac8'],[1,'#f04f9e']]);g.fill();
+ g.strokeStyle=INK;g.lineWidth=Math.max(1.4,R*0.03);g.stroke();
+ /* cream layer by the hollow middle */
+ wedge(R*0.52,rIn);g.fillStyle=flash?'#ffffff':'#fff3d6';g.fill();
+ /* red crust on the outer rim */
+ wedge(R,R*0.84);g.fillStyle=flash?'#ffffff':'#d81e3e';g.fill();
+ g.strokeStyle=flash?'#ffffff':'rgba(120,8,32,.65)';
+ g.lineWidth=Math.max(1.2,R*0.025);g.stroke();
+ const mid=(a0+a1)/2;
+ if(!flash){ /* sprinkles, fixed per slice */
+  for(let i=0;i<5;i++){const h=Math.sin(seed*37.7+i*17.3)*43758.5;
+   const fr=h-Math.floor(h),h2=Math.sin(seed*91.1+i*29.7)*24634.6;
+   const fr2=h2-Math.floor(h2);
+   const a=a0+0.10+fr*(a1-a0-0.20),rr=R*(0.56+fr2*0.24);
+   g.save();g.translate(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);
+   g.rotate(a+fr*2);g.fillStyle=SPRINKLE_COLS[(seed+i)%SPRINKLE_COLS.length];
+   rrect(g,-R*0.045,-R*0.016,R*0.09,R*0.032,R*0.016,g.fillStyle);g.restore()}
+  /* the slice's eye, looking outward */
+  const ex=cx+Math.cos(mid)*R*0.60,ey=cy+Math.sin(mid)*R*0.60;
+  circ(g,ex,ey,R*0.105,'#ffffff',INK);
+  circ(g,ex+Math.cos(mid)*R*0.035,ey+Math.sin(mid)*R*0.035,R*0.058,'#7a1e4e');
+  circ(g,ex+Math.cos(mid)*R*0.035,ey+Math.sin(mid)*R*0.035,R*0.030,'#1c0f2a');
+  circ(g,ex-R*0.03,ey-R*0.04,R*0.022,'#ffffff')}
+ /* grey cannon along the radius, muzzle outward */
+ g.save();g.translate(cx,cy);g.rotate(mid);
+ const bw=R*0.15;
+ rrect(g,R*0.74,-bw/2,R*0.50,bw,bw*0.4,
+  flash?'#ffffff':grad(g,0,-bw/2,0,bw/2,
+   [[0,'#c9d4e6'],[0.5,'#7d8aa5'],[1,'#46536e']]),INK);
+ rrect(g,R*1.14,-bw*0.62,R*0.12,bw*1.24,bw*0.3,
+  flash?'#ffffff':'#333d55',INK);
+ circ(g,R*0.78,0,bw*0.62,flash?'#ffffff':'#5a6a8a',INK);
+ circ(g,R*0.78,0,bw*0.30,flash?'#ffffff':'#ff3355');
+ g.restore()}
+function drawBossCake(g,f){const cx=75,cy=75,R=56,rot=f*0.10;
+ for(let i=0;i<8;i++)drawCakeWedge(g,cx,cy,R,
+  rot+i*TAU/8,rot+(i+1)*TAU/8,i,false)}
+
 /* Garage bike panel only: the bike without Lisa (she is the real sprite) */
 function bikeBody(g,f){ /* side view, nose right; local space 160x112 */
  flame(g,14,78,26,13,-1,f);
@@ -734,7 +784,9 @@ const ART={
  bosspretzel:{w:124,h:105,dw:186,pal:['#e07f1e','#f7a83d','#8b3fd8','#9be815','#ffffff'],
   draw:(g,f)=>{g.scale(124/92,105/78);drawPretzel(g,f)}},
  bosscroissant:{w:110,h:102,dw:172,pal:['#e89a3d','#f7c65c','#8b7bff','#35b6ff','#ff4fa3'],
-  draw:(g,f)=>{g.scale(110/80,102/74);drawCroissant(g,f)}}};
+  draw:(g,f)=>{g.scale(110/80,102/74);drawCroissant(g,f)}},
+ bosscake:{w:150,h:150,dw:196,pal:['#ff7ac8','#d81e3e','#fff3d6','#7d8aa5','#ffffff'],
+  draw:(g,f)=>drawBossCake(g,f)}};
 
 const PAL={O:'#ff7a1a',o:'#d94f04',W:'#ffffff',w:'#dfe9ff',B:'#35b6ff',N:'#14418f',L:'#8be9ff',
 Y:'#ffd23f',y:'#f5a623',P:'#ff7ac8',p:'#ff4fa3',F:'#ffd1ec',R:'#ff3355',r:'#b3122e',G:'#39ff88',
@@ -1903,7 +1955,10 @@ function laserCap(lv){return LASER_ENERGY[Math.max(0,Math.min(WPN_MAX,lv))]}
 function laserThinBeam(beamY,block,dps,half,dt){
  let hit=false;
  for(const e of enemies)if(e.hp>0&&e.x>P.x+0.02&&e.x<P.laserEndX+0.01&&
-  Math.abs(e.y-beamY)<e.r+half){
+  (Math.abs(e.y-beamY)<e.r+half||
+   (e.og&&e.og.cake&&Math.abs(e.y-beamY)<0.16))&&
+  (!e.og||!e.og.cake||ogCakeHit(e,e.x-e.r*0.55,beamY)||
+   ogCakeHit(e,e.x+e.r*0.55,beamY))){
   e.hp-=dps*dt*(e.type==='ram'?0.45:1);
   e.flash=Math.max(e.flash||0,0.06);hit=true;
   if(Math.random()<dt*14)sparks(e.x,beamY,'#8be9ff',2)}
@@ -2016,7 +2071,8 @@ const ETYPES={donut:{hp:2,r:0.0315,sp:0.062,shoot:2.8,score:50},
  bosscookie:{hp:26,r:0.086,sp:0.06,shoot:1.15,score:500},
  bosscupcake:{hp:26,r:0.082,sp:0.06,shoot:1.3,score:500},
  bosspretzel:{hp:26,r:0.086,sp:0.06,shoot:1.4,score:500},
- bosscroissant:{hp:26,r:0.082,sp:0.06,shoot:1.2,score:500}};
+ bosscroissant:{hp:26,r:0.082,sp:0.06,shoot:1.2,score:500},
+ bosscake:{hp:26,r:0.088,sp:0.06,shoot:1.2,score:500}};
 function snapLevelStats(){lvlStats={score:score||0,kills:kills||0,coins:coins,time:0,packs:0,crates:0,damage:0,shots:0,hits:0}}
 function reset(startLevel,grant){
  if(ogMode)return ogReset();
@@ -3856,7 +3912,10 @@ function update(dt){
     const ldmg=LASER_PULSE_DMG[P.laserLv]*(P.weaponMul||1);
     let laserHit=false,laserAny=false;
     for(const e of enemies)if(e.x>P.x+0.02&&e.x<P.laserEndX+0.01&&
-     Math.abs(e.y-beamY)<e.r+half){
+     (Math.abs(e.y-beamY)<e.r+half||
+      (e.og&&e.og.cake&&Math.abs(e.y-beamY)<0.16))&&
+     (!e.og||!e.og.cake||ogCakeHit(e,e.x-e.r*0.55,beamY)||
+      ogCakeHit(e,e.x+e.r*0.55,beamY))){
      e.hp-=ldmg*(e.type==='ram'?0.45:1);e.flash=0.16;
      e.kx=Math.min(0.05,(e.kx||0)+0.03);
      laserHit=true;laserAny=true;sparks(e.x,beamY,'#8be9ff',10)}
@@ -4333,7 +4392,10 @@ function update(dt){
     else sparks(b.x,eb2.y,'#ff9a4d',6);
     break}}
   if(b.y<-1)continue;
-  for(const e of enemies)if(Math.abs(b.x-e.x)<e.r+(b.plasma?0.012:0)&&Math.abs(b.y-e.y)<e.r*0.85+(b.plasma?0.012:0)){
+  for(const e of enemies)if(((Math.abs(b.x-e.x)<e.r+(b.plasma?0.012:0)&&
+    Math.abs(b.y-e.y)<e.r*0.85+(b.plasma?0.012:0))||
+    (e.og&&e.og.cake&&Math.abs(b.x-e.x)<0.11&&Math.abs(b.y-e.y)<0.16))&&
+   (!e.og||!e.og.cake||ogCakeHit(e,b.x,b.y))){
    if(b.plasma&&e._plasmaId===b.id)continue;
    let dmg=b.dmg||P.dmg;
    if(e.type==='ram'&&b.vx>0&&b.x<e.x){ /* orange armour faces Lisa */
@@ -4350,7 +4412,8 @@ function update(dt){
    sparks(b.x,e.y,'#ffd1ec',4);beep(1400,900,0.04,0.012);break}}
  /* collisions with player (forgiving hitbox) */
  for(const e of enemies)if(Math.hypot(P.x-e.x,(P.y-e.y)*1.4)<e.r+0.014){
-  const isBoss=e.type.indexOf('boss')===0;
+  const isBoss=e.type.indexOf('boss')===0&&
+   !(e.og&&e.og.cake&&e.og.stage===4);
   hurt(isBoss?25:e.type==='ram'?20:e.type==='donut'?16:14,
    isBoss?'столкновение с боссом':e.type==='ram'?'таран пончика с бронёй':'столкновение с врагом');
   if(!isBoss)e.hp-=3}
@@ -4361,27 +4424,41 @@ function update(dt){
  for(const b of eb)if(!b.bomb&&Math.hypot(P.x-b.x,(P.y-b.y)*1.4)<(b.heavy?0.027:0.019)){
   hurt(b.heavy?16:9,b.heavy?'тяжёлый снаряд маффина':'вражеский выстрел');b.y=9}
  enemies=enemies.filter(e=>{
-  if(e.hp<=0){kills++;const sc=ETYPES[e.type].score,isBossKill=e.type.indexOf('boss')===0;
+  if(e.hp<=0){kills++;
+   const cake=e.og&&e.og.cake?e.og:null;
+   /* the cake is beaten only when the last slice is destroyed */
+   const cakeLast=!!(cake&&cake.stage===4&&!ogCakeRewarded&&
+    !enemies.some(q=>q!==e&&q.og&&q.og.cake&&q.hp>0));
+   const sc=cake?(cake.stage===4?120:100*cake.stage):ETYPES[e.type].score;
+   const isBossKill=(e.type.indexOf('boss')===0&&!cake)||cakeLast;
    score+=sc;gluHit(2);
    gluNote('kill',e.x,Math.max(0.08,e.y-0.08),'−2 ГЛЮКОЗА · САХАР УНИЧТОЖЕН','#39ff88');
    addEcho(isBossKill?25:2);
    if(P.leech)P.hp=Math.min(P.suit?P.suitMax:P.maxhp,P.hp+P.leech*(isBossKill?14:1));
    if(ogMode){og.coins+=Math.round(isBossKill?ogBossReward():Math.max(1,Math.round(sc/25)));ogSaveSoon();
+    if(cakeLast)ogCakeRewarded=true;
     if(isBossKill)ogBossDown=true}
    else{coins+=Math.round((isBossKill?bossReward():Math.max(1,Math.round(sc/25)))*(P.coinMul||1));saveSoon()}
    if(Math.random()<dropChance(e.type))spawnPack(e.x,e.y);
-   if(e.type.indexOf('boss')===0)spawnPack(e.x,e.y,neededPack(),{force:true,vx:-0.06});
+   if(isBossKill)spawnPack(e.x,e.y,neededPack(),{force:true,vx:-0.06});
    if(e.carrier){spawnPack(e.x,e.y,e.carrier,{force:true,vx:-0.05});
     popup(e.x,Math.max(0.08,e.y-0.09),WEAPON_INFO[e.carrier].name+' ВЫПАЛ — ЗАБИРАЙ!','#ffd23f');
     sparks(e.x,e.y,'#ffd23f',22);beep(784,1568,0.25,0.06,'triangle')}
-   explode(e.x,e.y,e.type,e.type.indexOf('boss')===0);popup(e.x,e.y-0.035,'+'+sc);
-   if(e.type.indexOf('boss')===0){trauma=1;freezeUntil=performance.now()+110}
+   /* cake stages 1-3: the centre explodes and it splits;
+      single slices explode like ordinary mobs */
+   explode(e.x,e.y,e.type,cake?cake.stage<4||cakeLast:
+    e.type.indexOf('boss')===0);popup(e.x,e.y-0.035,'+'+sc);
+   if(cake&&cake.stage<4){ogCakeSplit(e);
+    trauma=Math.min(1,trauma+0.55);freezeUntil=performance.now()+60}
+   else if(isBossKill){trauma=1;freezeUntil=performance.now()+110}
    else trauma=Math.min(1,trauma+0.14);return false}
   if(e.x<-0.1){glucose+=8;
    if(e.carrier)popup(0.12,Math.max(0.1,Math.min(0.9,e.y-0.07)),
     'НОСИТЕЛЬ УШЁЛ С ОРУЖИЕМ…','#ff9a4d');
    gluNote('escape',0.1,Math.max(0.1,Math.min(0.9,e.y)),'+8 ГЛЮКОЗА · ВРАГ УШЁЛ','#f5a623');
    return false}return true});
+ if(ogCakeSpawn.length){enemies.push.apply(enemies,ogCakeSpawn);
+  ogCakeSpawn=[]}
  rocks=rocks.filter(r=>{if(r.hp<=0){if(!r.byEnemy)score+=25;
    if(r.wallPack){spawnPack(r.x,r.y,r.wallPack,{wall:true,force:true,vx:-0.09});
     popup(r.x,r.y-0.07,'ПАК ВЫБИТ — ЗАБИРАЙ!','#39ff88');
@@ -4417,7 +4494,8 @@ function update(dt){
  else if(spawnLeft===0&&enemies.length===0&&spawnPlan.length===0&&fieldT<=0&&
   !rocks.some(r=>(r.wall&&r.x>0.30)||(r.maze&&r.x>0.58))&&!packs.some(pk=>pk.wall))waveCleared();
  if(currentBoss&&state==='play'){
-  const b=enemies.find(e=>e.type.indexOf('boss')===0);
+  const b=enemies.find(e=>e.type.indexOf('boss')===0&&
+   !(e.og&&e.og.cake));
   if(b&&b.hp>0){const f=b.hp/b.maxhp;
    const stage=f<=0.33?2:f<=0.66?1:0;
    if(stage>(b.tauntStage||0)){b.tauntStage=stage;
@@ -8027,13 +8105,19 @@ function draw(t){
    const rot=e.type==='croissant'||e.type==='bosscroissant'?Math.sin(e.t*2.2+e.phase)*0.13:
     e.type==='pretzel'||e.type==='bosspretzel'?Math.sin(e.t*0.9+e.phase)*0.05:
     e.type==='ram'?Math.sin(e.t*3+e.phase)*0.04:0;
-   if(rot){ctx.save();ctx.translate(e.x*W,e.y*H);ctx.rotate(rot);
+   if(e.og&&e.og.cake){ /* round cake / half / quarter / slice */
+    const o=e.og,R=ogCakeR(e),flash=OPT.flash&&e.flash>0;
+    for(let k=0;k<o.n;k++)
+     drawCakeWedge(ctx,e.x*W,e.y*H,R,
+      o.rot+o.a0+k*TAU/8,o.rot+o.a0+(k+1)*TAU/8,
+      o.idx*8+k,flash)}
+   else if(rot){ctx.save();ctx.translate(e.x*W,e.y*H);ctx.rotate(rot);
     drawSpr(e.type,0,0,Math.floor(e.t*8)%4,OPT.flash&&e.flash>0,1);ctx.restore()}
    else drawSpr(e.type,e.x*W,e.y*H,Math.floor(e.t*8)%4,OPT.flash&&e.flash>0,1);
    if(e.hp<e.maxhp){const bw=e.r*2*W;
     ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(e.x*W-bw/2,e.y*H-e.r*H*0.72,bw,4*DPR);
     ctx.fillStyle='#ff4fa3';ctx.fillRect(e.x*W-bw/2,e.y*H-e.r*H*0.72,bw*Math.max(0,e.hp/e.maxhp),4*DPR)}
-   if(e.og&&e.og.tint){ctx.globalAlpha=0.5+Math.sin(t*4+e.phase)*0.18;
+   if(e.og&&e.og.tint&&!e.og.cake){ctx.globalAlpha=0.5+Math.sin(t*4+e.phase)*0.18;
     ctx.strokeStyle=e.og.tint;ctx.lineWidth=2.4*DPR;
     ctx.beginPath();ctx.ellipse(e.x*W,e.y*H,(e.r+0.010)*W,(e.r+0.010)*H*1.25,0,0,7);
     ctx.stroke();ctx.globalAlpha=1}
@@ -8707,6 +8791,7 @@ function drawTaunt(t){
 let ogMode=false,ogWorld=1,ogLevel=1,ogBossDown=false,ogPlasmaSeq=0;
 let ogChoicePending=false,ogWipeArmed=false,ogSaveTimer=0;
 let ogBeams=[],ogBossLaser=null;
+let ogCakeSpawn=[],ogCakeRewarded=false; /* cake split queue + final reward guard */
 const OG_SAVE_KEY='cosmic-girl-original-save-v1';
 let og={coins:120,unlockedWorld:1,done:{},best:0,
  weapons:{blaster:1,laser:0,rocket:0,drone:0,plasma:0,shotgun:0},
@@ -8734,7 +8819,7 @@ function ogLoad(){let d=null;
 ogLoad();
 const OG_WORLDS=[
  {name:'Flour Belt · Мучной пояс',short:'FLOUR BELT',tint:'#ff7ac8',accent:'#ff4fa3',
-  bossSprite:'bosscupcake',bossName:'ТОРТ-БОСС',mech:'cake',
+  bossSprite:'bosscake',bossName:'ТОРТ-БОСС',mech:'cake',
   mobs:{basic:'donut',fast:'biscuit',tank:'muffin',shooter:'cupcake'},
   mobNames:'пончики, маффины, выпечка',
   bg:'#160524',neb:['255,122,200','139,123,255','255,210,63'],
@@ -8742,9 +8827,9 @@ const OG_WORLDS=[
   intro:'Лиса Сан в моём Мучном поясе? Я — Торт. Здесь всё из муки и глазури, а твой инсулин пахнет неприятностями.',
   beats:['Пончики докладывают: ты идёшь по поясу, как по своей кухне. Возмутительно!',
    'Мои маффины-танки уже в пути. Глазурь липнет к шлему? Это пояс обнимает тебя.',
-   'Ты почти у моей витрины, Лиса. Дальше — только я, три слоя и крем.'],
-  negotiate:'Стой, Лиса Сан. Разверни байк — и я отсыплю тебе монет и глазури. — Лиса Сан: «Монеты я заработаю сама, Торт. Открывай пояс». — Торт: «Тогда встречай мои слои!»',
-  win:'Мои слои... крошатся... Мучной пояс твой, Лиса Сан. Дальше мармелад — там липче.'},
+   'Ты почти у моей витрины, Лиса. Дальше — только я: круглый торт, восемь кусочков, восемь пушек.'],
+  negotiate:'Стой, Лиса Сан. Разверни байк — и я отсыплю тебе монет и глазури. — Лиса Сан: «Монеты я заработаю сама, Торт. Открывай пояс». — Торт: «Тогда встречай мои кусочки — я раскалываюсь, но не сдаюсь!»',
+  win:'Мои кусочки... все до одного... крошатся... Мучной пояс твой, Лиса Сан. Дальше мармелад — там липче.'},
  {name:'Мармеладный мир · Желе',short:'MARMALADE',tint:'#39ff88',accent:'#39ff88',
   bossSprite:'bosscroissant',bossName:'КРУАССАН-БОСС',mech:'croissant',
   mobs:{basic:'cupcake',fast:'donut',tank:'pretzel',shooter:'muffin'},
@@ -8758,7 +8843,7 @@ const OG_WORLDS=[
   negotiate:'Лиса Сан, давай договоримся: ты не трогаешь мой панцирь, я не включаю лазер. — Лиса Сан: «Лазер я переживу. А панцирь твой я уже вижу». — Круассан: «Тогда держись за байк!»',
   win:'Панцирь треснул... слои разошлись... Мармелад твой. Дальше шоколад — там темно.'},
  {name:'Шоколадный мир',short:'CHOCOLATE',tint:'#e0a458',accent:'#f5a623',
-  bossSprite:'bosscookie',bossName:'ШОКОЛАДНЫЙ ТОРТ-ГОЛЕМ',mech:'cake',
+  bossSprite:'bosscake',bossName:'ШОКОЛАДНЫЙ ТОРТ-ГОЛЕМ',mech:'cake',
   mobs:{basic:'biscuit',fast:'donut',tank:'ram',shooter:'muffin'},
   mobNames:'печенье, пончики-тараны, шоколад',
   bg:'#140806',neb:['154,90,36','255,122,26','139,123,255'],
@@ -9213,6 +9298,10 @@ function ogSpawnBoss(){
  const wd=ogWorldDef();
  const power=P.guns+P.laserLv+P.rocketLv+(P.plasmaLv||0)+(P.shotgunLv||0)+P.drones*1.5;
  const hp=Math.round((105+ogWorld*28+ogLevel*14)*(1+power*0.045));
+ if(wd.mech==='cake'){ /* the round cake: stage 1 of 4 */
+  ogCakeSpawn=[];ogCakeRewarded=false;
+  enemies.push(ogCakeMake(1,0,1.16,0.5,hp,0));
+  return}
  const b=mkEnemy(wd.bossSprite,1.14,0.5,0,'boss');
  b.hp=b.maxhp=hp;b.r=0.086;b.ax=1.14;
  const shell=wd.mech==='croissant'?Math.round(hp*0.38):0;
@@ -9349,8 +9438,209 @@ function ogSummon(e,n,roles){
   enemies.push(esc)}
  popup(e.x,Math.max(0.08,e.y-0.11),'ПРИЗЫВ МОБОВ!','#ff4fa3');
  beep(330,660,0.2,0.04,'triangle')}
-function ogBossStep(e,dt){
+/* ===== Boss Cake: the round cake that splits into pieces =====
+   Figma bossCake + Trello + Miro, as Vladimir described it:
+   1) the whole round cake — 8 slices, 8 cannons — turns
+      constantly, walks slowly along the walls of the right
+      half of the arena for 3-5 s, stops, spins up and fires
+      every cannon for ~2 s on diagonal trajectories; when the
+      stage dies the centre explodes and the halves fly apart
+      left and right;
+   2) two halves, 4 slices / 4 cannons each, walking the
+      perimeter, attacks in turn: direct bursts, shotgun fan,
+      combined fire, angular wave;
+   3) four quarters, 2 slices / 2 cannons each, spreading out,
+      spinning, firing fans;
+   4) eight single slices on 12 points — 4 shotguns and
+      4 machine guns — in circle / columns / perimeter /
+      chess formations, always facing Lisa San; after taking
+      damage a slice waits 1 s, then attacks for 3 s (the
+      machine gun fires on the move, the shotgun twice in
+      3 s). Every slice has its own HP, there is no shared
+      boss bar on the last stage, slices explode like mobs,
+      and victory comes only when every slice is destroyed. */
+const OG_CAKE_HP=[0,0.30,0.15,0.075,0.0375]; /* share of total, per piece */
+function ogCakeR(e){return e.og.stage===4?W*0.047:W*0.080}
+function ogCakeMake(stage,a0,x,y,totalHp,idx){
+ const e=mkEnemy('bosscake',x,y,idx,'boss');
+ e.hp=e.maxhp=Math.max(4,Math.round(totalHp*OG_CAKE_HP[stage]));
+ e.r=[0,0.088,0.074,0.060,0.042][stage];e.ax=x;
+ e.og={boss:true,mech:'cake',cake:true,stage:stage,
+  n:8/Math.pow(2,stage-1),a0:a0,rot:0,rotV:0.4,totalHp:totalHp,idx:idx,
+  role:stage===4?(idx%2?'shotgun':'machinegun'):null,
+  state:'enter',fightT:0,mode:'walk',modeT:3+Math.random()*2,shotT:0.3,
+  attackIdx:idx%4,volley:0,per:idx===0?0.75:0.25,
+  anchorX:x,anchorY:y,lastHp:e.hp,atkDelay:0,atkT:0,shots:0,queued:false,
+  tint:ogWorldDef().accent,shellHp:0,shellMax:1,bodyMax:e.hp,
+  group:null,slotX:0,slotY:0,phase:idx*0.9,burstLeft:0,burstT:0,
+  laserT:0,shootT:1.6,restT:0,speedMul:1,shootMul:1};
+ return e}
+function ogCakeSplit(e){ /* centre explodes, pieces fly apart */
+ const o=e.og,next=o.stage+1;
+ const names={2:'ТОРТ РАСКОЛОЛСЯ — ДВЕ ПОЛОВИНКИ!',
+  3:'ПОЛОВИНКА РАСКОЛОЛАСЬ — ЧЕТВЕРТИНКИ!',
+  4:'КУСОЧКИ ПО ОДНОМУ — ДОБИВАЙ ВСЕ!'};
+ popup(e.x,Math.max(0.08,e.y-0.13),names[next],'#ff4fa3');
+ sparks(e.x,e.y,'#ffd1ec',26);sparks(e.x,e.y,'#d81e3e',14);
+ if(next===2){ /* halves fly apart left and right, arcs outward */
+  ogCakeSpawn.push(ogCakeMake(2,Math.PI/2,e.x-0.055,e.y,o.totalHp,0));
+  ogCakeSpawn.push(ogCakeMake(2,-Math.PI/2,e.x+0.055,e.y,o.totalHp,1))}
+ else if(next===3){ /* quarters to the four quadrants */
+  const c=[[-0.75,-0.75],[0.75,-0.75],[0.75,0.75],[-0.75,0.75]][o.idx%4];
+  for(let k=0;k<2;k++){const q=ogCakeMake(3,
+    Math.atan2(c[1],c[0])+(k?0.5:-0.5)*Math.PI/2-Math.PI/4,
+    e.x+c[0]*0.045,e.y+c[1]*0.07,o.totalHp,o.idx*2+k);
+   q.og.anchorX=k?0.88:0.66;q.og.anchorY=o.idx===0?0.27:0.73;
+   ogCakeSpawn.push(q)}}
+ else{ /* single slices, each with its own role and HP */
+  for(let k=0;k<2;k++){const idx=o.idx*2+k;
+   const s=ogCakeMake(4,0,e.x+(k?0.035:-0.035),
+    Math.max(0.14,Math.min(0.86,e.y+(k?0.06:-0.06))),o.totalHp,idx);
+   ogCakeSpawn.push(s)}}}
+function ogCakeHit(e,x,y){ /* a shot must meet cake, not the hollow middle */
+ const o=e.og,dx=(x-e.x)*W,dy=(y-e.y)*H,R=ogCakeR(e);
+ const d=Math.hypot(dx,dy);
+ if(d<R*0.30||d>R*1.30)return false;
+ let rel=Math.atan2(dy,dx)-(o.rot+o.a0);
+ rel=((rel%TAU)+TAU)%TAU;
+ return rel<o.n*TAU/8+0.07||rel>TAU-0.07}
+function ogCakeGunAngles(e){const o=e.og,out=[];
+ for(let k=0;k<o.n;k++)out.push(o.rot+o.a0+(k+0.5)*TAU/8);
+ return out}
+function ogCakeTip(e,a){const R=ogCakeR(e)*1.26;
+ return[e.x+Math.cos(a)*R/W,e.y+Math.sin(a)*R/H]}
+function ogCakeRadial(e,sp,pellets){ /* every cannon, outward */
+ const vyK=Math.min(1.55,W/H*0.85);
+ for(const a of ogCakeGunAngles(e)){
+  const tip=ogCakeTip(e,a);
+  const offs=pellets===3?[-0.16,0,0.16]:[0];
+  for(const off of offs){const aa=a+off;
+   eb.push({x:tip[0],y:tip[1],vx:Math.cos(aa)*sp,
+    vy:Math.sin(aa)*sp*vyK,ogKind:'fan'})}}
+ beep(300,150,0.16,0.035,'sawtooth')}
+function ogCakeAimed(e,sp,pellets){ /* every cannon, at Lisa */
+ for(const a of ogCakeGunAngles(e)){
+  const tip=ogCakeTip(e,a);
+  const base=Math.atan2(P.y-tip[1],P.x-tip[0]);
+  const offs=pellets===5?[-0.24,-0.12,0,0.12,0.24]:
+   pellets===3?[-0.15,0,0.15]:[0];
+  for(const off of offs){const aa=base+off;
+   eb.push({x:tip[0],y:tip[1],vx:Math.cos(aa)*sp,
+    vy:Math.sin(aa)*sp,ogKind:'fan'})}}
+ beep(340,170,0.16,0.035,'sawtooth')}
+function ogCakePerimeter(p){ /* walls of the right half of the arena */
+ const x0=0.60,x1=0.875,y0=0.20,y1=0.80;
+ const w=x1-x0,h=y1-y0,per=2*(w+h);
+ let d=(((p%1)+1)%1)*per;
+ if(d<w)return[x0+d,y0];d-=w;
+ if(d<h)return[x1,y0+d];d-=h;
+ if(d<w)return[x1-d,y1];d-=w;
+ return[x0,y1-d]}
+function ogCakeStep(e,dt){
  const o=e.og;o.fightT+=dt;
+ const moveTo=(tx,ty,k)=>{e.x+=(tx-e.x)*Math.min(1,dt*k);
+  e.y+=(ty-e.y)*Math.min(1,dt*k)};
+ if(o.stage===1){
+  if(o.state==='enter'){moveTo(0.875,0.5,1.6);o.rot+=0.4*dt;
+   if(e.x<0.90){o.state='fight';o.per=0.329;
+    popup(e.x,Math.max(0.08,e.y-0.13),'ЦЕЛЫЙ ТОРТ — 8 ПУШЕК!','#ff4fa3')}
+   return}
+  const firing=o.mode==='fire';
+  o.rotV+=((firing?2.3:0.42)-o.rotV)*Math.min(1,dt*2.2);
+  o.rot+=o.rotV*dt; /* the cake turns constantly */
+  o.modeT-=dt;
+  if(!firing){ /* slow walk along the walls, 3-5 s */
+   o.per+=dt*0.038;const pt=ogCakePerimeter(o.per);
+   moveTo(pt[0],pt[1],2.4);
+   if(o.modeT<=0){o.mode='fire';o.modeT=2.0;o.shotT=0.22;
+    popup(e.x,Math.max(0.08,e.y-0.13),'ТОРТ РАСКРУЧИВАЕТСЯ!','#ffd23f')}}
+  else{ /* stopped, spinning, all 8 cannons for ~2 s */
+   o.shotT-=dt;
+   if(o.shotT<=0){o.shotT=0.34;ogCakeRadial(e,0.25*ogAtkMul(),1)}
+   if(o.modeT<=0){o.mode='walk';o.modeT=3+Math.random()*2}}
+  return}
+ if(o.stage===2){
+  o.rot+=0.34*dt;
+  if(o.state==='enter'){const pt=ogCakePerimeter(o.per);
+   moveTo(pt[0],pt[1],2.6);
+   if(Math.hypot(e.x-pt[0],e.y-pt[1])<0.03)o.state='fight';
+   return}
+  o.modeT-=dt;
+  if(o.mode==='walk'){ /* halves walk the perimeter */
+   o.per+=dt*0.052*(o.idx?1:-1);
+   const pt=ogCakePerimeter(o.per);moveTo(pt[0],pt[1],2.8);
+   if(o.modeT<=0){o.mode='attack';o.modeT=1.7;o.shotT=0.15;o.volley=0;
+    const names=['ПРЯМЫЕ ОЧЕРЕДИ!','ДРОБОВИК ВЕЕРОМ!',
+     'КОМБИНИРОВАННЫЙ ОГОНЬ!','УГЛОВАЯ ВОЛНА!'];
+    popup(e.x,Math.max(0.08,e.y-0.12),names[o.attackIdx%4],'#ffd23f')}}
+  else{ /* attacks in turn */
+   o.shotT-=dt;
+   if(o.shotT<=0){const act=o.attackIdx%4;o.volley++;
+    if(act===0){o.shotT=0.38;ogCakeAimed(e,0.34*ogAtkMul(),1)}
+    else if(act===1){o.shotT=0.85;ogCakeAimed(e,0.33*ogAtkMul(),3)}
+    else if(act===2){o.shotT=0.5;
+     if(o.volley%2)ogCakeRadial(e,0.24*ogAtkMul(),1);
+     else ogCakeAimed(e,0.34*ogAtkMul(),1)}
+    else{o.shotT=0.22; /* angular wave: a rotating ring */
+     const vyK=Math.min(1.55,W/H*0.85),base=o.fightT*2.6;
+     for(let k=0;k<8;k++){const a=base+k*TAU/8;
+      eb.push({x:e.x,y:e.y,vx:Math.cos(a)*0.23,
+       vy:Math.sin(a)*0.23*vyK,ogKind:'sine'})}
+     beep(260,520,0.12,0.025,'triangle')}}
+   if(o.modeT<=0){o.mode='walk';o.modeT=2.6+Math.random()*0.9;
+    o.attackIdx++}}
+  return}
+ if(o.stage===3){
+  o.rot+=1.05*dt; /* quarters spin */
+  const tx=o.anchorX+Math.sin(o.fightT*0.9+o.phase)*0.035;
+  const ty=o.anchorY+Math.cos(o.fightT*1.15+o.phase)*0.045;
+  moveTo(tx,ty,o.state==='enter'?2.2:3.2);
+  if(o.state==='enter'&&Math.hypot(e.x-tx,e.y-ty)<0.04)o.state='fight';
+  if(o.state==='fight'){o.shotT-=dt;
+   if(o.shotT<=0){o.shotT=1.45+((o.idx*37)%10)*0.07;o.volley++;
+    if(o.volley%3===0)ogCakeRadial(e,0.24*ogAtkMul(),1);
+    else ogCakeAimed(e,0.32*ogAtkMul(),3)}} /* fan fire */
+  return}
+ /* stage 4: single slices on the 12 points */
+ const form=Math.floor(runTime/7)%4;
+ let tx,ty;
+ if(form===0){const a=o.idx/8*TAU+runTime*0.22; /* circle */
+  tx=0.74+Math.cos(a)*0.135;ty=0.5+Math.sin(a)*0.30}
+ else if(form===1){ /* columns */
+  tx=o.idx<4?0.66:0.85;ty=0.17+(o.idx%4)*0.22}
+ else if(form===2){ /* perimeter of the 12-point field */
+  const pt=ogCakePerimeter(o.idx/8+runTime*0.008);
+  tx=pt[0];ty=pt[1]}
+ else{ /* chess on the 12 points (4x3) */
+  const cells=[[0,0],[2,0],[3,1],[1,1],[0,2],[2,2],[1,0],[3,2]];
+  const c=cells[o.idx%8];tx=0.58+c[0]*0.11;ty=0.22+c[1]*0.28}
+ moveTo(tx,ty,1.7);
+ /* always facing Lisa San */
+ const want=Math.atan2((P.y-e.y)*H,(P.x-e.x)*W)-(o.a0+TAU/16);
+ let dAng=((want-o.rot)%TAU+TAU*1.5)%TAU-Math.PI;
+ o.rot+=dAng*Math.min(1,dt*5);
+ /* damaged -> 1 s pause -> 3 s attack series */
+ if(e.hp<o.lastHp-0.001){
+  if(o.atkT<=0&&o.atkDelay<=0)o.atkDelay=1.0;else o.queued=true}
+ o.lastHp=e.hp;
+ if(o.atkDelay>0){o.atkDelay-=dt;
+  if(o.atkDelay<=0){o.atkT=3.0;o.shots=0;o.shotT=0;
+   popup(e.x,Math.max(0.08,e.y-0.09),
+    o.role==='shotgun'?'КУСОЧЕК-ДРОБОВИК!':'КУСОЧЕК-ПУЛЕМЁТ!',
+    o.role==='shotgun'?'#ffd23f':'#ff4fa3')}}
+ else if(o.atkT>0){o.atkT-=dt;o.shotT-=dt;
+  if(o.role==='machinegun'){ /* fires on the move */
+   if(o.shotT<=0){o.shotT=0.24;ogCakeAimed(e,0.36*ogAtkMul(),1)}}
+  else{ /* shotgun: two shots inside the 3 s */
+   const elapsed=3.0-o.atkT;
+   if((o.shots===0)||(o.shots===1&&elapsed>=1.5)){
+    o.shots++;ogCakeAimed(e,0.34*ogAtkMul(),5);
+    noise(0.12,0.04)}}
+  if(o.atkT<=0&&o.queued){o.queued=false;o.atkDelay=1.0}}}
+function ogBossStep(e,dt){
+ const o=e.og;
+ if(o.cake)return ogCakeStep(e,dt);
+ o.fightT+=dt;
  if(o.state==='enter'){
   e.x=Math.max(0.82,e.x-dt*0.14);
   e.y=0.5+Math.sin(o.fightT*0.8)*0.10;
