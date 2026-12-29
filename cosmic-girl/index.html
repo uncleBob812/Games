@@ -1699,7 +1699,7 @@ let keys={},pointer=null,last=0,trauma=0,freezeUntil=0,banner=null,spawnIdx=0,tr
 /* Nine levels of the sugar universe. Each ends with its own boss;
    after the ninth the run is won — no endless boss loop. */
 const LEVELS=[
- {name:'Карамельные поля',waves:12,boss:'bosscupcake',bossName:'⚠ BOSS — РОЗОВЫЙ КАПКЕЙК-МЕХ ⚠',bg:'#0a0528',neb:['139,123,255','255,79,163','53,182,255'],planet:['#0d4d9e','#35b6ff','#8be9ff'],mound:'245,166,35'},
+ {name:'Карамельные поля',waves:12,boss:'bosscake',bossName:'⚠ BOSS — КРУГЛЫЙ ТОРТ · 8 КУСОЧКОВ ⚠',bg:'#0a0528',neb:['139,123,255','255,79,163','53,182,255'],planet:['#0d4d9e','#35b6ff','#8be9ff'],mound:'245,166,35'},
  {name:'Пончиковый пояс',waves:16,boss:'bosscookie',bossName:'⚠ BOSS — ПЕЧЕНЬЕ-ПЛАНЕТА ⚠',bg:'#160524',neb:['255,122,200','139,123,255','255,210,63'],planet:['#7a1e6e','#ff4fa3','#ffd1ec'],mound:'255,122,200'},
  {name:'Кексовые облака',waves:18,boss:'bosspretzel',bossName:'⚠ BOSS — КРЕНДЕЛЬ-ТУРЕЛЬ ⚠',bg:'#04182b',neb:['25,200,185','53,182,255','139,123,255'],planet:['#0f5e63','#19c8b9','#bff3ff'],mound:'25,200,185'},
  {name:'Круассановые рифы',waves:20,boss:'bosscroissant',bossName:'⚠ BOSS — КРУАССАН-МЕХ ⚠',bg:'#1d0d04',neb:['245,166,35','255,122,26','255,79,163'],planet:['#8a4a12','#f5a623','#ffe0bd'],mound:'224,164,88'},
@@ -1713,7 +1713,7 @@ const LEVELS=[
    marks, one threat line, and a coin reward that is really paid
    out on the kill (see the enemies filter). */
 const BOSS_INFO=[
- {name:'РОЗОВЫЙ КАПКЕЙК-МЕХ',trait:'глазурь, кабина с синим стеклом, облачная бомба под брюхом',threat:'Мои облака сладкие. И смертельные.'},
+ {name:'КРУГЛЫЙ ТОРТ-БОСС',trait:'восемь кусочков, у каждого глаз и пушка; полая середина, красная корка по краю. Раскалывается: половинки, четвертинки, кусочки по одному',threat:'Я раскалываюсь, но не сдаюсь.'},
  {name:'ПЕЧЕНЬЕ-ПЛАНЕТА',trait:'шоколадные вкрапления, зубы по нижнему краю, большая синяя пушка',threat:'Я — планета. Ты — крошка.'},
  {name:'КРЕНДЕЛЬ-ТУРЕЛЬ',trait:'солёный узел, фиолетовая турель, кролик на макушке',threat:'Кролик всё видит. Турель — всё остальное.'},
  {name:'КРУАССАН-МЕХ',trait:'радужная броня, слоистое тесто, два ствола',threat:'Слоёв у меня много. У тебя — один байк.'},
@@ -1741,7 +1741,7 @@ function bossReward(){return 150+level*50}
    bark counting the waves left to the gate, so the villain is
    present at every jump without the story ever going random. */
 const BOSS_INTRO=[
- 'Кто это в моих карамельных полях? Пахнет инсулином... Император будет недоволен.',
+ 'Кто это в моих карамельных полях? Пахнет инсулином... Мои восемь кусочков уже заряжены, Император будет недоволен.',
  'Маленькая Лиса долетела до Пончикового пояса. Император уже знает твоё имя.',
  'Сектор под наблюдением. Кролик доложил о тебе Императору, Лиса.',
  'Рифы мои, слои мои, ворота мои. Император приказал не пропускать тебя дальше.',
@@ -1756,7 +1756,7 @@ const BOSS_SCRIPT=[
   'Карамелька моя, пыль моя, контейнер тоже мой. Подлетай — глюкоза сама тебя остановит.',
   'Что?! Мои патрули тают, как глазурь на солнце. Император не любит плохих новостей.',
   'Ладно, ладно! Ворота близко, но я у них — и я всё ещё круче тебя!',
-  'Вот и ворота, Лиса. Дальше сигнал дома — а между вами только я и мои облака!'],
+  'Вот и ворота, Лиса. Дальше сигнал дома — а между вами только я: круглый торт, восемь кусочков, восемь пушек!'],
  ['Ты прошла первые ворота. Случайность. Планеты не пугаются крошек.',
   'Видишь кольцо ворот вокруг Сердца? Девять стражей. Я — второй. Император считает каждого.',
   'Глазурь липнет к шлему? Это империя обнимает тебя. Сдайся — будет сладко и тихо.',
@@ -1823,7 +1823,7 @@ const BOSS_SCRIPT=[
   'Вот и мы. Император и Лиса. Последний бой сахарной вселенной — начинай.']];
 /* Mid-fight, at 66% and 33% boss HP: the warden stops boasting. */
 const BOSS_FIGHT=[
- ['Моя глазурь! Ты портишь мою глазурь!','Облака, ко мне! Я ещё не проиграла, дорогуша!'],
+ ['Целый торт трещит?! Мои кусочки!','Раскололся — но не сдался! Кусочки, огонь по Лисе!'],
  ['Планета трещит? Невозможно...','Крошка... ты правда режешь планету?!'],
  ['Турель повреждена. Кролик, доклад Императору!','Кролик молчит. Почему кролик молчит?!'],
  ['Один слой снят. Осталось ещё много.','Хватит! Мои слои — не твой завтрак!'],
@@ -1849,6 +1849,9 @@ const EMPEROR_LINES=[
    close Lisa is to the gate; the countdown makes them progress,
    not noise. */
 const BOSS_BARKS={
+ bosscake:['До моих ворот ещё {n} {w}, Лиса. Восемь пушек уже заряжены.',
+  'Ещё {n} {w} — и встречай мои кусочки у ворот!',
+  'Всего {n} {w}. Я круглый, я целый, я жду.'],
  bosscupcake:['До моих ворот ещё {n} {w}, дорогуша. Успеешь испугаться.',
   'Ещё {n} {w} — и я лично встречу тебя у ворот!',
   'Всего {n} {w}, Лиса. Облака уже заряжены.'],
@@ -1864,9 +1867,9 @@ const BOSS_BARKS={
  heart:['До Сердца {n} {w}, Лиса Сан. Я считаю.',
   'Ещё {n} {w}. Сердце пульсирует в твою честь.',
   '{n} {w} — и мы встретимся. Наконец.']};
-const BOSS_ACCENT={bosscupcake:'#ff4fa3',bosscookie:'#f5a623',
+const BOSS_ACCENT={bosscake:'#ff4fa3',bosscupcake:'#ff4fa3',bosscookie:'#f5a623',
  bosspretzel:'#9be815',bosscroissant:'#ff7a1a',heart:'#ff3355'};
-const BOSS_PITCH={bosscupcake:230,bosscookie:115,bosspretzel:165,
+const BOSS_PITCH={bosscake:190,bosscupcake:230,bosscookie:115,bosspretzel:165,
  bosscroissant:145,heart:82};
 let taunt=null; /* villain transmission inset, bottom of screen */
 function wavesWord(n){const d=n%10,h=n%100;
@@ -2176,8 +2179,13 @@ function nextWave(){if(ogMode)return ogNextWave();
   const power=P.guns*P.dmg*1000/Math.max(70,P.rate)+
    P.drones*(2+droneLvOf(P.droneMode)*1.6)+P.laserLv*3+P.rocketLv*3;
   const bhp=Math.round((110+60*level)*(1+Math.min(1.5,power/100)));
-  const b=mkEnemy(L.boss,1.14,0.5,0,'boss');b.hp=b.maxhp=bhp;b.radialT=3.2;b.escortStage=0;
-  enemies.push(b);
+  if(L.boss==='bosscake'){ /* first boss, as in the original: the
+     round cake of 8 slices — whole with 8 cannons, then halves,
+     quarters and single slices (ogCakeStep drives it) */
+   ogCakeSpawn=[];ogCakeRewarded=false;
+   enemies.push(ogCakeMake(1,0,1.16,0.5,Math.round(bhp*0.8),0))}
+  else{const b=mkEnemy(L.boss,1.14,0.5,0,'boss');b.hp=b.maxhp=bhp;b.radialT=3.2;b.escortStage=0;
+   enemies.push(b)}
   banner={txt:L.bossName,t:2.4};beep(196,98,0.5,0.06,'sawtooth')}
  else if(currentCalm&&loc.kind==='inside'){
   /* Experimental asteroid labyrinth: slower scroll, many more
@@ -4471,8 +4479,8 @@ function update(dt){
    gluNote('kill',e.x,Math.max(0.08,e.y-0.08),'−2 ГЛЮКОЗА · САХАР УНИЧТОЖЕН','#39ff88');
    addEcho(isBossKill?25:2);
    if(P.leech)P.hp=Math.min(P.suit?P.suitMax:P.maxhp,P.hp+P.leech*(isBossKill?14:1));
+   if(cakeLast)ogCakeRewarded=true; /* one boss reward, both modes */
    if(ogMode){og.coins+=Math.round(isBossKill?ogBossReward():Math.max(1,Math.round(sc/25)));ogSaveSoon();
-    if(cakeLast)ogCakeRewarded=true;
     if(isBossKill)ogBossDown=true}
    else{coins+=Math.round((isBossKill?bossReward():Math.max(1,Math.round(sc/25)))*(P.coinMul||1));saveSoon()}
    if(Math.random()<dropChance(e.type))spawnPack(e.x,e.y);
@@ -4774,7 +4782,7 @@ const SHIP_DEFS=[
  keyName:'ключ-карта трюма',doorName:'ГЕРМОДВЕРЬ ТРЮМА',exitName:'ВЫХОДНОЙ ШЛЮЗ',
  guardian:'СТРАЖ ТРЮМА',
  rooms:[[0.75,'ШЛЮЗ'],[2.25,'ИНЖЕНЕРНОЕ'],[4.45,'ТРЮМ'],[5.55,'ВЫХОД']],
- intro:'Фермерский грузовик «Горького пути» дрейфует с пробитым бортом: патруль пончиков стража-капкейка взял его на абордаж за груз горькой карамели — сырья для инсулина. Экипаж успел уйти на капсуле, трюм ещё держит давление.',
+ intro:'Фермерский грузовик «Горького пути» дрейфует с пробитым бортом: патруль пончиков стража-торта взял его на абордаж за груз горькой карамели — сырья для инсулина. Экипаж успел уйти на капсуле, трюм ещё держит давление.',
  worldW:5.95,doorX:3.55,
  floors:[[-0.2,1.5,0.86],[1.5,3.0,0.97],[3.0,6.15,0.86]],
  plats:[[0.52,0.62,0.5,'pipe'],[1.52,0.74,0.4],[2.0,0.62,0.62],[2.52,0.74,0.36],
@@ -4788,7 +4796,7 @@ const SHIP_DEFS=[
   ['coins',4.72,0.52],['health',5.13,0.4]],
  logsPos:[[0.8,0.79],[2.2,0.54],[4.24,0.79]],key:[2.3,0.9],artifactPos:[4.86,0.52],
  logs:[['ЖУРНАЛ КАПИТАНА · ДЕНЬ 1','«Мы везли горькую карамель для сети „Горький путь“. Император называет горечь преступлением, а для нас это лекарство: из неё делают инсулин. Если патруль пончиков нас найдёт — трюм не отдавать.»'],
-  ['ЖУРНАЛ · ДЕНЬ 9','«Страж-капкейк обещал помилование за груз. Врёт, как вся глазурь империи: соседний фермерский корабль сдали — и его экипаж исчез. Ключ-карту прячу внизу, в инженерном.»'],
+  ['ЖУРНАЛ · ДЕНЬ 9','«Страж-торт обещал помилование за груз. Врёт, как вся глазурь империи: соседний фермерский корабль сдали — и его экипаж исчез. Ключ-карту прячу внизу, в инженерном.»'],
   ['ПОСЛЕДНЯЯ ЗАПИСЬ','«Абордаж. Боты уже не отличают своих от чужих, уходим на капсуле. Семена горькой карамели в трюме — забери их, кто бы ты ни был. И держи глюкозу ниже трёхсот.»']]},
 {name:'«Тихая гавань»',cls:'ковчег беженцев Пончикового пояса',
  faction:'семьи, бежавшие от Великого Подслащивания',accent:'#ff7ac8',accent2:'#8be9ff',
@@ -9239,7 +9247,8 @@ function ogSeedRand(seed){let s=seed>>>0||1;
  return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function ogHpMul(){return (1+(ogWorld-1)*0.32+(ogLevel-1)*0.22)*
  (ogLevel===3?1.4:1)} /* Stage 4: +40% HP */
-function ogAtkMul(){return (1+(ogWorld-1)*0.10+(ogLevel-1)*0.08)*
+function ogAtkMul(){if(!ogMode)return 1; /* campaign cake: base pace */
+ return (1+(ogWorld-1)*0.10+(ogLevel-1)*0.08)*
  (ogLevel===3?1.25:1)}
 function ogAttackPlan(a){
  const rnd=ogSeedRand(ogWorld*1000+ogLevel*100+a*17);
