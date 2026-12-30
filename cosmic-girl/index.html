@@ -1832,6 +1832,22 @@ const BOSS_FIGHT=[
  ['Кролик болеет за тебя. Предатель ушастый.','Ладно... если паду — лети к Сердцу. Кролик проведёт.'],
  ['Шторм слабеет? Нет. Нет-нет-нет!','Мои слои в ветре... Император, я держался!'],
  ['Сердце болит. Ты правда это делаешь.','Сахар... перестаёт течь. Лиса, что ты наделала?!']];
+const CAKE_SPLIT_LINES=['Целый торт трещит?! Мои кусочки, огонь по Лисе!',
+ 'Четвертинки! У каждой свои пушки — держись, Лиса!',
+ 'Раскололся — но не сдался! Кусочки по одному, огонь!'];
+const CAKE_LOW_LINE='Мои кусочки крошатся... Последний глаз смотрит на тебя, Лиса!';
+/* The warden's last words, shown as a short battle bark while
+   Lisa drifts past the wreck — then the Emperor cuts in. */
+const BOSS_DOWN=[
+ 'Крошки... Ворота твои, Лиса. Император будет злиться.',
+ 'Планета... раскололась. Ты не крошка. Ты — комета.',
+ 'Турель молчит. Кролик... проведи её дальше.',
+ 'Последний слой снят. Лети, Лиса. Дальше темнее.',
+ 'Тьма рассеивается... Связь твоя. Дом близко.',
+ 'Праздник окончен. Ты выбрала дорогу. Красиво, Лиса.',
+ 'Кролик был прав. Лети к Сердцу, Лиса. Мы подождём.',
+ 'Шторм стих. За мной — Сердце. Удачи, упрямая.',
+ 'Сахар перестаёт течь... Дорога домой открыта, Лиса Сан.'];
 /* After each fallen warden the Emperor himself cuts in during
    the portal jump to the level-complete card, counting the ring
    down; the last line is his dying transmission. */
@@ -1901,6 +1917,35 @@ function showTaunt(spec){if(!spec)return;
   accent:spec.accent,pitch:spec.pitch,text:spec.text,
   t:0,dur:tauntDuration(spec),speed:speed,
   chars:0,blip:0}}
+/* Battle barks: the negotiation continues in the fight, but as
+   a compact inset at the bottom-left for ~2.7 s — split, low HP
+   and last words. It never pauses the fight and stays clear of
+   the weapon buttons at the bottom-right. */
+let battleBark=null,barkLowDone=false;
+function showBattleBark(spec){if(!spec||!spec.text)return;
+ if(battleBark&&battleBark.text===spec.text&&battleBark.t<1.2)return;
+ battleBark={sprite:spec.sprite,name:spec.name,
+  accent:spec.accent||'#ff4fa3',pitch:spec.pitch||160,
+  text:spec.text,t:0,dur:2.7,chars:0,blip:0}}
+function bossBarkSpec(text){
+ if(ogMode){const wd=ogWorldDef();
+  return{sprite:wd.bossSprite,name:wd.bossName,accent:wd.accent,
+   pitch:150,text:text}}
+ return{sprite:LEVELS[level-1].boss,name:BOSS_INFO[level-1].name,
+  accent:BOSS_ACCENT[bossKind()],pitch:BOSS_PITCH[bossKind()],text:text}}
+function bossBark(text){showBattleBark(bossBarkSpec(text))}
+function updateBattleBark(dt){
+ if(!battleBark||state!=='play')return;
+ battleBark.t+=dt;
+ const want=Math.min(battleBark.text.length,
+  Math.floor(battleBark.t*58));
+ if(want>battleBark.chars){battleBark.chars=want;
+  if(battleBark.chars-battleBark.blip>=5&&
+   battleBark.chars<battleBark.text.length){
+   battleBark.blip=battleBark.chars;
+   const p=battleBark.pitch*(0.94+Math.random()*0.12);
+   beep(p,p*0.82,0.04,0.009,'square')}}
+ if(battleBark.t>=battleBark.dur)battleBark=null}
 /* The transmission for the jump into wave w: a scripted story
    beat on its threshold wave, otherwise the warden's bark. */
 function tauntForWave(w){
@@ -2093,18 +2138,29 @@ const UPS=[
    donut — winged, lunges; muffin — heavy shells; biscuit — plane
    volleys; croissant — rocking bursts; cupcake — cloud bombs;
    pretzel — slow turret; ram — armoured charge. */
-const ETYPES={donut:{hp:2,r:0.0315,sp:0.062,shoot:2.8,score:50},
- muffin:{hp:3,r:0.0315,sp:0.055,shoot:2.3,score:80},
- biscuit:{hp:2,r:0.034,sp:0.105,shoot:2.6,score:70},
- croissant:{hp:3,r:0.032,sp:0.07,shoot:2.9,score:90},
- cupcake:{hp:3,r:0.034,sp:0.05,shoot:3.1,score:90},
- pretzel:{hp:5,r:0.038,sp:0.04,shoot:2.4,score:120},
+const ETYPES={donut:{hp:2,r:0.0315,sp:0.062,shoot:3.2,score:50},
+ muffin:{hp:3,r:0.0315,sp:0.055,shoot:2.7,score:80},
+ biscuit:{hp:2,r:0.034,sp:0.105,shoot:3.0,score:70},
+ croissant:{hp:3,r:0.032,sp:0.07,shoot:3.2,score:90},
+ cupcake:{hp:3,r:0.034,sp:0.05,shoot:3.4,score:90},
+ pretzel:{hp:5,r:0.038,sp:0.04,shoot:2.8,score:120},
  ram:{hp:4,r:0.034,sp:0.09,shoot:99,score:100},
- bosscookie:{hp:26,r:0.086,sp:0.06,shoot:1.15,score:500},
- bosscupcake:{hp:26,r:0.082,sp:0.06,shoot:1.3,score:500},
- bosspretzel:{hp:26,r:0.086,sp:0.06,shoot:1.4,score:500},
- bosscroissant:{hp:26,r:0.082,sp:0.06,shoot:1.2,score:500},
- bosscake:{hp:26,r:0.088,sp:0.06,shoot:1.2,score:500}};
+ bosscookie:{hp:26,r:0.086,sp:0.06,shoot:1.35,score:500},
+ bosscupcake:{hp:26,r:0.082,sp:0.06,shoot:1.5,score:500},
+ bosspretzel:{hp:26,r:0.086,sp:0.06,shoot:1.6,score:500},
+ bosscroissant:{hp:26,r:0.082,sp:0.06,shoot:1.4,score:500},
+ bosscake:{hp:26,r:0.088,sp:0.06,shoot:1.4,score:500}};
+/* Difficulty curve (Vladimir: the game was too hard to enjoy).
+   diffMul scales enemy bullet speed (applied once per bullet in
+   the eb update), fire density via diffInterval, dash speed and
+   damage taken. It starts gentle — first level/attacks are a
+   warm-up, not a wall — and reaches full pace only in the late
+   worlds/levels, so the endgame is not trivial. */
+function diffMul(){
+ if(ogMode)return Math.min(1,0.62+(ogWorld-1)*0.07+(ogLevel-1)*0.06+
+  Math.max(0,(wave||1)-3)*0.012);
+ return Math.min(1,0.66+(level-1)*0.035+Math.max(0,(wave||1)-2)*0.008)}
+function diffInterval(){return 1.55-0.55*diffMul()} /* >1 early: sparser fire */
 function snapLevelStats(){lvlStats={score:score||0,kills:kills||0,coins:coins,time:0,packs:0,crates:0,damage:0,shots:0,hits:0}}
 function reset(startLevel,grant){
  if(ogMode)return ogReset();
@@ -2169,7 +2225,7 @@ function locForWave(w,boss,calm){
   name:'ОТКРЫТЫЙ КОСМОС',
   sub:st.planet+' осталась позади. Дальше — пустота, туманности и новые формации на пути к воротам.'}}
 function nextWave(){if(ogMode)return ogNextWave();
- wave++;totalWaves++;rocks=[];mazeGates=[];formations=[];spawnPlan=[];shocks=[];crossFx=[];lastForm=null;
+ wave++;totalWaves++;barkLowDone=false;rocks=[];mazeGates=[];formations=[];spawnPlan=[];shocks=[];crossFx=[];lastForm=null;
  const L=LEVELS[level-1];currentBoss=(wave>=L.waves);
  currentCalm=!currentBoss&&wave>2&&wave%5===4;fieldT=0;
  const newLoc=locForWave(),locChanged=!loc||loc.key!==newLoc.key;
@@ -2178,7 +2234,7 @@ function nextWave(){if(ogMode)return ogNextWave();
  if(currentBoss){spawnLeft=0;
   const power=P.guns*P.dmg*1000/Math.max(70,P.rate)+
    P.drones*(2+droneLvOf(P.droneMode)*1.6)+P.laserLv*3+P.rocketLv*3;
-  const bhp=Math.round((110+60*level)*(1+Math.min(1.5,power/100)));
+  const bhp=Math.round((92+58*level)*(1+Math.min(1.2,power/130)));
   if(L.boss==='bosscake'){ /* first boss, as in the original: the
      round cake of 8 slices — whole with 8 cannons, then halves,
      quarters and single slices (ogCakeStep drives it) */
@@ -2208,9 +2264,9 @@ function nextWave(){if(ogMode)return ogNextWave();
   spawnT=0.45;
   banner={txt:wave===1?('LEVEL '+level+' — '+L.name):('WAVE '+wave+' / '+L.waves),t:1.8}}}
 function mkEnemy(type,x,y,i,mode){const t=ETYPES[type];
- const bonus=Math.floor(Math.max(0,totalWaves-1)/7)+Math.floor((level-1)/2);
+ const bonus=Math.floor(Math.max(0,totalWaves-6)/10)+Math.floor((level-1)/3);
  return{type,x,y,baseY:y,ax:x,kx:0,r:t.r,hp:t.hp+bonus,maxhp:t.hp+bonus,radialT:3,escortStage:0,
-  t:i*0.35,phase:i*0.62,mode,shoot:1.2+Math.random()*1.6,vx:-(t.sp+wave*0.004),flash:0,hoverT:0,ang:0,rx:0,ry:0,slotX:0,slotY:0,form:null,diveOff:i*0.7,cx:x,enterP:1,enterDelay:0,enterDur:1,fromX:x,fromY:y,burstHit:0,burstLeft:0,burstT:0,bombT:1.6+Math.random(),shotCount:0,armorMsgT:0,idx:i}}
+  t:i*0.35,phase:i*0.62,mode,shoot:1.7+Math.random()*1.8,vx:-(t.sp+wave*0.004),flash:0,hoverT:0,ang:0,rx:0,ry:0,slotX:0,slotY:0,form:null,diveOff:i*0.7,cx:x,enterP:1,enterDelay:0,enterDur:1,fromX:x,fromY:y,burstHit:0,burstLeft:0,burstT:0,bombT:1.6+Math.random(),shotCount:0,armorMsgT:0,idx:i}}
 /* ===== Formations: strict geometric figures, old-arcade style.
    Enemies hold their slots; the figure enters, stations, bobs and
    advances as one unit. No random scatter. ===== */
@@ -2334,6 +2390,14 @@ function spawn(){
    beep(660,990,0.2,0.05,'triangle');setTimeout(()=>beep(990,1320,0.2,0.04,'triangle'),150)}}
  spawnLeft-=slots.length;spawnT=0.8}
 function y0(y){return Math.max(0.09,Math.min(0.91,y))}
+/* Visible-arena guard: no enemy centre ever leaves the screen
+   vertically (dash/ram overshoot, entry arcs, formation bob),
+   and nothing drifts back out past the right edge — a wave can
+   always be finished by shooting what you can see. */
+function arenaClamp(e){
+ const m=Math.max(0.055,Math.min(0.10,(e.r||0.03)*0.72));
+ if(e.y<m)e.y=m;else if(e.y>1-m)e.y=1-m;
+ if(e.x>1.24)e.x=1.24}
 function spawnRock(){const big=Math.random()<0.4;
  const vx=-(0.045+Math.random()*0.035);
  rocks.push({x:1.08,y:0.12+Math.random()*0.76,r:big?0.048:0.034,hp:big?6:3,maxhp:big?6:3,
@@ -2447,7 +2511,7 @@ const PACKS={
 function pickPackType(){
  if(ogMode)return ogPickPack();
  if(insulinPity())return 'insulin';
- let pool=[['health',30],['insulin',30],['glucose',16],['glucoseL',9],
+ let pool=[['health',36],['insulin',36],['glucose',10],['glucoseL',6],
   ['laser',P&&P.laserLv===0?12:5],['rocket',P&&(P.rocketLv===0||P.rocketAmmo<4)?10:4],
   ['drone',P&&P.drones<4?2:0],['cross',0.7]]; /* drone +1 and cross: very rare */
  if(P&&P.drones>0){if(P.dBulletLv<WPN_MAX)pool.push(['dbullets',2.5]);
@@ -2465,15 +2529,15 @@ function pickPackType(){
  for(const x of pool){r-=x[1];if(r<=0)return x[0]}
  return 'health'}
 function neededPack(){ /* guaranteed drops are always useful */
- if(ogMode)return (P&&P.hp<P.maxhp*0.75)?'lifebox':(glucose>140?'insulin':'lifebox');
- if(P&&P.hp<P.maxhp-15)return 'health';
- if(glucose>130)return 'insulin';
+ if(ogMode)return (P&&P.hp<P.maxhp*0.85)?'lifebox':(glucose>125?'insulin':'lifebox');
+ if(P&&P.hp<P.maxhp*0.8)return 'health';
+ if(glucose>120)return 'insulin';
  return Math.random()<0.5?'health':'insulin'}
 function spawnPack(x,y,type,opts){
  opts=opts||{};
  if(packs.length>=5&&!opts.force)return null;
  const pk={x:Math.min(1.35,x),y:y0(y),type:type||pickPackType(),t:Math.random()*6,
-  wall:!!opts.wall,vx:opts.vx||-0.045};
+  wall:!!opts.wall,vx:opts.vx||-0.038};
  if(pk.type==='insulin')insulDropAt=runTime;
  packs.push(pk);return pk}
 function spawnBikePack(){
@@ -2482,9 +2546,9 @@ function spawnBikePack(){
  banner={txt:'БАЙК ВПЕРЕДИ — ЛЕТИ К НЕМУ!',t:1.8};beep(660,990,0.2,0.05)}
 function dropChance(type){
  if(type.indexOf('boss')===0)return 0; /* boss drops handled explicitly */
- if(type==='pretzel'||type==='muffin'||type==='cupcake'||type==='ram')return 0.09;
- if(type==='biscuit')return 0.035;
- return 0.05}
+ if(type==='pretzel'||type==='muffin'||type==='cupcake'||type==='ram')return 0.13;
+ if(type==='biscuit')return 0.06;
+ return 0.08}
 function applyPack(pk){if(lvlStats)lvlStats.packs++;runPacks++;
  let txt='',col=PACKS[pk.type].col;
  if(pk.type==='lifebox'){const heal=Math.round(P.maxhp*0.20);
@@ -2497,8 +2561,8 @@ function applyPack(pk){if(lvlStats)lvlStats.packs++;runPacks++;
   txt='ДРОБОВИК Lv'+P.shotgunLv;if(first)selectWeapon('shotgun',true)}
  else if(pk.type==='health'&&ogMode){const heal=Math.round(P.maxhp*0.20);
   P.hp=Math.min(P.maxhp,P.hp+heal);txt='LIFE BOX +20% · +'+heal+' HP'}
- else if(pk.type==='health'){P.hp=Math.min(P.suit?P.suitMax:P.maxhp,P.hp+22);txt='+22 HP'}
- else if(pk.type==='insulin'){const cut=55+(P.insulinBonus||0);glucose=Math.max(80,glucose-cut);txt='INSULIN −'+cut}
+ else if(pk.type==='health'){P.hp=Math.min(P.suit?P.suitMax:P.maxhp,P.hp+30);txt='+30 HP'}
+ else if(pk.type==='insulin'){const cut=70+(P.insulinBonus||0);glucose=Math.max(80,glucose-cut);txt='INSULIN −'+cut}
  else if(pk.type==='glucose'){glucose=Math.min(320,glucose+18);score+=120;txt='GLUCOSE +18 · SCORE +120'}
  else if(pk.type==='laser'){const first=P.laserLv===0;
   /* a pack refills the tank; picked up with a nearly full tank
@@ -2641,9 +2705,9 @@ function menu(){ogMode=false;state='menu';loc=null;warp=null;taunt=null;ship=nul
  <button class="recordslink" onclick="recordsScreen()">РЕКОРДЫ · ТОП-10</button>
  <button class="levelslink" onclick="levelsScreen()">УРОВНИ · 9</button>
  <div class="hint">Веди палец по полю — байк летит за ним, оружие справа (Q — ствол).
- Глюкоза: убийства снижают сахар, пропущенные враги повышают, инсулин −55.
+ Глюкоза: убийства снижают сахар, пропущенные враги повышают, инсулин −70.
  Между волнами воронка гиперпространства открывается медленно, а страж
- говорит в туннеле — бой начинается без диалогов.
+ говорит в туннеле, а в бою огрызается короткими репликами: при раскалывании, на низком HP и перед поражением.
  Лазер — импульсный: держи кнопку, тонкий луч уже жжёт, толстеет и
  бьёт мощным импульсом, перезарядка ~2 секунды — и на ней луч
  продолжает жечь слабее. Уровень растит энергию, урон и радиус.
@@ -2747,7 +2811,7 @@ function start(){ogMode=false;audio();ensureControls();reset(1,false);storyPendi
 function startAt(n){ogMode=false;audio();ensureControls();reset(n,true);storyPending=null;showBriefing();rs()}
 function beginPlay(){state='play';ov.style.display='none';clearInput();rs();
  if(!ogMode)saveRunCheckpoint(); /* Continue point: start of this wave */
- taunt=null; /* dialogue ends with the jump — never in battle */
+ taunt=null;battleBark=null; /* jump dialogue ends; battle barks start fresh */
  if(banner)banner.t=Math.max(banner.t,1.15);
  if(locBanner&&loc){banner={txt:loc.name,t:2.2};locBanner=false}}
 /* ===== Portal jumps between waves and places =====
@@ -3067,9 +3131,9 @@ function showBriefing(){state='story';locBanner=false;ov.className='';ov.style.d
  <ul><li>Пройти ${L.waves} волн, прыгая через порталы, и открыть ворота сектора.</li>
  <li>Страж ворот Императора: <b>${info.name}</b> — он будет выходить на связь между волнами. Плакат «РАЗЫСКИВАЕТСЯ» уже развесили, награда ● ${bossReward()}.</li>
  ${cw?'<li>Волна 3: носитель с оружием <b>'+WEAPON_INFO[cw].name+'</b> (иконка над головой) — охота за ним по твоему выбору.</li>':''}
- <li>Глюкозу держать ниже 300: убийства −2, инсулин −55.</li></ul>
+ <li>Глюкозу держать ниже 300: убийства −2, инсулин −70.</li></ul>
  <h3>INSTRUCTIONS</h3>
- <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, бой начинается без диалогов. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком — исследование трёх палуб туннелем: наверху мостик и рубка связи, в середине каюты, раздевалка и шлюз, внизу моторный отсек. Виден лишь текущий отсек в свете фонаря; рубильник энергии на мостике включает свет — и защитные турели, ключ-карта лежит внизу в темноте, артефакт за запертой гермодверью. Уйти через шлюз можно в любой момент; лестницы между палубами смещены — одной шахтой все три не пройти, на средней пересадка; слева круглый джойстик — ходьба и лестницы, справа огонь и небольшой прыжок. Астероиды — укрытие для обеих сторон: вражеские выстрелы тоже разбиваются о камни. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
+ <p>Веди палец по полю — байк летит за ним. Оружие справа (1–4, Q — переключить ствол), стреляет выбранный. Между волнами волна стихает, воронка гиперпространства открывается две секунды, Лиса ныряет в неё — и передача стража идёт в туннеле, а в бою он бросает короткие реплики — при раскалывании, на низком HP и перед поражением. После 5-й волны радар ловит потерянный корабль мятежников, после 8-й — исследовательскую станцию на планетоиде: в каждой галактике свои, с журналами и артефактом. Пешком — исследование трёх палуб туннелем: наверху мостик и рубка связи, в середине каюты, раздевалка и шлюз, внизу моторный отсек. Виден лишь текущий отсек в свете фонаря; рубильник энергии на мостике включает свет — и защитные турели, ключ-карта лежит внизу в темноте, артефакт за запертой гермодверью. Уйти через шлюз можно в любой момент; лестницы между палубами смещены — одной шахтой все три не пройти, на средней пересадка; слева круглый джойстик — ходьба и лестницы, справа огонь и небольшой прыжок. Астероиды — укрытие для обеих сторон: вражеские выстрелы тоже разбиваются о камни. Внутри астероида — медленный лабиринт, иди за шевронами. Астероиды толкай выстрелами во врагов. Ящик — каждые 3 волны и после босса, радио — кнопка 📻 / клавиша R.</p>
  <h3>АРСЕНАЛ ЛИСЫ</h3>
  <p class="loadout">${loadout}</p>
  <p class="diary">${STORY[level-1].intro}</p>
@@ -3471,7 +3535,7 @@ function breakRock(r){
    cause fires in a run, a floating +/− note names it. */
 function gluHit(n){glucose=Math.max(70,glucose-n)}
 function gluNote(key,x,y,txt,c){if(gluSeen[key])return;gluSeen[key]=1;popup(x,y,txt,c)}
-function insulinPity(){return glucose>180&&runTime-insulDropAt>25}
+function insulinPity(){return glucose>165&&runTime-insulDropAt>18}
 /* Enemy shots are shootable targets: a normal pink bullet pops
    with one hit, a heavy muffin shell takes three, a cloud bomb
    keeps its own hp. Intercepting pays a little score. */
@@ -3504,14 +3568,16 @@ function hurt(dmg,cause){if(P.inv>0)return;
  if(P.dodgeChance&&Math.random()<P.dodgeChance){
   P.inv=0.55;popup(P.x,P.y-0.085,'УКЛОНЕНИЕ!','#8be9ff');
   sparks(P.x,P.y,'#8be9ff',14);beep(980,1560,0.12,0.04,'triangle');return}
- if(!P.suit&&P.shield>0){P.shield--;P.shieldT=0;P.inv=1.1;
+ if(!P.suit&&P.shield>0){P.shield--;P.shieldT=0;P.inv=1.25;
   popup(P.x,P.y-0.085,'ЩИТ ПОГЛОТИЛ УДАР','#35b6ff');
   sparks(P.x,P.y,'#35b6ff',22);beep(660,990,0.16,0.05,'triangle');return}
- const dealt=dmg*(P.armorMul||1);P.hp-=dealt;if(lvlStats)lvlStats.damage+=dealt;runDamage+=dealt;P.inv=0.85;lastCause=cause;
+ const dealt=dmg*(P.armorMul||1)*(0.72+0.28*diffMul());
+ P.hp-=dealt;if(lvlStats)lvlStats.damage+=dealt;runDamage+=dealt;
+ P.inv=1.05;lastCause=cause;
  dmgFlash=Math.min(1,dmgFlash+(dmg>=16?0.9:0.6));
  popup(P.x,Math.max(0.08,P.y-0.09),'-'+Math.round(dealt)+' HP','#ff3355');
- trauma=Math.min(1,trauma+0.55);glucose+=8*(P.glucoseMul||1);
- gluNote('hurt',P.x,Math.min(0.93,P.y+0.09),'+'+Math.round(8*(P.glucoseMul||1))+' ГЛЮКОЗА · УДАР','#ff7ac8');
+ trauma=Math.min(1,trauma+0.55);glucose+=5*(P.glucoseMul||1);
+ gluNote('hurt',P.x,Math.min(0.93,P.y+0.09),'+'+Math.round(5*(P.glucoseMul||1))+' ГЛЮКОЗА · УДАР','#ff7ac8');
  sparks(P.x,P.y,'#ff3355',16);beep(220,70,0.25,0.07,'sawtooth');
  if(P.hp<=0&&!P.suit)explodeBike(cause)}
 
@@ -3707,7 +3773,7 @@ function triggerCross(){
  if(P.crossCharges<=0){popup(P.x,P.y+0.09,'КРЕСТ: ЗАРЯДЫ КОНЧИЛИСЬ','#39ff88');
   selectWeapon('blaster',false)}}
 function update(dt){
- updateTaunt(dt);
+ updateTaunt(dt);updateBattleBark(dt);
  const spd=[0.02,0.055,0.12];
  const warpP=state==='warp'&&warp?Math.min(1,warp.t/warp.dur):0;
  const diveP=state==='warp'&&warp&&warp.phase==='out'?
@@ -4186,7 +4252,8 @@ function update(dt){
   const lf=lastForm;
   const lfAlive=lf&&enemies.some(e=>e.form===lf);
   const lfRight=lf?lf.x+slotBounds(lf.slots,lf.rot,lf.centerDx).maxX:0;
-  if(spawnT<=0&&(!lfAlive||lfRight<0.64))spawn()}
+  if(spawnT<=0&&(!lfAlive||lfRight<0.64)&&
+   (!ogMode||enemies.length<=2))spawn()}
  if(loc&&loc.kind==='inside'&&mazeGates.length){
   for(const gt of mazeGates)gt.x-=0.047*dt;
   mazeGates=mazeGates.filter(gt=>gt.x>-0.08)}
@@ -4270,9 +4337,10 @@ function update(dt){
     e.y=e.fromY+(ty-e.fromY)*q+bow*(e.fromY<ty?0.045:-0.045)}
    else{e.x=tx;e.y=ty}}
   else e.x+=e.vx*dt;
+  arenaClamp(e);
   if(e.hp>0&&e.type.indexOf('boss')===0&&e.x<0.95){
    e.radialT-=dt;
-   if(e.radialT<=0){const rf=e.hp/e.maxhp;e.radialT=Math.max(1.9,3.7-level*0.16)*(rf<0.33?0.72:rf<0.66?0.88:1);
+   if(e.radialT<=0){const rf=e.hp/e.maxhp;e.radialT=Math.max(1.9,3.7-level*0.16)*diffInterval()*(rf<0.33?0.72:rf<0.66?0.88:1);
     if(e.type==='bosspretzel'){ /* turret fire in every direction */
      const n=10+level;
      for(let i=0;i<n;i++){const a=e.t+i/n*Math.PI*2;
@@ -4291,7 +4359,7 @@ function update(dt){
    if((e.escortStage===0&&frac<0.66)||(e.escortStage===1&&frac<0.33)){
     e.escortStage++;
     const escType=e.type==='bosscupcake'?'cupcake':e.type==='bosscookie'?'biscuit':'donut';
-    const escN=4+Math.floor(level/2);
+    const escN=3+Math.floor(level/2);
     for(let i=0;i<escN;i++){const esc=mkEnemy(i%2?escType:'donut',
       e.x-0.06,Math.max(0.1,Math.min(0.9,e.y+(i-(escN-1)/2)*0.13)),i,'escort');esc.vx=-0.07;enemies.push(esc)}
     popup(e.x,e.y-0.1,'ПОДКРЕПЛЕНИЕ!','#ff4fa3')}}
@@ -4307,13 +4375,13 @@ function update(dt){
    eb.push({x:e.x-e.r,y:e.y,vx:dx/d*bs,vy:dy/d*bs+(spread||0)})};
   if(canShoot&&e.burstLeft>0){ /* biscuit volley / croissant burst */
    e.burstT-=dt;
-   if(e.burstT<=0){e.burstLeft--;e.burstT=e.type==='biscuit'?0.17:0.13;
+   if(e.burstT<=0){e.burstLeft--;e.burstT=(e.type==='biscuit'?0.17:0.13)*diffInterval();
     if(e.type==='biscuit')eb.push({x:e.x-e.r,y:e.y,vx:-0.38,vy:(Math.random()-0.5)*0.05});
     else aimed(0.36,(Math.random()-0.5)*0.06);
     beep(760,380,0.05,0.012)}}
   e.shoot-=dt;
   if(canShoot&&e.shoot<=0&&e.type!=='ram'){
-   e.shoot=ETYPES[e.type].shoot*(0.85+Math.random()*0.4)*((loc&&loc.kind==='inside')?1.7:1)*
+   e.shoot=ETYPES[e.type].shoot*diffInterval()*(0.85+Math.random()*0.4)*((loc&&loc.kind==='inside')?1.7:1)*
     (e.type.indexOf('boss')===0?Math.max(0.45,0.92-level*0.045)*(e.hp/e.maxhp<0.33?0.8:1)
      :(1-Math.min(0.22,(level-1)*0.025)));
    e.shotCount++;
@@ -4351,7 +4419,9 @@ function update(dt){
   r.x+=r.vx*dt;r.y+=r.vy*dt;
   if(!r.wall&&(r.y<0.07||r.y>0.93))r.vy*=-1}
  rocks=rocks.filter(r=>r.x>-0.14);
- for(const b of eb){b.px=b.x;b.py=b.y;b.x+=b.vx*dt;
+ for(const b of eb){
+  if(!b._dm){b._dm=1;const dm=diffMul();b.vx*=dm;b.vy*=dm}
+  b.px=b.x;b.py=b.y;b.x+=b.vx*dt;
   if(b.sineAmp){b.y0=(b.y0===undefined?b.y:b.y0)+b.vy*dt;
    b.y=b.y0+Math.sin(runTime*b.sineFreq+(b.phase||0))*b.sineAmp}
   else b.y+=b.vy*dt;
@@ -4365,7 +4435,7 @@ function update(dt){
     /* a rock between the bomb and Lisa absorbs the blast */
     if(Math.hypot(P.x-b.x,(P.y-by)*1.4)<0.085&&
      !rockBetween(b.x,by,P.x,P.y,null,0.85))
-     hurt(13,'облачная бомба капкейка')}}}
+     hurt(11,'облачная бомба капкейка')}}}
  eb=eb.filter(b=>b.x>-0.06&&b.y>-0.06&&b.y<1.06);
  /* the whole asteroid field is cover, for both sides: enemy
     shots chip the rock they hit instead of passing through
@@ -4455,23 +4525,23 @@ function update(dt){
    gluNote('hit',e.x,Math.max(0.08,e.y-0.07),'−1 ГЛЮКОЗА · ПОПАДАНИЕ','#39ff88');
    sparks(b.x,e.y,'#ffd1ec',4);beep(1400,900,0.04,0.012);break}}
  /* collisions with player (forgiving hitbox) */
- for(const e of enemies)if(Math.hypot(P.x-e.x,(P.y-e.y)*1.4)<e.r+0.014){
+ for(const e of enemies)if(Math.hypot(P.x-e.x,(P.y-e.y)*1.4)<e.r+0.008){
   const isBoss=e.type.indexOf('boss')===0&&
    !(e.og&&e.og.cake&&e.og.stage===4);
-  hurt(isBoss?25:e.type==='ram'?20:e.type==='donut'?16:14,
+  hurt(isBoss?20:e.type==='ram'?16:e.type==='donut'?13:11,
    isBoss?'столкновение с боссом':e.type==='ram'?'таран пончика с бронёй':'столкновение с врагом');
   if(!isBoss)e.hp-=3}
- for(const r of rocks)if(Math.hypot(P.x-r.x,(P.y-r.y)*1.4)<r.r+0.013){
-  hurt(16,'столкновение с астероидом');r.hp-=4;r.byEnemy=false;
+ for(const r of rocks)if(Math.hypot(P.x-r.x,(P.y-r.y)*1.4)<r.r+0.008){
+  hurt(13,'столкновение с астероидом');r.hp-=4;r.byEnemy=false;
   r.lastHit='collision';chipRock(r,r.x-r.r*0.6,r.y,-1,0,4,1.2,0);
   trauma=Math.min(1,trauma+0.3)}
- for(const b of eb)if(!b.bomb&&Math.hypot(P.x-b.x,(P.y-b.y)*1.4)<(b.heavy?0.027:0.019)){
-  hurt(b.heavy?16:9,b.heavy?'тяжёлый снаряд маффина':'вражеский выстрел');b.y=9}
+ for(const b of eb)if(!b.bomb&&Math.hypot(P.x-b.x,(P.y-b.y)*1.4)<(b.heavy?0.023:0.016)){
+  hurt(b.heavy?13:7,b.heavy?'тяжёлый снаряд маффина':'вражеский выстрел');b.y=9}
  enemies=enemies.filter(e=>{
   if(e.hp<=0){kills++;
    const cake=e.og&&e.og.cake?e.og:null;
    /* the cake is beaten only when the last slice is destroyed */
-   const cakeLast=!!(cake&&cake.stage===4&&!ogCakeRewarded&&
+   const cakeLast=!!(cake&&cake.stage>=(cake.maxStage||4)&&!ogCakeRewarded&&
     !enemies.some(q=>q!==e&&q.og&&q.og.cake&&q.hp>0));
    const sc=cake?(cake.stage===4?120:100*cake.stage):ETYPES[e.type].score;
    const isBossKill=(e.type.indexOf('boss')===0&&!cake)||cakeLast;
@@ -4490,16 +4560,18 @@ function update(dt){
     sparks(e.x,e.y,'#ffd23f',22);beep(784,1568,0.25,0.06,'triangle')}
    /* cake stages 1-3: the centre explodes and it splits;
       single slices explode like ordinary mobs */
-   explode(e.x,e.y,e.type,cake?cake.stage<4||cakeLast:
+   explode(e.x,e.y,e.type,cake?cake.stage<(cake.maxStage||4)||cakeLast:
     e.type.indexOf('boss')===0);popup(e.x,e.y-0.035,'+'+sc);
-   if(cake&&cake.stage<4){ogCakeSplit(e);
+   if(isBossKill){if(ogMode)ogBark('down');
+    else bossBark(BOSS_DOWN[level-1])}
+   if(cake&&cake.stage<(cake.maxStage||4)){ogCakeSplit(e);
     trauma=Math.min(1,trauma+0.55);freezeUntil=performance.now()+60}
    else if(isBossKill){trauma=1;freezeUntil=performance.now()+110}
    else trauma=Math.min(1,trauma+0.14);return false}
-  if(e.x<-0.1){glucose+=8;
+  if(e.x<-0.1){glucose+=5;
    if(e.carrier)popup(0.12,Math.max(0.1,Math.min(0.9,e.y-0.07)),
     'НОСИТЕЛЬ УШЁЛ С ОРУЖИЕМ…','#ff9a4d');
-   gluNote('escape',0.1,Math.max(0.1,Math.min(0.9,e.y)),'+8 ГЛЮКОЗА · ВРАГ УШЁЛ','#f5a623');
+   gluNote('escape',0.1,Math.max(0.1,Math.min(0.9,e.y)),'+5 ГЛЮКОЗА · ВРАГ УШЁЛ','#f5a623');
    return false}return true});
  if(ogCakeSpawn.length){enemies.push.apply(enemies,ogCakeSpawn);
   ogCakeSpawn=[]}
@@ -4519,7 +4591,7 @@ function update(dt){
   if(Math.hypot(P.x-pk.x,(P.y-pk.y)*1.4)<0.045){applyPack(pk);return false}
   if(pk.x<=-0.05){if(pk.type==='bike'&&P.suit)P.bikePackT=2.5;return false}
   return true});
- glucose=Math.min(320,glucose+dt*(P.suit?0.36:0.8)*(P.glucoseMul||1));
+ glucose=Math.min(320,glucose+dt*(P.suit?0.30:0.45+0.35*diffMul())*(P.glucoseMul||1));
  if(!P.suit&&glucose>=300)
   explodeBike('сахарная перегрузка: глюкоза 300, инсулин закончился');
  else if(!P.suit&&glucose>250){P.hp-=dt*2.2;
@@ -4543,12 +4615,22 @@ function update(dt){
   if(b&&b.hp>0){const f=b.hp/b.maxhp;
    const stage=f<=0.33?2:f<=0.66?1:0;
    if(stage>(b.tauntStage||0)){b.tauntStage=stage;
-    /* no dialogue mid-fight: the boss said his piece in the
-       hyperjump — here he just visibly loses it */
+    /* the warden stops boasting: a short bark in the fight */
     popup(b.x,Math.max(0.08,b.y-0.11),
      stage===2?'СТРАЖ В ЯРОСТИ!':'СТРАЖ ЗЛИТСЯ!','#ff3355');
+    if(!ogMode)bossBark(BOSS_FIGHT[level-1][stage-1]);
     sparks(b.x,b.y,'#ff3355',18);trauma=Math.min(1,trauma+0.3);
-    beep(160,70,0.35,0.06,'sawtooth')}}}
+    beep(160,70,0.35,0.06,'sawtooth')}}
+  /* cake low HP: aggregate of the pieces still alive (plus the
+     split queue), against the whole fight's HP budget */
+  const pieces=enemies.filter(e=>e.og&&e.og.cake&&e.hp>0);
+  if(pieces.length&&!barkLowDone){
+   const o0=pieces[0].og;
+   const budget=o0.totalHp*0.30*(o0.maxStage||4);
+   const left=pieces.reduce((a,e)=>a+Math.max(0,e.hp),0)+
+    ogCakeSpawn.reduce((a,e)=>a+Math.max(0,e.hp),0);
+   if(left<budget*0.20){barkLowDone=true;
+    if(ogMode)ogBark('low');else bossBark(CAKE_LOW_LINE)}}}
  if(state==='play')checkWarnings(dt);
  hud()}
 const hpEl=document.getElementById('hp'),gluEl=document.getElementById('glu'),
@@ -8459,7 +8541,7 @@ function draw(t){
    ctx.font='bold '+Math.round(fs)+'px ui-monospace,monospace'}
   ctx.shadowColor='#000';ctx.shadowBlur=6*DPR;
   ctx.fillText(banner.txt,W/2,H*0.3);ctx.shadowBlur=0;ctx.globalAlpha=1}
- drawTaunt(t);drawDanger(t)}
+ drawTaunt(t);drawBattleBark(t);drawDanger(t)}
 /* Critical state on screen: red hit flash, desaturated picture
    with a pulsing red vignette and frame, the cause blinking in
    big letters, and — in the suit — an arrow to the bike pack. */
@@ -8819,6 +8901,75 @@ function drawTaunt(t){
   ctx.fillStyle=taunt.accent;
   ctx.fillRect(lastX+3*DPR,lastY-fs*0.82,fs*0.52,fs*0.95)}
  ctx.restore()}
+/* Compact battle bark: mini portrait + name + up to three lines,
+   bottom-left, translucent — readable in a glance, gone in 2.7 s,
+   and clear of Lisa's usual lane and the weapon buttons. */
+function drawBattleBark(t){
+ if(!battleBark||state!=='play')return;
+ const slide=1-Math.pow(1-Math.min(1,battleBark.t/0.28),3);
+ const fade=Math.max(0,Math.min(1,(battleBark.dur-battleBark.t)/0.35));
+ if(fade<=0.01)return;
+ const ih=Math.max(60*DPR,Math.min(H*0.17,88*DPR));
+ const margin=Math.max(10*DPR,W*0.02);
+ const boxW=Math.min(W*0.60,640*DPR);
+ const x=margin,y=H-margin-ih+(1-slide)*ih*0.6;
+ const pw=ih*0.82,gap=10*DPR,bx=x+pw+gap,bw=boxW-pw-gap;
+ ctx.save();ctx.globalAlpha=slide*fade;
+ ctx.fillStyle='rgba(0,0,0,.5)';
+ rr(x+5*DPR,y+5*DPR,boxW,ih,12*DPR);ctx.fill();
+ let g=ctx.createRadialGradient(x+pw/2,y+ih*0.42,4,x+pw/2,y+ih*0.42,pw*0.9);
+ g.addColorStop(0,'rgba(42,22,96,.92)');g.addColorStop(1,'rgba(5,3,15,.92)');
+ ctx.fillStyle=g;rr(x,y,pw,ih,12*DPR);ctx.fill();
+ ctx.save();rr(x,y,pw,ih,12*DPR);ctx.clip();
+ const img=sprImg(battleBark.sprite,Math.floor(t*6)%4,false);
+ const sc=(ih*0.92)/(img._dh||img.height);
+ drawSpr(battleBark.sprite,x+pw/2,y+ih/2+Math.sin(t*3.1)*2*DPR,
+  Math.floor(t*6)%4,false,sc);
+ ctx.restore();
+ ctx.strokeStyle=battleBark.accent;ctx.lineWidth=2.2*DPR;
+ rr(x,y,pw,ih,12*DPR);ctx.stroke();
+ const bg=ctx.createLinearGradient(bx,y,bx,y+ih);
+ bg.addColorStop(0,'rgba(22,11,69,.90)');
+ bg.addColorStop(1,'rgba(5,3,20,.90)');
+ ctx.fillStyle=bg;rr(bx,y,bw,ih,12*DPR);ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(bx+2*DPR,y+ih*0.56);
+ ctx.lineTo(x+pw-3*DPR,y+ih*0.48);
+ ctx.lineTo(bx+2*DPR,y+ih*0.72);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle=battleBark.accent;ctx.lineWidth=2*DPR;
+ rr(bx,y,bw,ih,12*DPR);ctx.stroke();
+ const pad=12*DPR,tx=bx+pad,tw=bw-pad*2;
+ let nameFs=Math.max(11*DPR,Math.min(13.5*DPR,ih*0.16));
+ ctx.textAlign='left';
+ ctx.font='bold '+Math.round(nameFs)+'px ui-monospace,monospace';
+ while(nameFs>9*DPR&&ctx.measureText(battleBark.name).width>tw){
+  nameFs-=1*DPR;
+  ctx.font='bold '+Math.round(nameFs)+'px ui-monospace,monospace'}
+ ctx.fillStyle=battleBark.accent;
+ ctx.fillText(battleBark.name,tx,y+pad*0.8+nameFs*0.9);
+ const headH=nameFs*1.45;
+ let fs=Math.max(13*DPR,Math.min(16.5*DPR,H*0.038));
+ let lines=[],lh=fs*1.28;
+ for(let guard=0;guard<8;guard++){
+  ctx.font=Math.round(fs)+'px system-ui,sans-serif';
+  lines=[];let line='';
+  for(const wd of battleBark.text.split(' ')){
+   if(ctx.measureText(line+' '+wd).width>tw&&line){
+    lines.push(line);line=wd}
+   else line=line?line+' '+wd:wd}
+  if(line)lines.push(line);
+  lh=fs*1.28;
+  if(lines.length*lh<=ih-pad*1.1-headH||fs<=11*DPR)break;
+  fs-=1.1*DPR}
+ ctx.font=Math.round(fs)+'px system-ui,sans-serif';
+ ctx.fillStyle='#ffffff';
+ let left=battleBark.chars,ly=y+pad*0.8+headH+fs*0.9;
+ for(const ln of lines){
+  if(left<=0)break;
+  ctx.fillText(ln.slice(0,left),tx,ly);
+  left-=ln.length+1;ly+=lh}
+ ctx.restore()}
 /* ===== ORIGINAL GAME (MikoProduction original, from Trello+Miro) =====
    A second home screen and a separate mode with its own progress:
    Menu START/Garage/Option/Credits, garage slots weapon/armour/
@@ -8828,7 +8979,11 @@ function drawTaunt(t){
    movement patterns and attacks, Cake and Croissant bosses,
    life box +20%, death restarts the level from attack 1.
    Hyperspace jumps stay: the boss negotiates with Lisa San
-   inside the tunnel, never in battle. The campaign mode and
+   inside the tunnel, then keeps talking in short battle barks
+   (split / low HP / last words). Boss splitting escalates by
+   level: LV1 halves only, LV2 quarters, LV3 single slices
+   (croissant/combo gain their laser and rage phase the same
+   way). The campaign mode and
    its save are untouched. */
 let ogMode=false,ogWorld=1,ogLevel=1,ogBossDown=false,ogPlasmaSeq=0;
 let ogChoicePending=false,ogWipeArmed=false,ogSaveTimer=0;
@@ -8920,6 +9075,48 @@ const OG_WORLDS=[
    'Ещё немного — и мы встретимся. Торт и Круассан уже рассказали о тебе всё.'],
   negotiate:'Последнее предложение, Лиса Сан: вечный праздник в моём мире. — Лиса Сан: «Праздник без дороги домой — не праздник. В бой, Император». — Император: «Тогда тает всё. Начинай!»',
   win:'Император растаял... Пять миров оригинала пройдены, Лиса Сан. Ты — Cosmic Girl.'}];
+/* Battle barks per world: split[0..2] = into halves / quarters /
+   slices (for croissant & combo: shell broken / rage phase),
+   low = under ~18% HP, down = last words. */
+const OG_BARKS=[
+ {split:['Целый торт треснул?! Половинки, огонь по Лисе Сан!',
+   'Четвертинки! У каждой свои пушки — держись!',
+   'Восемь кусочков по одному! Добивай все, Лиса Сан!'],
+  low:'Мои кусочки крошатся... Глазурь, держись!',
+  down:'Крошки... Мучной пояс твой, Лиса Сан.'},
+ {split:['Панцирь треснул! Слои, прикрывайте меня!',
+   'Лазер и слои — всё сразу! Мармелад не сдаётся!',
+   'Слои разлетаются! Это ещё не конец!'],
+  low:'Слои дрожат... Желе, не подведи!',
+  down:'Панцирь разбит, слои разошлись... Мармелад твой.'},
+ {split:['Голем треснул надвое! Шоколад не сдаётся!',
+   'Четвертинки голема! Тьма и какао — огонь!',
+   'Кусочки шоколада по одному! Добивай, если сможешь!',
+   ],
+  low:'Голем крошится в пыль... Какао горчит.',
+  down:'Голем рассыпался в крошки... Шоколад твой, Лиса.'},
+ {split:['Карамельный панцирь треснул! Страж ещё стоит!',
+   'Лазер кипит, как карамель! Держись за байк!',
+   'Карамель тянется и рвётся! Не сдамся!'],
+  low:'Карамель остывает... Страж слабеет.',
+  down:'Карамель остыла... Страж пал. Дальше — Император.'},
+ {split:['Пломбир треснул! Призыв, веер — всё в бой!',
+   'Лазер Императора! Праздник окончен, Лиса Сан!',
+   'Император тает, но стреляет! Последний бой!'],
+  low:'Император тает... Леденцы, ко мне!',
+  down:'Император растаял... Пять миров твои, Cosmic Girl.'}];
+function ogBark(kind,idx){const b=OG_BARKS[ogWorld-1];
+ bossBark(kind==='split'?b.split[Math.min(2,idx||0)]:b[kind])}
+/* How deep the boss fight goes, by level — the same escalation
+   for every Original boss: LV1 the first split/phase only,
+   LV2 the second, LV3 the full fight. */
+const OG_PHASES={
+ cake:['целый → 2 половинки','целый → 2 → 4 четвертинки',
+  'целый → 2 → 4 → 8 кусочков'],
+ croissant:['панцирь → тело, без лазера','панцирь → лазер → ярость',
+  'панцирь → лазер → ярость, быстрее'],
+ combo:['призыв и веер, без лазера','+ лазер','+ лазер и ярость']};
+function ogPhaseText(){return OG_PHASES[ogWorldDef().mech][ogLevel-1]}
 function ogWorldDef(){return OG_WORLDS[ogWorld-1]}
 function ogPalette(){const w=ogWorldDef();
  return{bg:w.bg,neb:w.neb,planet:w.planet,mound:w.mound}}
@@ -8940,14 +9137,19 @@ function ogTaunt(text){const wd=ogWorldDef();
   sub:wd.name+' · Original Game',accent:wd.accent,pitch:150,text:text,fastRead:true}}
 function ogTauntForAttack(a){const wd=ogWorldDef();
  if(a===16)return ogTaunt(wd.negotiate);
+ if(a===14)return ogTaunt('Ещё одна атака — и мы встретимся, Лиса Сан. Мой план на бой: '+ogPhaseText()+'. Готовься.');
+ if(a===15)return ogTaunt('Последняя атака передо мной. Дальше переговоры — лицом к лицу, Лиса Сан.');
  if(a===5)return ogTaunt(wd.beats[0]);
  if(a===9)return ogTaunt(wd.beats[1]);
  if(a===13)return ogTaunt(wd.beats[2]);
  if(a%2===0){const left=16-a;
-  return ogTaunt('До меня ещё '+left+' '+wavesWord(left)+', Лиса Сан. Я считаю каждую атаку.')}
+  const lines=['До меня ещё '+left+' '+wavesWord(left)+', Лиса Сан. Я считаю каждую атаку.',
+   'Ещё '+left+' '+wavesWord(left)+' — и '+wd.bossName.toLowerCase()+' встретит тебя лично.',
+   left+' '+wavesWord(left)+' до босса. Мои мобы уже докладывают о тебе.'];
+  return ogTaunt(lines[(a/2)%3])}
  return null}
 /* ===== Original screens: second home, garage, option, credits ===== */
-function ogClearScene(){warp=null;taunt=null;ship=null;dock=null;
+function ogClearScene(){warp=null;taunt=null;battleBark=null;ship=null;dock=null;
  interT=0;interNext=null;loc=null;currentBoss=false;ogBossDown=false;
  enemies=[];bullets=[];eb=[];rocks=[];packs=[];formations=[];
  spawnPlan=[];rockets=[];ogBeams=[];ogBossLaser=null}
@@ -8978,7 +9180,8 @@ function ogWorlds(){ogMode=true;state='ogworlds';
    return `<button ${un?'':'disabled'} onclick="ogStartLevel(${w},${l})" style="width:auto;flex:1;margin:0;padding:9px 4px;font-size:14px">${done?'✓ ':''}LV ${l}<br><small>${un?'16 атак · босс 16-я':'закрыто'}</small></button>`}).join('');
   return `<div class="ogcard" style="border-color:${wd.accent}88">
    <h3 style="color:${wd.accent}">${w} · ${wd.name}</h3>
-   <p>${wd.mobNames}. Босс: <b>${wd.bossName}</b>.${locked?' <span class="oglock">Мир откроется после предыдущего.</span>':''}</p>
+   <p>${wd.mobNames}. Босс: <b>${wd.bossName}</b>.${locked?' <span class="oglock">Мир откроется после предыдущего.</span>':''}<br>
+   <small>Бой с боссом: LV1 ${OG_PHASES[wd.mech][0]} · LV2 ${OG_PHASES[wd.mech][1]} · LV3 ${OG_PHASES[wd.mech][2]}</small></p>
    <div style="display:flex;gap:6px">${lvls}</div></div>`}).join('');
  ov.innerHTML=`<div class="ogwrap">
  <h2>WORLDS · ORIGINAL</h2>
@@ -9125,7 +9328,7 @@ function ogStartLevel(w,l){audio();ensureControls();
  flyOut(()=>{nextWave();
    return{caption:wd.name.toUpperCase(),
     sub:'Уровень '+ogLevel+'/3 · 16 атак · босс — 16-я: '+wd.bossName+
-     '. Атаки 1–3 обучающие, fast с 4-й, tank с 8-й.'+
+     ' ('+ogPhaseText()+'). Атаки 1–3 обучающие, fast с 4-й, tank с 8-й.'+
      (ogLevel===2?' Stage 3: комбинации паттернов.':
       ogLevel===3?' Stage 4: +40% HP, атаки сильнее, процедурные комбинации.':''),
     done:beginPlay,inDur:1.9}},
@@ -9135,11 +9338,11 @@ function ogAdvance(){
  const a=wave+1,wd=ogWorldDef(),tr=ogTauntForAttack(a);
  flyOut(()=>{nextWave();
    return{caption:a>=16?('BOSS · '+wd.bossName):('АТАКА '+a+' / 16'),
-    sub:a>=16?'Переговоры окончены. Бой начинается без диалогов.':
+    sub:a>=16?'Переговоры в туннеле окончены: '+ogPhaseText()+'. В бою босс будет огрызаться.':
      wd.name+' · уровень '+ogLevel+'/3',
     done:beginPlay,inDur:a>=16?1.8:1.25}},
   {taunt:tr,long:a>=16,fast:!tr})}
-function ogNextWave(){wave++;totalWaves++;
+function ogNextWave(){wave++;totalWaves++;barkLowDone=false;
  rocks=[];mazeGates=[];formations=[];spawnPlan=[];shocks=[];crossFx=[];
  lastForm=null;ogBeams=[];ogBossLaser=null;ogBossDown=false;
  loc=null;currentCalm=false;fieldT=0;storyPending=null;
@@ -9154,7 +9357,7 @@ function ogNextWave(){wave++;totalWaves++;
 function ogAttackCleared(){eb=[];ogBeams=[];ogBossLaser=null;
  const boss=currentBoss;
  banner={txt:boss?'БОСС ПОВЕРЖЕН!':'АТАКА '+wave+' ЗАЧИЩЕНА',t:boss?2.6:2.0};
- const reward=boss?ogBossReward():10+wave*2+ogWorld*5+ogLevel*3;
+ const reward=boss?ogBossReward():14+wave*3+ogWorld*5+ogLevel*3;
  og.coins+=reward;ogSave();
  popup(P.x,P.y-0.1,'+● '+reward,'#ffd23f');
  beep(523,784,0.18,0.04,'triangle');
@@ -9231,9 +9434,9 @@ function ogTakeChoice(id){const c=OG_CHOICES.find(x=>x.id===id);
  beep(784,1046,0.14,0.05);setTimeout(()=>beep(1046,1568,0.18,0.05),100);
  ogGarage('Апгрейд после босса: '+note+'.')}
 function ogPickPack(){
- const pool=[['lifebox',P&&P.hp<P.maxhp-15?34:10],
-  ['insulin',glucose>200?60:glucose>160?38:16],
-  ['glucose',8],['glucoseL',4]];
+ const pool=[['lifebox',P&&P.hp<P.maxhp-15?44:16],
+  ['insulin',glucose>200?75:glucose>160?52:24],
+  ['glucose',6],['glucoseL',3]];
  if(P&&!P.plasmaLv)pool.push(['plasma',9]);
  if(P&&!P.shotgunLv)pool.push(['shotgun',9]);
  if(P&&!P.laserLv)pool.push(['laser',8]);
@@ -9245,8 +9448,8 @@ function ogPickPack(){
 /* ===== Original waves: 16 attacks, patterns and mob attacks ===== */
 function ogSeedRand(seed){let s=seed>>>0||1;
  return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-function ogHpMul(){return (1+(ogWorld-1)*0.32+(ogLevel-1)*0.22)*
- (ogLevel===3?1.4:1)} /* Stage 4: +40% HP */
+function ogHpMul(){return (0.72+(ogWorld-1)*0.30+(ogLevel-1)*0.20)*
+ (ogLevel===3?1.35:1)} /* gentle start; Stage 4: +35% HP */
 function ogAtkMul(){if(!ogMode)return 1; /* campaign cake: base pace */
  return (1+(ogWorld-1)*0.10+(ogLevel-1)*0.08)*
  (ogLevel===3?1.25:1)}
@@ -9309,8 +9512,8 @@ function ogSpawn(){
  const g=spawnPlan.shift();if(!g)return;
  spawnIdx++;
  const group={pattern:g.pattern,t:0,lastT:-1,cx:1.02,cy:0.5,
-  anchorX:g.pattern==='ring'||g.pattern==='spiral'?0.76:
-   g.pattern==='points12'?0.74:0.78};
+  anchorX:g.pattern==='ring'||g.pattern==='spiral'?0.74:
+   g.pattern==='points12'?0.70:0.70}; /* slots stay on screen */
  const slots=ogSlots(g.pattern,g.roles.length);
  g.roles.forEach((role,i)=>{
   const sl=slots[i];
@@ -9332,7 +9535,7 @@ function ogMk(role,x,y,i,group,sl){
   atk:group&&group.pattern==='points12'?(role==='tank'?'shotgun':'burst'):
    ogAtkFor(role,wave,i),group:group,slotX:sl?sl[0]:0,slotY:sl?sl[1]:0,
   phase:i*(Math.PI*2/Math.max(1,group?8:6))+i*0.4,
-  state:'enter',fightT:0,shootT:1.3+Math.random()*1.4,
+  state:'enter',fightT:0,shootT:1.8+Math.random()*1.6,
   burstLeft:0,burstT:0,dashX:0,dashY:0,dashVx:0,dashVy:0,
   laserT:0,tint:wd.tint,score:base.score,
   speedMul:tut?0.68:1,shootMul:tut?1.7:1};
@@ -9340,10 +9543,13 @@ function ogMk(role,x,y,i,group,sl){
 function ogSpawnBoss(){
  const wd=ogWorldDef();
  const power=P.guns+P.laserLv+P.rocketLv+(P.plasmaLv||0)+(P.shotgunLv||0)+P.drones*1.5;
- const hp=Math.round((105+ogWorld*28+ogLevel*14)*(1+power*0.045));
- if(wd.mech==='cake'){ /* the round cake: stage 1 of 4 */
+ const hp=Math.round((88+ogWorld*26+ogLevel*16)*(1+power*0.045));
+ if(wd.mech==='cake'){ /* the round cake: stage 1 of 4; fewer
+    split stages early, so total HP per stage is topped up a
+    little — LV1 halves still end sooner than LV3 slices */
   ogCakeSpawn=[];ogCakeRewarded=false;
-  enemies.push(ogCakeMake(1,0,1.16,0.5,hp,0));
+  enemies.push(ogCakeMake(1,0,1.16,0.5,
+   Math.round(hp*[0,1.25,1.1,1][ogLevel]),0));
   return}
  const b=mkEnemy(wd.bossSprite,1.14,0.5,0,'boss');
  b.hp=b.maxhp=hp;b.r=0.086;b.ax=1.14;
@@ -9382,7 +9588,7 @@ function ogShoot(e){
    vy:(i-2)*0.085,ogKind:'rocket',hp:2});
   beep(360,880,0.16,0.03,'sawtooth')}
  else if(atk==='laser'){
-  ogBeams.push({y:e.y,x2:e.x,t:0,warn:0.85,fire:0.35,hitDone:false,from:e});
+  ogBeams.push({y:e.y,x2:e.x,t:0,warn:1.0,fire:0.35,hitDone:false,from:e});
   beep(880,1320,0.2,0.03,'sine')}}
 function ogLayoutOffset(kind,i,n,group){
  if(kind==='chess'){const cols=Math.ceil(n/2),c=i%cols,r=Math.floor(i/cols);
@@ -9400,7 +9606,7 @@ function ogLayoutOffset(kind,i,n,group){
  const o=ogLayoutOffset('chess',i,n,group);return[o[0],o[1]+sh]}
 function ogEnemyStep(e,dt){
  const o=e.og;
- if(o.boss)return ogBossStep(e,dt);
+ if(o.boss){ogBossStep(e,dt);arenaClamp(e);return}
  const g=o.group;
  if(g&&g.lastT!==runTime){g.lastT=runTime;g.t+=dt;
   if(g.cx>g.anchorX)g.cx=Math.max(g.anchorX,g.cx-dt*0.16*o.speedMul);
@@ -9437,12 +9643,19 @@ function ogEnemyStep(e,dt){
   e.x+=(tx-e.x)*Math.min(1,dt*4);e.y+=(ty-e.y)*Math.min(1,dt*4);
   if(o.state==='enter'&&g.cx<=g.anchorX+0.02)o.state='fight'}
  else if(o.state==='dash'||o.state==='ramdash'){
-  e.x+=o.dashVx*dt;e.y+=o.dashVy*dt}
+  e.x+=o.dashVx*dt;e.y+=o.dashVy*dt;
+  /* the dash stays in the visible arena: bounce off the top
+     and bottom walls and the right edge, and never hang in a
+     near-vertical line off-screen — it always leaves left */
+  if(e.y<0.07){e.y=0.07;o.dashVy=Math.abs(o.dashVy)}
+  else if(e.y>0.93){e.y=0.93;o.dashVy=-Math.abs(o.dashVy)}
+  if(e.x>0.96){e.x=0.96;o.dashVx=-Math.abs(o.dashVx)||-0.3}
+  if(Math.abs(o.dashVx)<0.16)o.dashVx=-0.16}
  else if(o.state==='telegraph'){
   e.x+=Math.sin(e.t*55)*0.0016;
   if(o.fightT>=o.dashAt){o.state='ramdash';
    const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;
-   o.dashVx=dx/d*0.62;o.dashVy=dy/d*0.62;
+   o.dashVx=dx/d*0.62*diffMul();o.dashVy=dy/d*0.62*diffMul();
    beep(300,90,0.2,0.04,'sawtooth')}}
  else{
   const cx=g?g.cx:0.8;
@@ -9454,24 +9667,25 @@ function ogEnemyStep(e,dt){
   if(o.pattern==='chess'&&o.state==='fight'&&o.fightT>5.6+idx*0.7){
    o.state='dash';
    const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;
-   o.dashVx=dx/d*0.55;o.dashVy=dy/d*0.55;
+   o.dashVx=dx/d*0.55*diffMul();o.dashVy=dy/d*0.55*diffMul();
    popup(e.x,Math.max(0.08,e.y-0.06),'РЫВОК!','#ff7ac8');
    beep(300,90,0.2,0.04,'sawtooth')}
   /* Donut Drone / fast ram: weak shots, then a telegraphed ram */
   if(o.atk==='ram'&&o.state==='fight'&&o.fightT>3.4){
-   o.state='telegraph';o.dashAt=o.fightT+0.55;
+   o.state='telegraph';o.dashAt=o.fightT+0.55/diffMul();
    popup(e.x,Math.max(0.08,e.y-0.06),'ТАРАН!','#ffd23f')}}
  /* shooting */
  if(o.state==='fight'&&e.x<0.97&&e.x>0.05){
   if(o.burstLeft>0){o.burstT-=dt;
-   if(o.burstT<=0){o.burstLeft--;o.burstT=0.16;ogAimed(e,0.36*ogAtkMul());
+   if(o.burstT<=0){o.burstLeft--;o.burstT=0.16*diffInterval();ogAimed(e,0.36*ogAtkMul());
     beep(760,380,0.05,0.012)}}
   o.shootT-=dt;
   if(o.shootT<=0){
    const base=o.role==='tank'?2.9:o.role==='shooter'?2.7:
     o.role==='fast'?2.4:2.8;
-   o.shootT=base*o.shootMul/ogAtkMul()*(0.85+Math.random()*0.35);
-   ogShoot(e)}}}
+   o.shootT=base*o.shootMul*diffInterval()/ogAtkMul()*(0.85+Math.random()*0.35);
+   ogShoot(e)}}
+ arenaClamp(e)}
 function ogSummon(e,n,roles){
  for(let i=0;i<n;i++){const role=roles[i%roles.length];
   const esc=ogMk(role,e.x-0.05,
@@ -9509,6 +9723,9 @@ function ogCakeMake(stage,a0,x,y,totalHp,idx){
  e.hp=e.maxhp=Math.max(4,Math.round(totalHp*OG_CAKE_HP[stage]));
  e.r=[0,0.088,0.074,0.060,0.042][stage];e.ax=x;
  e.og={boss:true,mech:'cake',cake:true,stage:stage,
+  /* split depth by level: Original LV1 halves only, LV2
+     quarters, LV3 single slices; campaign always the full 8 */
+  maxStage:ogMode?Math.min(4,1+ogLevel):4,
   n:8/Math.pow(2,stage-1),a0:a0,rot:0,rotV:0.4,totalHp:totalHp,idx:idx,
   role:stage===4?(idx%2?'shotgun':'machinegun'):null,
   state:'enter',fightT:0,mode:'walk',modeT:3+Math.random()*2,shotT:0.3,
@@ -9524,6 +9741,8 @@ function ogCakeSplit(e){ /* centre explodes, pieces fly apart */
   3:'ПОЛОВИНКА РАСКОЛОЛАСЬ — ЧЕТВЕРТИНКИ!',
   4:'КУСОЧКИ ПО ОДНОМУ — ДОБИВАЙ ВСЕ!'};
  popup(e.x,Math.max(0.08,e.y-0.13),names[next],'#ff4fa3');
+ if(ogMode)ogBark('split',next-2);
+ else bossBark(CAKE_SPLIT_LINES[next-2]);
  sparks(e.x,e.y,'#ffd1ec',26);sparks(e.x,e.y,'#d81e3e',14);
  if(next===2){ /* halves fly apart left and right, arcs outward */
   ogCakeSpawn.push(ogCakeMake(2,Math.PI/2,e.x-0.055,e.y,o.totalHp,0));
@@ -9532,7 +9751,8 @@ function ogCakeSplit(e){ /* centre explodes, pieces fly apart */
   const c=[[-0.75,-0.75],[0.75,-0.75],[0.75,0.75],[-0.75,0.75]][o.idx%4];
   for(let k=0;k<2;k++){const q=ogCakeMake(3,
     Math.atan2(c[1],c[0])+(k?0.5:-0.5)*Math.PI/2-Math.PI/4,
-    e.x+c[0]*0.045,e.y+c[1]*0.07,o.totalHp,o.idx*2+k);
+    e.x+c[0]*0.045,Math.max(0.14,Math.min(0.86,e.y+c[1]*0.07)),
+    o.totalHp,o.idx*2+k);
    q.og.anchorX=k?0.88:0.66;q.og.anchorY=o.idx===0?0.27:0.73;
    ogCakeSpawn.push(q)}}
  else{ /* single slices, each with its own role and HP */
@@ -9599,7 +9819,7 @@ function ogCakeStep(e,dt){
     popup(e.x,Math.max(0.08,e.y-0.13),'ТОРТ РАСКРУЧИВАЕТСЯ!','#ffd23f')}}
   else{ /* stopped, spinning, all 8 cannons for ~2 s */
    o.shotT-=dt;
-   if(o.shotT<=0){o.shotT=0.34;ogCakeRadial(e,0.25*ogAtkMul(),1)}
+   if(o.shotT<=0){o.shotT=0.34/diffMul();ogCakeRadial(e,0.25*ogAtkMul(),1)}
    if(o.modeT<=0){o.mode='walk';o.modeT=3+Math.random()*2}}
   return}
  if(o.stage===2){
@@ -9619,12 +9839,12 @@ function ogCakeStep(e,dt){
   else{ /* attacks in turn */
    o.shotT-=dt;
    if(o.shotT<=0){const act=o.attackIdx%4;o.volley++;
-    if(act===0){o.shotT=0.38;ogCakeAimed(e,0.34*ogAtkMul(),1)}
-    else if(act===1){o.shotT=0.85;ogCakeAimed(e,0.33*ogAtkMul(),3)}
-    else if(act===2){o.shotT=0.5;
+    if(act===0){o.shotT=0.38/diffMul();ogCakeAimed(e,0.34*ogAtkMul(),1)}
+    else if(act===1){o.shotT=0.85/diffMul();ogCakeAimed(e,0.33*ogAtkMul(),3)}
+    else if(act===2){o.shotT=0.5/diffMul();
      if(o.volley%2)ogCakeRadial(e,0.24*ogAtkMul(),1);
      else ogCakeAimed(e,0.34*ogAtkMul(),1)}
-    else{o.shotT=0.22; /* angular wave: a rotating ring */
+    else{o.shotT=0.22/diffMul(); /* angular wave: a rotating ring */
      const vyK=Math.min(1.55,W/H*0.85),base=o.fightT*2.6;
      for(let k=0;k<8;k++){const a=base+k*TAU/8;
       eb.push({x:e.x,y:e.y,vx:Math.cos(a)*0.23,
@@ -9640,7 +9860,7 @@ function ogCakeStep(e,dt){
   moveTo(tx,ty,o.state==='enter'?2.2:3.2);
   if(o.state==='enter'&&Math.hypot(e.x-tx,e.y-ty)<0.04)o.state='fight';
   if(o.state==='fight'){o.shotT-=dt;
-   if(o.shotT<=0){o.shotT=1.45+((o.idx*37)%10)*0.07;o.volley++;
+   if(o.shotT<=0){o.shotT=(1.45+((o.idx*37)%10)*0.07)/diffMul();o.volley++;
     if(o.volley%3===0)ogCakeRadial(e,0.24*ogAtkMul(),1);
     else ogCakeAimed(e,0.32*ogAtkMul(),3)}} /* fan fire */
   return}
@@ -9673,7 +9893,7 @@ function ogCakeStep(e,dt){
     o.role==='shotgun'?'#ffd23f':'#ff4fa3')}}
  else if(o.atkT>0){o.atkT-=dt;o.shotT-=dt;
   if(o.role==='machinegun'){ /* fires on the move */
-   if(o.shotT<=0){o.shotT=0.24;ogCakeAimed(e,0.36*ogAtkMul(),1)}}
+   if(o.shotT<=0){o.shotT=0.24/diffMul();ogCakeAimed(e,0.36*ogAtkMul(),1)}}
   else{ /* shotgun: two shots inside the 3 s */
    const elapsed=3.0-o.atkT;
    if((o.shots===0)||(o.shots===1&&elapsed>=1.5)){
@@ -9690,18 +9910,22 @@ function ogBossStep(e,dt){
   if(e.x<=0.825){o.state='fight';o.phaseT=0;o.restT=0.6}
   return}
  const frac=Math.max(0,e.hp)/e.maxhp;
- const stage=frac>0.66?1:frac>0.33?2:3;
+ /* phase depth by level, like the cake's splitting: LV1 stops
+    at phase 2 (no rage), LV2+ gets the full three phases */
+ const stage=Math.min(ogLevel===1?2:3,frac>0.66?1:frac>0.33?2:3);
  if(stage!==o.stage){o.stage=stage;
   popup(e.x,Math.max(0.08,e.y-0.12),
    o.mech==='croissant'&&stage===2?'ПАНЦИРЬ РАЗБИТ!':'СТАДИЯ '+stage+'!',
    '#ff3355');
+  ogBark('split',stage-2);
   sparks(e.x,e.y,'#ff3355',22);trauma=Math.min(1,trauma+0.35);
   beep(160,70,0.35,0.06,'sawtooth')}
+ if(frac<0.18&&!barkLowDone){barkLowDone=true;ogBark('low')}
  if(o.mech==='croissant')o.shellHp=Math.max(0,e.hp-o.bodyMax);
  e.x=0.82+Math.sin(o.fightT*0.4)*0.025+e.kx;
  e.y=0.5+Math.sin(o.fightT*(0.55+stage*0.22))*(0.20+stage*0.04);
  /* attack groups of 4-5, then rest 3-5s (original) */
- if(o.restT>0){o.restT-=dt;
+ if(o.restT>0){o.restT-=dt/Math.sqrt(diffInterval());
   if(o.restT<=0){o.attackIdx++;o.shotsLeft=0;o.shotT=0}
   return}
  o.shotT-=dt;
@@ -9709,15 +9933,19 @@ function ogBossStep(e,dt){
  const cakeSeq=stage===1?['summon','fan','triple','summon']:
   stage===2?['summon','aoe','fan','summon','triple']:
   ['spiral','summon','aoe','fan','summon'];
+ /* the laser joins from LV2, like the cake's quarters */
  const croisSeq=stage===1?['summon','circle','summon','circle']:
+  ogLevel===1?['circle','summon','circle','summon']:
   ['laser','summon','circle','laser','summon'];
  const seq=o.mech==='cake'?cakeSeq:
   o.mech==='croissant'?croisSeq:
-  (stage===1?cakeSeq:['laser','summon','aoe','fan','summon']);
+  (stage===1?cakeSeq:
+   ogLevel===1?['summon','aoe','fan','summon','triple']:
+   ['laser','summon','aoe','fan','summon']);
  const act=seq[o.attackIdx%seq.length];
  const pace=stage===1?1:stage===2?0.78:0.62;
  if(act==='summon'){
-  ogSummon(e,stage===1?3:stage===2?4:5,
+  ogSummon(e,stage===1?2:stage===2?3:4,
    stage===1?['basic','basic','fast']:['basic','fast','shooter','basic']);
   o.restT=(3+Math.random()*2)*pace}
  else if(act==='laser'){
@@ -9758,18 +9986,18 @@ function ogUpdateFx(dt){
  for(const bm of ogBeams){bm.t+=dt;
   if(bm.from&&bm.from.hp>0){bm.y=bm.from.y;bm.x2=bm.from.x}
   if(bm.t>bm.warn&&!bm.hitDone&&P&&Math.abs(P.y-bm.y)<0.035&&P.x<bm.x2){
-   bm.hitDone=true;hurt(14,'лазер моба')}}
+   bm.hitDone=true;hurt(11,'лазер моба')}}
  ogBeams=ogBeams.filter(bm=>bm.t<bm.warn+bm.fire);
  const L=ogBossLaser;
  if(L&&P){L.t+=dt;
   if(L.phase==='follow'){
-   const dx=P.x-L.x,step=0.34*dt;
+   const dx=P.x-L.x,step=0.34*diffMul()*dt;
    L.x+=Math.max(-step,Math.min(step,dx));
    if(L.t>=2.2){L.phase='fire';L.t=0;
     noise(0.3,0.08);beep(1500,300,0.35,0.06,'sawtooth')}}
   else if(L.phase==='fire'){
    if(!L.hitDone&&Math.abs(P.x-L.x)<0.026){
-    L.hitDone=true;hurt(18,'лазер круассана')}
+    L.hitDone=true;hurt(15,'лазер круассана')}
    if(L.t>=0.42){L.phase='cool';L.t=0}}
   else if(L.t>=1.2)ogBossLaser=null}}
 function ogDrawFx(t){
