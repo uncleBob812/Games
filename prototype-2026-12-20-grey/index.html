@@ -497,15 +497,18 @@
 
       /* short landscape (phone on its side, small laptop window):
          shrink the beats so they never collide with header or HUD */
-      @media (max-height:520px) and (min-aspect-ratio:3/4){
+      @media (max-height:760px) and (min-aspect-ratio:3/4){
         :root{--header:48px}
-        .beat-0 h1{font-size:min(8.2vw,15svh)}
-        .beat-1 h2,.beat-2 h2,.beat-3 h2{font-size:min(6.4vw,12svh)}
+        .beat-0,.beat-2,.beat-3{top:calc(var(--header) + 50svh)}
+        .beat-0 h1{font-size:min(8.2vw,11.5svh)}
+        .beat-1 h2,.beat-2 h2,.beat-3 h2{font-size:min(6.4vw,9.5svh)}
         .beat .eyebrow{margin-bottom:8px}
         .beat p.lead{font-size:14px;line-height:1.45;margin-top:10px;max-width:44ch}
-        .hero-actions{margin-top:16px}
-        .mini-index{margin-top:14px}
-        .mini-index div{padding:7px 2px;font-size:11px}
+        .hero-signal{margin-top:10px}
+        .hero-actions{margin-top:12px}
+        .hero-contact{margin-top:8px}
+        .mini-index{margin-top:12px}
+        .mini-index div{padding:6px 2px;font-size:11px}
         .rail{display:none}
       }
 
