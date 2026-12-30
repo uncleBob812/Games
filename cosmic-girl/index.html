@@ -9245,7 +9245,7 @@ let ogGate=null; /* hypergate waiting at end of attacks 4/8/12 */
 let ogGarageSel=null,ogGarageNote='';
 let ogCakeSpawn=[],ogCakeRewarded=false; /* cake split queue + final reward guard */
 const OG_SAVE_KEY='cosmic-girl-original-save-v1';
-let og={coins:120,unlockedWorld:1,done:{},best:0,
+let og={coins:120,unlockedWorld:1,done:{},best:0,seenTutorial:false,
  weapons:{blaster:1,laser:0,rocket:0,drone:0,plasma:0,shotgun:0},
  armor:0,engine:0,bonusHp:0,bonusShield:0,bonusRate:0,bonusDmg:0,magnet:false};
 function ogSave(){try{localStorage.setItem(OG_SAVE_KEY,JSON.stringify(og))}catch(_){}}
@@ -9268,7 +9268,11 @@ function ogLoad(){let d=null;
  for(const k of['bonusHp','bonusShield','bonusRate','bonusDmg'])
   if(Number.isFinite(d[k]))og[k]=Math.max(0,d[k]);
  og.magnet=!!d.magnet;
- ogNormalizeProgress()}
+ og.seenTutorial=!!d.seenTutorial;
+ ogNormalizeProgress();
+ /* anyone with progress has long passed the tutorial: never
+    show it again, even on a world-1 replay or death restart */
+ if(ogDoneCount()>0||og.unlockedWorld>1)og.seenTutorial=true}
 /* Progress invariant: a beaten level (16 attacks, boss down)
    stays beaten, the next level/world is open, and CONTINUE
    always points at the first unbeaten level. Rebuilt from
@@ -9276,8 +9280,14 @@ function ogLoad(){let d=null;
    save can never send the player back to level 1. */
 function ogNormalizeProgress(){
  const done={};
+ let top=-1;
  for(let w=1;w<=5;w++)for(let l=1;l<=3;l++)
-  if(og.done&&og.done[w+'-'+l])done[w+'-'+l]=true;
+  if(og.done&&og.done[w+'-'+l]){done[w+'-'+l]=true;
+   top=Math.max(top,(w-1)*3+(l-1))}
+ /* a beaten later level means every earlier one was beaten too:
+    backfill, so a partial old save can never send CONTINUE back
+    to Flour Belt LV1 (tutorial + world-1 mobs) */
+ for(let i=0;i<top;i++)done[(Math.floor(i/3)+1)+'-'+(i%3+1)]=true;
  og.done=done;
  for(let w=1;w<=5;w++){
   if(done[w+'-1']||done[w+'-2']||done[w+'-3'])
@@ -9294,7 +9304,7 @@ function ogDoneCount(){let n=0;
    immediately: closing the game right after the boss still
    keeps the progress. Idempotent for replays. */
 function ogMarkLevelDone(w,l){
- og.done[w+'-'+l]=true;
+ og.done[w+'-'+l]=true;og.seenTutorial=true;
  if(l>=3&&w<5)og.unlockedWorld=Math.max(og.unlockedWorld,w+1);
  ogNormalizeProgress();ogSave()}
 function ogWorldDone(w){return !!(og.done[w+'-1']&&og.done[w+'-2']&&og.done[w+'-3'])}
@@ -9427,7 +9437,7 @@ function ogWorldDef(){return OG_WORLDS[ogWorld-1]}
 /* Tutorial lives ONLY in world 1 level 1, attacks 1-3 (plus the
    first hypergate after attack 4). Every later world/level
    starts at full pace with no "ОБУЧЕНИЕ" label and no hints. */
-function ogTutorial(){return ogMode&&ogWorld===1&&ogLevel===1}
+function ogTutorial(){return ogMode&&ogWorld===1&&ogLevel===1&&!og.seenTutorial}
 function ogTutorialHint(){
  if(!ogTutorial())return'';
  if(ogGate)return'🎓 ГИПЕРТУННЕЛЬ ОТКРЫТ: ВЕДИ БАЙК В КОЛЬЦО →';
@@ -9635,7 +9645,7 @@ function ogOptions(){ogMode=true;state='ogoptions';
  <button onclick="ogWipeArmed=false;ogHome()">← НАЗАД</button></div>`}
 function ogWipe(){if(!ogWipeArmed){ogWipeArmed=true;ogOptions();return}
  ogWipeArmed=false;
- og={coins:120,unlockedWorld:1,done:{},best:0,
+ og={coins:120,unlockedWorld:1,done:{},best:0,seenTutorial:false,
   weapons:{blaster:1,laser:0,rocket:0,drone:0,plasma:0,shotgun:0},
   armor:0,engine:0,bonusHp:0,bonusShield:0,bonusRate:0,bonusDmg:0,magnet:false};
  ogSave();audio();beep(520,260,0.18,0.05,'triangle');ogOptions()}
@@ -9693,18 +9703,19 @@ function ogTalkCard(title,sub,text,btn,extra){
 function ogBeginAttack(){audio();nextWave();beginPlay()}
 function ogStartLevel(w,l){audio();ensureControls();
  ogMode=true;ogWorld=w;ogLevel=l;ogChoicePending=false;
+ if(w>1||l>1){og.seenTutorial=true;ogSave()}
  reset(); /* ogReset via branch */
  const wd=ogWorldDef();
  ogTalkCard(wd.name,
   'ORIGINAL GAME · УРОВЕНЬ '+ogLevel+'/3 · 16 АТАК · БОСС — 16-Я: '+wd.bossName,
   wd.intro,'АТАКА 1 ▶',
-  (ogWorld===1&&ogLevel===1
+  (ogTutorial()
    ?'Обучение — атаки 1–3: веди палец или мышь, байк летит за курсором (WASD/стрелки тоже); '+
     'стреляй, удерживая кнопку оружия справа, пробел или мышь, Q меняет ствол; '+
     'пропущенный враг поднимает глюкозу, паки лечат и дают инсулин. '+
     'После атаки 4 откроется гипертуннель — залетай в кольцо сама. '
    :(wd.mobHint?wd.mobHint+' ':'')+
-    'Без обучения: быстрые враги с первых атак, танки с 8-й. '+
+    'Сразу в бой: быстрые враги с первых атак, танки с 8-й. '+
     'Гипертуннель в конце атак 4, 8 и 12 — в кольцо нужно залететь самой, паки притянутся сами. ')+
   'Бой с боссом: '+ogPhaseText()+'.'+
   (ogLevel===2?' Stage 3: комбинации паттернов.':
@@ -9739,7 +9750,8 @@ function ogNextWave(){wave++;totalWaves++;barkLowDone=false;
  else{spawnPlan=ogAttackPlan(wave);
   spawnLeft=spawnPlan.reduce((acc,g)=>acc+g.roles.length,0);
   spawnT=0.5;
-  banner={txt:(ogTutorial()&&wave<=3)?('АТАКА '+wave+' / 16 · ОБУЧЕНИЕ'):('АТАКА '+wave+' / 16'),t:1.8}}}
+  banner={txt:(ogTutorial()&&wave<=3)?('АТАКА '+wave+' / 16 · ОБУЧЕНИЕ'):
+   (ogWorld>1?(ogWorldDef().short+' · АТАКА '+wave+' / 16'):('АТАКА '+wave+' / 16')),t:1.8}}}
 function ogAttackCleared(){if(ogGate)return;
  eb=[];ogBeams=[];ogBossLaser=null;
  const boss=currentBoss;
